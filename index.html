@@ -568,20 +568,108 @@ window.addEventListener("scroll", function() {
     }
 });
 
-document.getElementById("videoForm").addEventListener("submit", function(event) {
-    event.preventDefault();
 
-    const prompt = document.getElementById("videoPrompt").value.trim();
-    const message = document.getElementById("toolMessage");
+const videoForm = document.getElementById("videoForm");
 
-    if (!prompt) {
-        message.textContent = "Please enter a video prompt first.";
-        return;
-    }
+if (videoForm) {
+    videoForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
 
-    message.textContent =
-        "Your prompt has been entered. Video generation will work after the AI API and backend are connected.";
-});
+        const prompt = document.getElementById("videoPrompt").value.trim();
+        const message = document.getElementById("toolMessage");
+        const button = videoForm.querySelector('button[type="submit"]');
+
+        if (!prompt) {
+            message.textContent = "Please enter a prompt first.";
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Generating...";
+        message.textContent = "Sending your prompt to Agnes AI...";
+
+        try {
+            const response = await fetch("/api/generate", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ prompt: prompt })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || result.detail || "Generation request failed.");
+            }
+
+            const videoId = result.video_id;
+
+            if (!videoId) {
+                throw new Error("Video ID was not received.");
+            }
+
+            message.textContent = "Your video is generating...";
+
+            for (let i = 0; i < 60; i++) {
+                await new Promise(resolve => setTimeout(resolve, 3000));
+
+                const statusResponse = await fetch(
+                    "/api/status?video_id=" + encodeURIComponent(videoId)
+                );
+
+                const status = await statusResponse.json();
+
+                if (!statusResponse.ok) {
+                    throw new Error(status.error || status.detail || "Status check failed.");
+                }
+
+                if (status.status === "completed" && status.url) {
+                    message.textContent = "Your video is ready!";
+
+                    const video = document.createElement("video");
+                    video.src = status.url;
+                    video.controls = true;
+                    video.playsInline = true;
+                    video.style.width = "100%";
+                    video.style.marginTop = "15px";
+                    video.style.borderRadius = "12px";
+
+                    message.appendChild(video);
+
+                    const download = document.createElement("a");
+                    download.href = status.url;
+                    download.download = "KK-Studio-Video.mp4";
+                    download.textContent = "Download Video";
+                    download.className = "btn";
+                    download.style.marginTop = "15px";
+                    download.style.display = "inline-block";
+
+                    message.appendChild(document.createElement("br"));
+                    message.appendChild(download);
+
+                    return;
+                }
+
+                if (status.status === "failed") {
+                    throw new Error(status.error || "Video generation failed.");
+                }
+
+                message.textContent =
+                    "Generating video... " + (status.progress || 0) + "%";
+            }
+
+            message.textContent =
+                "Video is taking longer. Please check again later.";
+
+        } catch (error) {
+            message.textContent = "Error: " + error.message;
+        } finally {
+            button.disabled = false;
+            button.textContent = "Generate Video ✦";
+        }
+    });
+}
 </script>
 
 </body>
