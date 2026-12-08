@@ -131,6 +131,11 @@ nav a:hover {
     box-shadow: 0 0 25px #6c63ff55;
 }
 
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 section {
     padding: 85px 8%;
 }
@@ -245,6 +250,7 @@ textarea::placeholder {
     margin-top: 18px;
     font-size: 14px;
     line-height: 1.6;
+    word-break: break-word;
 }
 
 /* ABOUT SECTION */
@@ -452,8 +458,7 @@ footer span {
         </form>
 
         <div id="toolMessage">
-            AI video generation will be available once
-            the video API is connected.
+            Enter a prompt and tap Generate Video.
         </div>
 
         <div class="tool-note">
@@ -569,6 +574,71 @@ window.addEventListener("scroll", function() {
 });
 
 
+// ---------- Helpers ----------
+
+const POLL_EVERY_MS = 5000;   // 5 second (429 se bachne ke liye)
+const MAX_TRIES = 120;        // 120 x 5s = 10 minute
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Server ka jawab safely padhta hai, JSON na ho to bhi crash nahi
+async function readJson(res) {
+    const raw = await res.text();
+    try {
+        return JSON.parse(raw);
+    } catch (e) {
+        return { error: "Server ne JSON nahi bheja (status " + res.status + "): " + raw.slice(0, 200) };
+    }
+}
+
+// Response ke andar kisi bhi jagah se value dhoondhta hai
+function pick(obj, keys) {
+    if (!obj || typeof obj !== "object") return null;
+    for (const k of keys) {
+        if (obj[k]) return obj[k];
+    }
+    for (const v of Object.values(obj)) {
+        if (v && typeof v === "object") {
+            const r = pick(v, keys);
+            if (r) return r;
+        }
+    }
+    return null;
+}
+
+function errText(data) {
+    const e = data && (data.error || data.message || data.detail);
+    if (!e) return JSON.stringify(data).slice(0, 300);
+    return typeof e === "string" ? e : JSON.stringify(e).slice(0, 300);
+}
+
+function showVideo(message, url) {
+    message.textContent = "Your video is ready!";
+
+    const video = document.createElement("video");
+    video.src = url;
+    video.controls = true;
+    video.playsInline = true;
+    video.style.width = "100%";
+    video.style.marginTop = "15px";
+    video.style.borderRadius = "12px";
+    message.appendChild(video);
+
+    const download = document.createElement("a");
+    download.href = url;
+    download.target = "_blank";
+    download.download = "KK-Studio-Video.mp4";
+    download.textContent = "Download Video";
+    download.className = "btn";
+    download.style.marginTop = "15px";
+    download.style.display = "inline-block";
+
+    message.appendChild(document.createElement("br"));
+    message.appendChild(download);
+}
+
+// ---------- Video form ----------
+
 const videoForm = document.getElementById("videoForm");
 
 if (videoForm) {
@@ -589,74 +659,79 @@ if (videoForm) {
         message.textContent = "Sending your prompt to Agnes AI...";
 
         try {
+            // 1) Video task banao
             const response = await fetch("/api/generate", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ prompt: prompt })
             });
 
-            const result = await response.json();
+            const result = await readJson(response);
 
-            if (!response.ok) {
-                throw new Error(result.error || result.detail || "Generation request failed.");
+            if (response.status === 429) {
+                throw new Error("Agnes ne limit laga di hai (429). 5-10 minute ruk ke ek hi baar try karo.");
+            }
+            if (!response.ok || result.error) {
+                throw new Error(errText(result));
             }
 
-            const videoId = result.video_id;
+            // Kabhi kabhi video turant ready mil jata hai
+            const instantUrl = pick(result, ["video_url"]);
+            if (instantUrl) {
+                showVideo(message, instantUrl);
+                return;
+            }
 
+            const videoId = pick(result, ["video_id"]);
             if (!videoId) {
-                throw new Error("Video ID was not received.");
+                throw new Error("Video ID nahi mila: " + JSON.stringify(result).slice(0, 300));
             }
 
-            message.textContent = "Your video is generating...";
+            message.textContent = "Your video is generating... (1-3 minute lag sakte hain)";
 
-            for (let i = 0; i < 60; i++) {
-                await new Promise(resolve => setTimeout(resolve, 3000));
+            // 2) Status check karte raho
+            for (let i = 0; i < MAX_TRIES; i++) {
+                await sleep(POLL_EVERY_MS);
 
-                const statusResponse = await fetch(
-                    "/api/status?video_id=" + encodeURIComponent(videoId)
-                );
-
-                const status = await statusResponse.json();
-
-                if (!statusResponse.ok) {
-                    throw new Error(status.error || status.detail || "Status check failed.");
+                let statusResponse;
+                try {
+                    statusResponse = await fetch(
+                        "/api/status?video_id=" + encodeURIComponent(videoId)
+                    );
+                } catch (netErr) {
+                    message.textContent = "Network issue, dobara try kar raha hun...";
+                    continue;
                 }
 
-                if (status.status === "completed" && status.url) {
-                    message.textContent = "Your video is ready!";
+                // Rate limit aaye to error nahi, bas thoda aur ruko
+                if (statusResponse.status === 429) {
+                    message.textContent = "Server busy hai, thoda ruk ke dobara check kar raha hun...";
+                    await sleep(15000);
+                    continue;
+                }
 
-                    const video = document.createElement("video");
-                    video.src = status.url;
-                    video.controls = true;
-                    video.playsInline = true;
-                    video.style.width = "100%";
-                    video.style.marginTop = "15px";
-                    video.style.borderRadius = "12px";
+                const status = await readJson(statusResponse);
 
-                    message.appendChild(video);
-
-                    const download = document.createElement("a");
-                    download.href = status.url;
-                    download.download = "KK-Studio-Video.mp4";
-                    download.textContent = "Download Video";
-                    download.className = "btn";
-                    download.style.marginTop = "15px";
-                    download.style.display = "inline-block";
-
-                    message.appendChild(document.createElement("br"));
-                    message.appendChild(download);
-
+                // Agnes ka field naam video_url hai
+                const url = pick(status, ["video_url", "url", "output_url"]);
+                if (url) {
+                    showVideo(message, url);
                     return;
                 }
 
-                if (status.status === "failed") {
-                    throw new Error(status.error || "Video generation failed.");
+                const state = String(pick(status, ["status", "state"]) || "").toLowerCase();
+
+                if (["failed", "error", "cancelled"].includes(state)) {
+                    throw new Error(errText(status));
                 }
 
+                if (!statusResponse.ok && status.error) {
+                    throw new Error(errText(status));
+                }
+
+                const progress = pick(status, ["progress"]);
                 message.textContent =
-                    "Generating video... " + (status.progress || 0) + "%";
+                    "Generating video... " + (progress ? progress + "%" : "");
             }
 
             message.textContent =
