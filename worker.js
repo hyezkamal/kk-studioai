@@ -10,8 +10,13 @@ const MODELS = [
   { id: "agnes-video-2.5-flash", code: "f", full: true },
   { id: "agnes-video-v2.0", code: "v", full: false },
 ];
-const ROUNDS = 3;        // kitni baar poori list try hogi
-const WAIT_MS = 15000;   // har round ke beech 15 second ruk
+// Users ko sirf ye friendly messages dikhenge. Asli error Cloudflare logs mein jata hai.
+const MSG_BUSY = "Our video servers are very busy right now. Please try again in a few minutes.";
+const MSG_FAIL = "Sorry, we couldn't create your video this time. Please try again or use a different prompt.";
+const MSG_DOWN = "Video generation is temporarily unavailable. Please try again later.";
+
+const ROUNDS = 2;        // kitni baar poori list try hogi (kam rakha taaki limit na lage)
+const WAIT_MS = 30000;   // har round ke beech 30 second ruk (free limit ~2 requests/min)
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -113,19 +118,20 @@ async function createVideo(request, env) {
   try {
     body = await request.json();
   } catch (e) {
-    return json({ error: "Invalid request body" }, 400);
+    return json({ error: "Invalid request." }, 400);
   }
 
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   if (!prompt || prompt.length > 2000) {
-    return json({ error: "Enter a prompt (maximum 2000 characters)" }, 400);
+    return json({ error: "Please enter a prompt (maximum 2000 characters)." }, 400);
   }
   const seconds = Math.min(12, Math.max(4, Number(body.seconds) || 5));
   const aspect = ALLOWED_RATIOS.includes(body.aspect_ratio) ? body.aspect_ratio : "16:9";
 
   let last = null;
+  let rateLimited = false;
 
-  for (let round = 0; round < ROUNDS; round++) {
+  for (let round = 0; round < ROUNDS && !rateLimited; round++) {
     let anyTransient = false;
 
     for (const model of MODELS) {
@@ -133,6 +139,11 @@ async function createVideo(request, env) {
       if (res.success) return json(res.data);
       last = res;
       if (res.transient) anyTransient = true;
+      // 429 / error 1015 = rate limit. Aur requests bhejne se block lamba ho jata hai, isliye turant ruk jao.
+      if (res.status === 429) {
+        rateLimited = true;
+        break;
+      }
     }
 
     // Koi bhi error "baad mein theek ho sakta hai" jaisa nahi hai to ruk ke koi fayda nahi
@@ -140,18 +151,14 @@ async function createVideo(request, env) {
     if (round < ROUNDS - 1) await sleep(WAIT_MS);
   }
 
-  if (last && last.transient) {
-    return json(
-      { error: `Agnes ki queue abhi full hai. Kuch minute baad dobara try karo. (${last.text})` },
-      503
-    );
-  }
-  return json({ error: last ? last.text : "Video request fail ho gayi" }, last && last.status >= 400 ? last.status : 502);
+  console.error("Create failed:", last ? `${last.status} ${last.text}` : "unknown");
+  if (last && last.transient) return json({ error: MSG_BUSY }, 503);
+  return json({ error: MSG_FAIL }, 502);
 }
 
 async function checkVideo(url, env) {
   const raw = url.searchParams.get("video_id");
-  if (!raw) return json({ error: "video_id is required" }, 400);
+  if (!raw) return json({ error: "Invalid request." }, 400);
 
   // "f:abc123" ya "v:abc123". Bina code wala id flash maana jayega.
   let code = "f";
@@ -170,7 +177,23 @@ async function checkVideo(url, env) {
     headers: { Authorization: `Bearer ${env.AGNES_API_KEY}` },
   });
   const r = await readAgnes(response);
-  return json(r.data, r.status);
+
+  // Temporary problem (limit / server busy): page khud dobara check karega
+  if (!r.ok && isTransient(r.status, errText(r.data))) {
+    console.error("Status busy:", r.status, errText(r.data));
+    return json({ error: MSG_BUSY }, 429);
+  }
+  // Permanent problem
+  if (!r.ok) {
+    console.error("Status failed:", r.status, errText(r.data));
+    return json({ status: "failed", error: MSG_FAIL });
+  }
+  const state = String(pick(r.data, ["status", "state"]) || "").toLowerCase();
+  if (["failed", "error", "cancelled"].includes(state)) {
+    console.error("Video failed:", JSON.stringify(r.data).slice(0, 300));
+    return json({ status: "failed", error: MSG_FAIL });
+  }
+  return json(r.data, 200);
 }
 
 export default {
@@ -188,7 +211,8 @@ export default {
     }
 
     if (!env.AGNES_API_KEY) {
-      return json({ error: "API key is not configured" }, 500);
+      console.error("AGNES_API_KEY is not configured");
+      return json({ error: MSG_DOWN }, 500);
     }
 
     try {
@@ -200,7 +224,8 @@ export default {
       }
       return json({ error: "Route not found" }, 404);
     } catch (error) {
-      return json({ error: error.message || "Server error" }, 500);
+      console.error("Server error:", error && error.message);
+      return json({ error: MSG_DOWN }, 500);
     }
   },
 };
