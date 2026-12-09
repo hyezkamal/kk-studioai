@@ -1,14 +1,7 @@
 {
-  "name": "kk-studioai",
-  "main": "worker.js",
-  "compatibility_date": "2025-09-01",
-  "keep_vars": true,
+  // ...
   "vars": {
     "BYTEZ_MODELS": "ali-vilab/text-to-video-ms-1.7b,cerspense/zeroscope_v2_576w,camenduru/potat1"
   },
-  "assets": {
-    "directory": "./",
-    "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
-  }
+  // ...
 }
