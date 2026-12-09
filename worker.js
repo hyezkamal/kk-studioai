@@ -109,6 +109,23 @@ async function createVideo(request, env) {
   return json({ error: MSG_FAIL }, 502);
 }
 
+// TEMPORARY: har model ko ek baar chala ke asli error dikhata hai (kaam ho jaye to hata dena)
+async function debugModels(env) {
+  const models = getModels(env);
+  const results = [];
+  for (const model of models) {
+    const r = await runModel(model, "a cat dancing", env.BYTEZ_API_KEY, 60000);
+    results.push({
+      model,
+      ok: !!r.success,
+      status: r.status || 200,
+      result: r.success ? r.url : String(r.text || "").slice(0, 300),
+    });
+    if (r.success) break; // ek chal gaya to aur test nahi
+  }
+  return json({ key_set: !!env.BYTEZ_API_KEY, models_tried: results });
+}
+
 // Text-to-video models ki list (naam copy karne ke liye)
 async function listModels(env) {
   try {
@@ -138,7 +155,7 @@ async function listModels(env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const isApi = ["/api/generate", "/api/status", "/api/models"].includes(url.pathname);
+    const isApi = ["/api/generate", "/api/status", "/api/models", "/api/debug"].includes(url.pathname);
 
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: cors });
@@ -161,6 +178,9 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/models") {
         return await listModels(env);
       }
+      if (request.method === "GET" && url.pathname === "/api/debug") {
+        return await debugModels(env);
+      }
       // Bytez seedha video deta hai, alag status check ki zarurat nahi
       if (url.pathname === "/api/status") {
         return json({ status: "failed", error: MSG_FAIL });
@@ -172,4 +192,3 @@ export default {
     }
   },
 };
-                   
