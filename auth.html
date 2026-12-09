@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login | KK Studio</title>
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/">KK <b>Studio</b></a><a href="/" class="text-link">Home</a></header>
+<main class="page">
+<h1>Account <span class="gradient">Access</span></h1>
+<div class="panel">
+<h2 id="formTitle">Create account</h2>
+<form id="authForm">
+<label class="label">Email<input class="field" type="email" id="email" required autocomplete="email"></label>
+<label class="label">Password<input class="field" type="password" id="password" minlength="10" required autocomplete="new-password"></label>
+<button class="btn" id="submit">Sign up</button>
+</form>
+<p class="status" id="msg"></p>
+<p><button class="text-link" id="toggle" type="button">Already have an account? Login</button></p>
+<p><button class="text-link" id="forgot" type="button">Forgot password?</button></p>
+<p class="muted">Public tools work without an account. Use a unique password and do not share it.</p>
+</div>
+</main>
+<script src="/assets/app.js"></script>
+<script>
+let mode="register";
+const form=document.querySelector("#authForm");
+const msg=document.querySelector("#msg");
+
+document.querySelector("#toggle").onclick=()=>{
+  mode=mode==="register"?"login":"register";
+  document.querySelector("#formTitle").textContent=mode==="register"?"Create account":"Login";
+  document.querySelector("#submit").textContent=mode==="register"?"Sign up":"Login";
+  document.querySelector("#password").autocomplete=mode==="register"?"new-password":"current-password";
+  document.querySelector("#toggle").textContent=mode==="register"?"Already have an account? Login":"Need an account? Sign up";
+};
+
+form.onsubmit=async e=>{
+  e.preventDefault();
+  msg.textContent="Please wait...";
+  try{
+    const r=await fetch("/api/"+mode,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      credentials:"include",
+      body:JSON.stringify({
+        email:document.querySelector("#email").value,
+        password:document.querySelector("#password").value
+      })
+    });
+    const d=await r.json();
+    if(!r.ok)throw Error(d.error||"Request failed");
+    location.href="/profile.html";
+  }catch(e){
+    msg.textContent=e.message;
+  }
+};
+
+document.querySelector("#forgot").onclick=async()=>{
+  const email=document.querySelector("#email").value.trim();
+  if(!email){msg.textContent="Enter your email first.";return;}
+  try{
+    const r=await fetch("/api/forgot-password",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email})
+    });
+    const d=await r.json();
+    msg.textContent=d.message||"Password reset is not configured yet.";
+  }catch{
+    msg.textContent="Could not submit request.";
+  }
+};
+</script>
+</body>
+</html>
