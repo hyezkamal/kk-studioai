@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feedback | KK Studio</title>
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/">KK <b>Studio</b></a></header>
+<main class="page">
+<h1>Send <span class="gradient">Feedback</span></h1>
+<div class="panel">
+<label class="label">Your feedback
+<textarea id="feedback" class="field" rows="6" maxlength="2000" placeholder="Tell us what can be improved..."></textarea>
+</label>
+<button id="send" class="btn">Submit Feedback</button>
+<p id="msg" class="status"></p>
+</div>
+</main>
+<script>
+document.querySelector("#send").onclick=async()=>{
+  const v=document.querySelector("#feedback").value.trim();
+  const m=document.querySelector("#msg");
+  if(!v){m.textContent="Write feedback first.";return;}
+  try{
+    const r=await fetch("/api/feedback",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:v})
+    });
+    const d=await r.json();
+    if(!r.ok)throw Error(d.error||"Could not submit");
+    m.textContent="Thanks. Feedback submitted.";
+    document.querySelector("#feedback").value="";
+  }catch(e){
+    m.textContent=e.message;
+  }
+};
+</script>
+</body>
+</html>
