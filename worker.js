@@ -42,19 +42,37 @@ function isTransient(status, text) {
   );
 }
 
-// Ek model par ek koshish
-async function runModel(model, prompt, key, timeoutMs) {
-  try {
-    const res = await fetch(API + model, {
-      method: "POST",
-      headers: {
-        Authorization: key, // Bytez me "Bearer" nahi lagta, seedhi key
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ text: prompt }),
+// Bytez ke alag docs me alag auth format hai ("key" ya "Key key"), isliye dono try karta hai
+async function bytezFetch(url, init, key, timeoutMs) {
+  const formats = [key, `Key ${key}`];
+  let last = null;
+  for (let i = 0; i < formats.length; i++) {
+    const res = await fetch(url, {
+      ...init,
+      headers: { ...(init.headers || {}), Authorization: formats[i] },
       signal: AbortSignal.timeout(timeoutMs),
     });
     const raw = await res.text();
+    last = { res, raw, authFormat: i === 0 ? "plain" : "Key-prefix" };
+    if (res.ok) return last;
+    if (![400, 401, 403, 404, 422].includes(res.status)) return last; // doosre errors me dobara try bekaar
+  }
+  return last;
+}
+
+// Ek model par ek koshish
+async function runModel(model, prompt, key, timeoutMs) {
+  try {
+    const { res, raw, authFormat } = await bytezFetch(
+      API + model,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: prompt }),
+      },
+      key,
+      timeoutMs
+    );
     let data = null;
     try {
       data = JSON.parse(raw);
@@ -62,10 +80,10 @@ async function runModel(model, prompt, key, timeoutMs) {
 
     const output = data && data.output;
     if (res.ok && typeof output === "string" && output.startsWith("http")) {
-      return { success: true, url: output };
+      return { success: true, url: output, authFormat };
     }
     const text = String((data && data.error) || raw.slice(0, 200));
-    return { success: false, status: res.status, text };
+    return { success: false, status: res.status, text, authFormat };
   } catch (e) {
     return { success: false, status: 0, text: (e && e.message) || "network error" };
   }
@@ -119,6 +137,7 @@ async function debugModels(env) {
       model,
       ok: !!r.success,
       status: r.status || 200,
+      auth: r.authFormat || "-",
       result: r.success ? r.url : String(r.text || "").slice(0, 300),
     });
     if (r.success) break; // ek chal gaya to aur test nahi
@@ -129,13 +148,21 @@ async function debugModels(env) {
 // Text-to-video models ki list (naam copy karne ke liye)
 async function listModels(env) {
   try {
-    const res = await fetch(API + "list/models?task=text-to-video", {
-      headers: { Authorization: env.BYTEZ_API_KEY },
-    });
-    const data = await res.json();
-    if (!res.ok || data.error) return json({ error: String(data.error || res.status) }, 502);
+    const { res, raw, authFormat } = await bytezFetch(
+      API + "list/models?task=text-to-video",
+      { method: "GET" },
+      env.BYTEZ_API_KEY,
+      30000
+    );
+    let data = null;
+    try {
+      data = JSON.parse(raw);
+    } catch (e) {}
+    if (!res.ok || !data || data.error) {
+      return json({ error: String((data && data.error) || raw.slice(0, 300)), status: res.status, auth: authFormat }, 502);
+    }
 
-    const models = (data.output || [])
+    const models = (data.output || data.models || [])
       .map((m) => ({
         model: m.modelId,
         params_billion: m.params,
@@ -146,7 +173,7 @@ async function listModels(env) {
       }))
       .sort((a, b) => a.params_billion - b.params_billion);
 
-    return json({ count: models.length, models });
+    return json({ count: models.length, auth: authFormat, models });
   } catch (e) {
     return json({ error: (e && e.message) || "failed" }, 502);
   }
