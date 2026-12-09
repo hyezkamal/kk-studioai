@@ -1,4 +1,3 @@
-
 {
   "name": "kk-studioai",
   "main": "worker.js",
@@ -13,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "kk-studio-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+      "database_id": "b2515690-fd08-4840-891a-22d5185d2b8b"
     }
   ]
 }
