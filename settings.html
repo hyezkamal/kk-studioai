@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings | KK Studio</title>
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/">KK <b>Studio</b></a><a href="/profile.html" class="text-link">Profile</a></header>
+<main class="page">
+<h1>Account <span class="gradient">Settings</span></h1>
+<div class="panel">
+<p id="who" class="muted">Checking login...</p>
+<a class="btn" href="/auth.html">Login / Sign up</a>
+</div>
+
+<div class="danger">
+<h2>Delete Account</h2>
+<p class="muted">This permanently deletes your KK Studio account and account data stored in this database. This action cannot be undone. Some records may need to be retained where legally required.</p>
+<label class="label">Type DELETE to confirm
+<input id="confirmText" class="field" placeholder="DELETE" autocomplete="off">
+</label>
+<label class="label"><input type="checkbox" id="confirmCheck"> I understand this is permanent.</label>
+<button class="btn" id="deleteBtn">Permanently Delete Account</button>
+<p id="deleteMsg" class="status"></p>
+</div>
+</main>
+<script src="/assets/app.js"></script>
+<script>
+fetch("/api/me",{credentials:"include"})
+.then(r=>r.json())
+.then(d=>{
+  document.querySelector("#who").textContent=d.user
+    ?"Signed in: "+d.user.email
+    :"You must be logged in to delete an account.";
+});
+
+document.querySelector("#deleteBtn").onclick=async()=>{
+  const m=document.querySelector("#deleteMsg");
+  if(document.querySelector("#confirmText").value!=="DELETE" ||
+     !document.querySelector("#confirmCheck").checked){
+    m.textContent='Type DELETE and tick the confirmation box.';
+    return;
+  }
+
+  if(!confirm("Permanently delete your account?"))return;
+
+  try{
+    const r=await fetch("/api/delete-account",{
+      method:"POST",
+      credentials:"include"
+    });
+    const d=await r.json();
+    if(!r.ok)throw Error(d.error||"Delete failed");
+    location.href="/";
+  }catch(e){
+    m.textContent=e.message;
+  }
+};
+</script>
+</body>
+</html>
