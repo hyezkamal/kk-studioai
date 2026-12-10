@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KK Studio | Admin Panel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090914;color:#f4f0ff;font-family:Arial,sans-serif}
+header{padding:20px;background:#111125;border-bottom:1px solid #30234d;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0;color:#c6a3ff}
+button{border:0;border-radius:9px;padding:11px 15px;background:#8b45ed;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#a46aff}
+button.danger{background:#a83252}
+main{max-width:1100px;margin:auto;padding:20px}
+.muted{color:#aaa4bc;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:22px 0}
+.card,.panel{background:#151426;border:1px solid #30234d;border-radius:14px;padding:18px;margin-bottom:18px}
+.card span{color:#aaa4bc;font-size:13px}
+.card strong{display:block;font-size:28px;margin-top:10px;color:#c6a3ff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{background:#28213d}
+.tabs button.active{background:#8b45ed}
+input{width:100%;padding:12px;border-radius:9px;border:1px solid #493568;background:#0d0c19;color:white;margin:10px 0 15px}
+.item{padding:15px 0;border-bottom:1px solid #30234d;overflow-wrap:anywhere}
+.item:last-child{border-bottom:0}
+.item p{white-space:pre-wrap;line-height:1.5}
+.item button{margin:5px 5px 5px 0}
+.hidden{display:none}
+.status{padding:12px;background:#201b34;border-radius:9px;margin:12px 0;color:#d9c8ff}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>KK | Studio Admin</h1>
+    <div class="muted" id="adminEmail">Checking admin...</div>
+  </div>
+  <button id="logout">Logout</button>
+</header>
+
+<main>
+  <div id="status" class="status">Loading admin dashboard...</div>
+
+  <section class="cards">
+    <div class="card"><span>Total Users</span><strong id="usersCount">—</strong></div>
+    <div class="card"><span>Total Feedback</span><strong id="feedbackCount">—</strong></div>
+    <div class="card"><span>Active Sessions</span><strong id="sessionsCount">—</strong></div>
+  </section>
+
+  <div class="tabs">
+    <button class="active" data-tab="dashboard">Dashboard</button>
+    <button data-tab="users">Users</button>
+    <button data-tab="feedback">Feedback</button>
+  </div>
+
+  <section id="dashboard" class="panel">
+    <h2>Dashboard</h2>
+    <p>Welcome to KK Studio Admin Panel.</p>
+    <p class="muted">Use the tabs above to manage registered users and submitted feedback.</p>
+    <button id="refresh">Refresh Data</button>
+  </section>
+
+  <section id="users" class="panel hidden">
+    <h2>Registered Users</h2>
+    <input id="userSearch" placeholder="Search users by email...">
+    <div id="usersList">Loading users...</div>
+  </section>
+
+  <section id="feedback" class="panel hidden">
+    <h2>Feedback Messages</h2>
+    <input id="feedbackSearch" placeholder="Search feedback or sender email...">
+    <div id="feedbackList">Loading feedback...</div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let usersData = [];
+let feedbackData = [];
+
+async function api(path, options = {}) {
+  const response = await fetch(path, {
+    credentials: "same-origin",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(data.error || "Admin access denied. Please log in with your admin account.");
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed.");
+  }
+
+  return data;
+}
+
+function showStatus(message) {
+  $("status").textContent = message;
+}
+
+function safeText(value) {
+  return String(value ?? "");
+}
+
+function dateText(timestamp) {
+  if (!timestamp) return "Unknown date";
+  return new Date(timestamp * 1000).toLocaleString();
+}
+
+async function loadDashboard() {
+  const [me, stats, users, feedback] = await Promise.all([
+    api("/api/admin/me"),
+    api("/api/admin/stats"),
+    api("/api/admin/users"),
+    api("/api/admin/feedback")
+  ]);
+
+  $("adminEmail").textContent = "Admin: " + me.admin.email;
+  $("usersCount").textContent = stats.users;
+  $("feedbackCount").textContent = stats.feedback;
+  $("sessionsCount").textContent = stats.activeSessions;
+
+  usersData = users.users || [];
+  feedbackData = feedback.feedback || [];
+
+  renderUsers();
+  renderFeedback();
+  showStatus("Admin panel connected successfully.");
+}
+
+function renderUsers() {
+  const query = $("userSearch").value.toLowerCase();
+
+  const filtered = usersData.filter(user =>
+    safeText(user.email).toLowerCase().includes(query)
+  );
+
+  const list = $("usersList");
+  list.replaceChildren();
+
+  if (!filtered.length) {
+    list.textContent = "No users found.";
+    return;
+  }
+
+  filtered.forEach(user => {
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const email = document.createElement("strong");
+    email.textContent = user.email;
+
+    const date = document.createElement("div");
+    date.className = "muted";
+    date.textContent = "Joined: " + dateText(user.created_at);
+
+    const button = document.createElement("button");
+    button.className = "danger";
+    button.textContent = "Delete User";
+
+    button.addEventListener("click", async () => {
+      if (!confirm("Permanently delete this user account and its sessions?")) return;
+
+      try {
+        await api("/api/admin/users/delete", {
+          method: "POST",
+          body: JSON.stringify({ id: user.id })
+        });
+        showStatus("User account deleted.");
+        await loadDashboard();
+      } catch (error) {
+        showStatus(error.message);
+      }
+    });
+
+    item.append(email, date, button);
+    list.append(item);
+  });
+}
+
+function renderFeedback() {
+  const query = $("feedbackSearch").value.toLowerCase();
+
+  const filtered = feedbackData.filter(item =>
+    (safeText(item.email) + " " + safeText(item.message))
+      .toLowerCase().includes(query)
+  );
+
+  const list = $("feedbackList");
+  list.replaceChildren();
+
+  if (!filtered.length) {
+    list.textContent = "No feedback found.";
+    return;
+  }
+
+  filtered.forEach(entry => {
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const sender = document.createElement("strong");
+    sender.textContent = "From: " + (entry.email || "Email not available");
+
+    const date = document.createElement("div");
+    date.className = "muted";
+    date.textContent = dateText(entry.created_at);
+
+    const message = document.createElement("p");
+    message.textContent = entry.message;
+
+    const button = document.createElement("button");
+    button.className = "danger";
+    button.textContent = "Delete Feedback";
+
+    button.addEventListener("click", async () => {
+      if (!confirm("Permanently delete this feedback?")) return;
+
+      try {
+        await api("/api/admin/feedback/delete", {
+          method: "POST",
+          body: JSON.stringify({ id: entry.id })
+        });
+        showStatus("Feedback deleted.");
+        await loadDashboard();
+      } catch (error) {
+        showStatus(error.message);
+      }
+    });
+
+    item.append(sender, date, message, button);
+    list.append(item);
+  });
+}
+
+document.querySelectorAll("[data-tab]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach(tab =>
+      tab.classList.remove("active")
+    );
+    button.classList.add("active");
+
+    ["dashboard", "users", "feedback"].forEach(id =>
+      $(id).classList.toggle("hidden", id !== button.dataset.tab)
+    );
+  });
+});
+
+$("userSearch").addEventListener("input", renderUsers);
+$("feedbackSearch").addEventListener("input", renderFeedback);
+
+$("refresh").addEventListener("click", async () => {
+  try {
+    await loadDashboard();
+  } catch (error) {
+    showStatus(error.message);
+  }
+});
+
+$("logout").addEventListener("click", async () => {
+  try {
+    await api("/api/logout", { method: "POST", body: "{}" });
+    location.href = "auth.html";
+  } catch (error) {
+    showStatus(error.message);
+  }
+});
+
+loadDashboard().catch(error => {
+  showStatus(error.message);
+  if (error.message.includes("log in") || error.message.includes("denied")) {
+    setTimeout(() => location.href = "auth.html", 1800);
+  }
+});
+</script>
+</body>
+</html>
