@@ -7,18 +7,18 @@
   <title>Photo Enhancer | KK Studio</title>
   <link rel="stylesheet" href="/assets/app.css">
   <style>
-    .enhancer-preview{display:block;width:100%;max-height:520px;object-fit:contain;background:#080710;border-radius:14px}
-    .adjustment{margin:16px 0}
+    .enhancer-preview{display:block;width:100%;max-height:520px;object-fit:contain;background:#080710;border-radius:14px;margin-top:16px}
+    .adjustment{margin:14px 0}
     .adjustment label{display:flex;justify-content:space-between;gap:12px}
     .adjustment input{width:100%}
-    .feature-note{padding:12px;border-radius:12px;background:rgba(139,92,246,.12);margin:16px 0}
-    .feature-note p{margin:6px 0 0}
     .tool-select{width:100%;padding:12px;border-radius:10px;background:#151222;color:white;border:1px solid #39304e;margin:8px 0 14px}
+    .editor-heading{margin:18px 0 8px}
   </style>
 </head>
 <body>
   <main class="page">
     <a class="back-link" href="/index.html">← Back to Home</a>
+
     <section class="panel enhancer-panel">
       <p class="eyebrow">KK STUDIO · FREE TOOL</p>
       <h1>Photo Enhancer</h1>
@@ -27,11 +27,9 @@
       <label class="field-label" for="photoFile">Choose Photo</label>
       <input class="field" id="photoFile" type="file" accept="image/*">
 
-      <div class="photo-preview-wrap">
-        <canvas id="photoPreview" class="enhancer-preview" hidden></canvas>
-      </div>
-
       <div id="photoEditor" hidden>
+        <h3 class="editor-heading">Enhancement Settings</h3>
+
         <label class="field-label" for="photoPreset">Enhancement Preset</label>
         <select id="photoPreset" class="tool-select">
           <option value="custom">Custom</option>
@@ -60,6 +58,9 @@
           <div class="adjustment"><label for="photoShadows">Shadows <output id="photoShadowsValue">0</output></label><input id="photoShadows" type="range" min="-100" max="100" value="0"></div>
         </div>
 
+        <h3 class="editor-heading">Photo Preview</h3>
+        <canvas id="photoPreview" class="enhancer-preview" hidden></canvas>
+
         <label class="field-label" for="photoFormat">Download Format</label>
         <select id="photoFormat" class="tool-select">
           <option value="image/jpeg">JPG</option>
@@ -70,9 +71,11 @@
         <button class="button primary full-width" id="photoSave" type="button">Apply & Prepare Download</button>
         <a class="button download-button full-width" id="photoDownload" hidden>Download Enhanced Photo</a>
       </div>
+
       <p class="status" id="photoStatus" aria-live="polite">Choose a photo to begin.</p>
     </section>
   </main>
+
   <script src="/assets/app.js" defer></script>
   <script src="/assets/tools.js" defer></script>
   <script src="/assets/enhancers.js" defer></script>
