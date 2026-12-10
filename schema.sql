@@ -18,5 +18,6 @@ CREATE INDEX IF NOT EXISTS sessions_expires_idx ON sessions(expires_at);
 CREATE TABLE IF NOT EXISTS feedback (
   id TEXT PRIMARY KEY,
   message TEXT NOT NULL,
+  email TEXT,
   created_at INTEGER NOT NULL
 );
