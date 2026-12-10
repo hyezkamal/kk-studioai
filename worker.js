@@ -45,6 +45,7 @@ async function passwordHash(password, salt) {
 async function verifyPassword(password, stored) {
   const [salt, expected] = String(stored).split(":");
   if (!salt || !expected) return false;
+
   const actual = (await passwordHash(password, salt)).split(":")[1];
   return actual === expected;
 }
@@ -116,7 +117,10 @@ async function adminRoute(request, env, path, method) {
   if (auth.error) return auth.error;
 
   if (path === "/api/admin/me" && method === "GET") {
-    return json({ ok: true, admin: { email: auth.user.email } });
+    return json({
+      ok: true,
+      admin: { email: auth.user.email }
+    });
   }
 
   if (path === "/api/admin/stats" && method === "GET") {
@@ -185,7 +189,9 @@ async function adminRoute(request, env, path, method) {
     }
 
     if (id === auth.user.id) {
-      return json({ error: "You cannot delete your own admin account." }, 400);
+      return json({
+        error: "You cannot delete your own admin account."
+      }, 400);
     }
 
     const target = await env.DB.prepare(
@@ -237,8 +243,9 @@ async function signupOrLogin(request, env, mode) {
       await env.DB.prepare(
         "INSERT INTO users(id,email,password_hash,created_at) VALUES(?,?,?,?)"
       ).bind(userId, email, hash, Math.floor(Date.now() / 1000)).run();
-    } catch {
-      return json({ error: "This email may already be registered." }, 409);
+    } catch (error) {
+      console.error("Registration database error:", error?.stack || error);
+      return json({ error: "Registration failed. Check database logs." }, 500);
     }
   } else {
     const user = await env.DB.prepare(
@@ -378,7 +385,14 @@ export default {
       if (response) return response;
       return env.ASSETS.fetch(request);
     } catch (error) {
-      return json({ error: "Server error. Please try again later." }, 500);
+      console.error(
+        "KK Worker Error:",
+        error?.stack || error?.message || error
+      );
+
+      return json({
+        error: "Server error. Please try again later."
+      }, 500);
     }
   }
 };
