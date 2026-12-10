@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,27 +7,36 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090914;color:#f4f0ff;font-family:Arial,sans-serif}
-header{padding:20px;background:#111125;border-bottom:1px solid #30234d;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:18px;background:#111125;border-bottom:1px solid #30234d;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 h1{font-size:22px;margin:0;color:#c6a3ff}
-button{border:0;border-radius:9px;padding:11px 15px;background:#8b45ed;color:white;font-weight:bold;cursor:pointer}
+h2{font-size:19px}
+button{border:0;border-radius:9px;padding:10px 14px;background:#8b45ed;color:white;font-weight:bold;cursor:pointer;margin:4px 3px 4px 0}
 button:hover{background:#a46aff}
 button.danger{background:#a83252}
-main{max-width:1100px;margin:auto;padding:20px}
+button.secondary{background:#39304f}
+input,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #493568;background:#0d0c19;color:white;margin:8px 0 14px;font:inherit}
+textarea{min-height:100px;resize:vertical}
+main{max-width:1150px;margin:auto;padding:18px}
 .muted{color:#aaa4bc;font-size:13px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:22px 0}
-.card,.panel{background:#151426;border:1px solid #30234d;border-radius:14px;padding:18px;margin-bottom:18px}
+.status{padding:12px;background:#201b34;border-radius:9px;margin:12px 0;color:#d9c8ff;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0}
+.card,.panel{background:#151426;border:1px solid #30234d;border-radius:14px;padding:17px;margin-bottom:16px}
 .card span{color:#aaa4bc;font-size:13px}
-.card strong{display:block;font-size:28px;margin-top:10px;color:#c6a3ff}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.card strong{display:block;font-size:27px;margin-top:9px;color:#c6a3ff}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}
 .tabs button{background:#28213d}
 .tabs button.active{background:#8b45ed}
-input{width:100%;padding:12px;border-radius:9px;border:1px solid #493568;background:#0d0c19;color:white;margin:10px 0 15px}
 .item{padding:15px 0;border-bottom:1px solid #30234d;overflow-wrap:anywhere}
-.item:last-child{border-bottom:0}
+.item:last-child{border:0}
 .item p{white-space:pre-wrap;line-height:1.5}
-.item button{margin:5px 5px 5px 0}
-.hidden{display:none}
-.status{padding:12px;background:#201b34;border-radius:9px;margin:12px 0;color:#d9c8ff}
+.hidden{display:none!important}
+.tool-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #30234d}
+.tool-controls{display:flex;gap:12px;flex-wrap:wrap}
+.tool-controls label{font-size:13px;color:#d5c9ec}
+.tool-controls input{width:auto;margin:0 5px 0 0}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#29213e;color:#d8c5ff;font-size:12px}
+small{color:#aaa4bc}
+@media(max-width:500px){main{padding:12px}header{padding:15px}.card,.panel{padding:13px}}
 </style>
 </head>
 <body>
@@ -48,31 +56,70 @@ input{width:100%;padding:12px;border-radius:9px;border:1px solid #493568;backgro
     <div class="card"><span>Total Users</span><strong id="usersCount">—</strong></div>
     <div class="card"><span>Total Feedback</span><strong id="feedbackCount">—</strong></div>
     <div class="card"><span>Active Sessions</span><strong id="sessionsCount">—</strong></div>
+    <div class="card"><span>Total Tools</span><strong id="toolsCount">—</strong></div>
+    <div class="card"><span>Active Notices</span><strong id="announcementsCount">—</strong></div>
+    <div class="card"><span>Admin Activities</span><strong id="activitiesCount">—</strong></div>
   </section>
 
   <div class="tabs">
     <button class="active" data-tab="dashboard">Dashboard</button>
     <button data-tab="users">Users</button>
     <button data-tab="feedback">Feedback</button>
+    <button data-tab="tools">Tools</button>
+    <button data-tab="announcements">Announcements</button>
+    <button data-tab="activity">Activity Logs</button>
+    <button data-tab="settings">Settings</button>
   </div>
 
   <section id="dashboard" class="panel">
     <h2>Dashboard</h2>
     <p>Welcome to KK Studio Admin Panel.</p>
-    <p class="muted">Use the tabs above to manage registered users and submitted feedback.</p>
-    <button id="refresh">Refresh Data</button>
+    <p class="muted">Manage users, feedback, tools, announcements and website notice.</p>
+    <button id="refresh">Refresh All Data</button>
+    <p class="muted">CSV exports are available in the Users and Feedback tabs.</p>
   </section>
 
   <section id="users" class="panel hidden">
     <h2>Registered Users</h2>
+    <button id="exportUsers" class="secondary">Export Users CSV</button>
     <input id="userSearch" placeholder="Search users by email...">
     <div id="usersList">Loading users...</div>
   </section>
 
   <section id="feedback" class="panel hidden">
     <h2>Feedback Messages</h2>
+    <button id="exportFeedback" class="secondary">Export Feedback CSV</button>
     <input id="feedbackSearch" placeholder="Search feedback or sender email...">
     <div id="feedbackList">Loading feedback...</div>
+  </section>
+
+  <section id="tools" class="panel hidden">
+    <h2>Tools Management</h2>
+    <p class="muted">Enable or disable tools and set maintenance status.</p>
+    <div id="toolsList">Loading tools...</div>
+  </section>
+
+  <section id="announcements" class="panel hidden">
+    <h2>Create Announcement</h2>
+    <input id="announcementTitle" maxlength="100" placeholder="Announcement title">
+    <textarea id="announcementMessage" maxlength="1000" placeholder="Write announcement message..."></textarea>
+    <button id="createAnnouncement">Publish Announcement</button>
+    <h2>Published Announcements</h2>
+    <div id="announcementsList">Loading announcements...</div>
+  </section>
+
+  <section id="activity" class="panel hidden">
+    <h2>Admin Activity Logs</h2>
+    <p class="muted">Recent admin actions recorded by the server.</p>
+    <div id="logsList">Loading activity...</div>
+  </section>
+
+  <section id="settings" class="panel hidden">
+    <h2>Website Settings</h2>
+    <label for="siteNotice">Homepage site notice</label>
+    <textarea id="siteNotice" maxlength="500" placeholder="Write a short notice for your website..."></textarea>
+    <button id="saveSettings">Save Site Notice</button>
+    <p class="muted">The notice is saved in D1. It will appear on your website after the homepage is connected to the public settings API.</p>
   </section>
 </main>
 
@@ -81,6 +128,9 @@ const $ = id => document.getElementById(id);
 
 let usersData = [];
 let feedbackData = [];
+let toolsData = [];
+let announcementsData = [];
+let logsData = [];
 
 async function api(path, options = {}) {
   const response = await fetch(path, {
@@ -118,30 +168,74 @@ function dateText(timestamp) {
   return new Date(timestamp * 1000).toLocaleString();
 }
 
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function csvDownload(filename, rows) {
+  const csv = rows.map(row =>
+    row.map(value => {
+      const text = safeText(value).replace(/"/g, '""');
+      return `"${text}"`;
+    }).join(",")
+  ).join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csv], {
+    type: "text/csv;charset=utf-8"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 async function loadDashboard() {
-  const [me, stats, users, feedback] = await Promise.all([
-    api("/api/admin/me"),
-    api("/api/admin/stats"),
-    api("/api/admin/users"),
-    api("/api/admin/feedback")
-  ]);
+  const [me, stats, users, feedback, tools, announcements, logs, settings] =
+    await Promise.all([
+      api("/api/admin/me"),
+      api("/api/admin/stats"),
+      api("/api/admin/users"),
+      api("/api/admin/feedback"),
+      api("/api/admin/tools"),
+      api("/api/admin/announcements"),
+      api("/api/admin/logs"),
+      api("/api/admin/settings")
+    ]);
 
   $("adminEmail").textContent = "Admin: " + me.admin.email;
+
   $("usersCount").textContent = stats.users;
   $("feedbackCount").textContent = stats.feedback;
   $("sessionsCount").textContent = stats.activeSessions;
+  $("toolsCount").textContent = stats.tools;
+  $("announcementsCount").textContent = stats.announcements;
+  $("activitiesCount").textContent = stats.activities;
 
   usersData = users.users || [];
   feedbackData = feedback.feedback || [];
+  toolsData = tools.tools || [];
+  announcementsData = announcements.announcements || [];
+  logsData = logs.logs || [];
+
+  $("siteNotice").value = settings.settings?.site_notice || "";
 
   renderUsers();
   renderFeedback();
+  renderTools();
+  renderAnnouncements();
+  renderLogs();
+
   showStatus("Admin panel connected successfully.");
 }
 
 function renderUsers() {
   const query = $("userSearch").value.toLowerCase();
-
   const filtered = usersData.filter(user =>
     safeText(user.email).toLowerCase().includes(query)
   );
@@ -155,19 +249,13 @@ function renderUsers() {
   }
 
   filtered.forEach(user => {
-    const item = document.createElement("div");
-    item.className = "item";
+    const item = element("div", "item");
+    item.append(
+      element("strong", "", user.email),
+      element("div", "muted", "Joined: " + dateText(user.created_at))
+    );
 
-    const email = document.createElement("strong");
-    email.textContent = user.email;
-
-    const date = document.createElement("div");
-    date.className = "muted";
-    date.textContent = "Joined: " + dateText(user.created_at);
-
-    const button = document.createElement("button");
-    button.className = "danger";
-    button.textContent = "Delete User";
+    const button = element("button", "danger", "Delete User");
 
     button.addEventListener("click", async () => {
       if (!confirm("Permanently delete this user account and its sessions?")) return;
@@ -184,7 +272,7 @@ function renderUsers() {
       }
     });
 
-    item.append(email, date, button);
+    item.append(button);
     list.append(item);
   });
 }
@@ -206,24 +294,27 @@ function renderFeedback() {
   }
 
   filtered.forEach(entry => {
-    const item = document.createElement("div");
-    item.className = "item";
+    const item = element("div", "item");
+    item.append(
+      element("strong", "", "From: " + (entry.email || "Email not available")),
+      element("div", "muted", dateText(entry.created_at)),
+      element("p", "", entry.message)
+    );
 
-    const sender = document.createElement("strong");
-    sender.textContent = "From: " + (entry.email || "Email not available");
+    if (entry.email) {
+      const reply = element("button", "", "Reply by Email");
+      reply.addEventListener("click", () => {
+        const subject = encodeURIComponent("KK Studio Feedback");
+        const body = encodeURIComponent(
+          "Hello,\n\nThank you for contacting KK Studio.\n\n"
+        );
+        location.href = `mailto:${encodeURIComponent(entry.email)}?subject=${subject}&body=${body}`;
+      });
+      item.append(reply);
+    }
 
-    const date = document.createElement("div");
-    date.className = "muted";
-    date.textContent = dateText(entry.created_at);
-
-    const message = document.createElement("p");
-    message.textContent = entry.message;
-
-    const button = document.createElement("button");
-    button.className = "danger";
-    button.textContent = "Delete Feedback";
-
-    button.addEventListener("click", async () => {
+    const remove = element("button", "danger", "Delete Feedback");
+    remove.addEventListener("click", async () => {
       if (!confirm("Permanently delete this feedback?")) return;
 
       try {
@@ -238,7 +329,146 @@ function renderFeedback() {
       }
     });
 
-    item.append(sender, date, message, button);
+    item.append(remove);
+    list.append(item);
+  });
+}
+
+function renderTools() {
+  const list = $("toolsList");
+  list.replaceChildren();
+
+  if (!toolsData.length) {
+    list.textContent = "No tools found.";
+    return;
+  }
+
+  toolsData.forEach(tool => {
+    const row = element("div", "tool-row");
+    const info = element("div");
+    info.append(
+      element("strong", "", tool.name),
+      element("div", "muted", tool.id)
+    );
+
+    const controls = element("div", "tool-controls");
+
+    const enabledLabel = element("label");
+    const enabled = document.createElement("input");
+    enabled.type = "checkbox";
+    enabled.checked = Number(tool.enabled) === 1;
+    enabledLabel.append(enabled, document.createTextNode(" Enabled"));
+
+    const maintenanceLabel = element("label");
+    const maintenance = document.createElement("input");
+    maintenance.type = "checkbox";
+    maintenance.checked = Number(tool.maintenance) === 1;
+    maintenanceLabel.append(maintenance, document.createTextNode(" Maintenance"));
+
+    const save = element("button", "", "Save");
+    save.addEventListener("click", async () => {
+      try {
+        save.disabled = true;
+        await api("/api/admin/tools/update", {
+          method: "POST",
+          body: JSON.stringify({
+            id: tool.id,
+            enabled: enabled.checked,
+            maintenance: maintenance.checked
+          })
+        });
+        showStatus(tool.name + " settings saved.");
+        await loadDashboard();
+      } catch (error) {
+        showStatus(error.message);
+      } finally {
+        save.disabled = false;
+      }
+    });
+
+    controls.append(enabledLabel, maintenanceLabel, save);
+    row.append(info, controls);
+    list.append(row);
+  });
+}
+
+function renderAnnouncements() {
+  const list = $("announcementsList");
+  list.replaceChildren();
+
+  if (!announcementsData.length) {
+    list.textContent = "No announcements yet.";
+    return;
+  }
+
+  announcementsData.forEach(entry => {
+    const item = element("div", "item");
+    item.append(
+      element("strong", "", entry.title),
+      element("div", "muted", dateText(entry.created_at)),
+      element("p", "", entry.message),
+      element("span", "pill", Number(entry.active) ? "Active" : "Inactive")
+    );
+
+    const toggle = element(
+      "button",
+      "secondary",
+      Number(entry.active) ? "Deactivate" : "Activate"
+    );
+
+    toggle.addEventListener("click", async () => {
+      try {
+        await api("/api/admin/announcements/toggle", {
+          method: "POST",
+          body: JSON.stringify({
+            id: entry.id,
+            active: !Number(entry.active)
+          })
+        });
+        showStatus("Announcement status updated.");
+        await loadDashboard();
+      } catch (error) {
+        showStatus(error.message);
+      }
+    });
+
+    const remove = element("button", "danger", "Delete");
+    remove.addEventListener("click", async () => {
+      if (!confirm("Delete this announcement permanently?")) return;
+
+      try {
+        await api("/api/admin/announcements/delete", {
+          method: "POST",
+          body: JSON.stringify({ id: entry.id })
+        });
+        showStatus("Announcement deleted.");
+        await loadDashboard();
+      } catch (error) {
+        showStatus(error.message);
+      }
+    });
+
+    item.append(toggle, remove);
+    list.append(item);
+  });
+}
+
+function renderLogs() {
+  const list = $("logsList");
+  list.replaceChildren();
+
+  if (!logsData.length) {
+    list.textContent = "No admin activities recorded yet.";
+    return;
+  }
+
+  logsData.forEach(log => {
+    const item = element("div", "item");
+    item.append(
+      element("strong", "", log.action),
+      element("div", "muted", dateText(log.created_at)),
+      element("p", "", log.details || "")
+    );
     list.append(item);
   });
 }
@@ -248,11 +478,13 @@ document.querySelectorAll("[data-tab]").forEach(button => {
     document.querySelectorAll("[data-tab]").forEach(tab =>
       tab.classList.remove("active")
     );
+
     button.classList.add("active");
 
-    ["dashboard", "users", "feedback"].forEach(id =>
-      $(id).classList.toggle("hidden", id !== button.dataset.tab)
-    );
+    ["dashboard","users","feedback","tools","announcements","activity","settings"]
+      .forEach(id => {
+        $(id).classList.toggle("hidden", id !== button.dataset.tab);
+      });
   });
 });
 
@@ -267,9 +499,69 @@ $("refresh").addEventListener("click", async () => {
   }
 });
 
+$("createAnnouncement").addEventListener("click", async () => {
+  const title = $("announcementTitle").value.trim();
+  const message = $("announcementMessage").value.trim();
+
+  try {
+    await api("/api/admin/announcements/create", {
+      method: "POST",
+      body: JSON.stringify({ title, message })
+    });
+
+    $("announcementTitle").value = "";
+    $("announcementMessage").value = "";
+
+    showStatus("Announcement published.");
+    await loadDashboard();
+  } catch (error) {
+    showStatus(error.message);
+  }
+});
+
+$("saveSettings").addEventListener("click", async () => {
+  try {
+    await api("/api/admin/settings/update", {
+      method: "POST",
+      body: JSON.stringify({
+        site_notice: $("siteNotice").value
+      })
+    });
+
+    showStatus("Site notice saved successfully.");
+    await loadDashboard();
+  } catch (error) {
+    showStatus(error.message);
+  }
+});
+
+$("exportUsers").addEventListener("click", () => {
+  csvDownload("kk-studio-users.csv", [
+    ["Email", "Created At"],
+    ...usersData.map(user => [
+      user.email,
+      dateText(user.created_at)
+    ])
+  ]);
+});
+
+$("exportFeedback").addEventListener("click", () => {
+  csvDownload("kk-studio-feedback.csv", [
+    ["Email", "Message", "Created At"],
+    ...feedbackData.map(item => [
+      item.email,
+      item.message,
+      dateText(item.created_at)
+    ])
+  ]);
+});
+
 $("logout").addEventListener("click", async () => {
   try {
-    await api("/api/logout", { method: "POST", body: "{}" });
+    await api("/api/logout", {
+      method: "POST",
+      body: "{}"
+    });
     location.href = "auth.html";
   } catch (error) {
     showStatus(error.message);
@@ -278,6 +570,7 @@ $("logout").addEventListener("click", async () => {
 
 loadDashboard().catch(error => {
   showStatus(error.message);
+
   if (error.message.includes("log in") || error.message.includes("denied")) {
     setTimeout(() => location.href = "auth.html", 1800);
   }
