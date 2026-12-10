@@ -21,18 +21,13 @@
     ];
 
     const photoDefaults = {
-      photoBrightness: 100,
-      photoContrast: 100,
-      photoSaturation: 100,
-      photoWarmth: 0,
-      photoSharpness: 0,
-      photoVibrance: 0,
-      photoHighlights: 0,
-      photoShadows: 0
+      photoBrightness: 100, photoContrast: 100,
+      photoSaturation: 100, photoWarmth: 0,
+      photoSharpness: 0, photoVibrance: 0,
+      photoHighlights: 0, photoShadows: 0
     };
 
     let photoImage = null;
-    let photoOriginal = null;
     let photoBeforeMode = false;
     let photoURL = null;
     let photoDownloadURL = null;
@@ -46,13 +41,12 @@
     function photoUpdateLabels() {
       photoIds.forEach(id => {
         const output = $(id + "Value");
-        if (output) {
-          const value = Number($(id).value);
-          output.textContent = id === "photoBrightness" ||
-            id === "photoContrast" || id === "photoSaturation"
+        if (!output) return;
+        const value = Number($(id).value);
+        output.textContent =
+          ["photoBrightness", "photoContrast", "photoSaturation"].includes(id)
             ? value + "%"
             : (value > 0 ? "+" : "") + value;
-        }
       });
     }
 
@@ -64,15 +58,10 @@
 
     function photoRender() {
       if (!photoImage) return;
-
       photoUpdateLabels();
-
-      if (photoBeforeMode) {
-        photoDrawOriginal();
-        return;
-      }
-
       photoDrawOriginal();
+
+      if (photoBeforeMode) return;
 
       const values = photoValues();
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -103,9 +92,7 @@
       const contrastOffset = 128 * (1 - contrastFactor / 255);
 
       for (let i = 0; i < data.length; i += 4) {
-        let r = data[i];
-        let g = data[i + 1];
-        let b = data[i + 2];
+        let r = data[i], g = data[i + 1], b = data[i + 2];
 
         if (blurred && sharpness > 0) {
           r += (r - blurred[i]) * sharpness * 1.8;
@@ -126,8 +113,8 @@
         const min = Math.min(r, g, b);
         const currentSaturation = max === 0 ? 0 : (max - min) / max;
         const vibranceBoost = 1 + vibrance * (1 - currentSaturation);
-
         const sat = saturation * vibranceBoost;
+
         r = gray + (r - gray) * sat;
         g = gray + (g - gray) * sat;
         b = gray + (b - gray) * sat;
@@ -136,9 +123,8 @@
         b -= warmth * 0.65;
 
         const luminance = (r + g + b) / 3;
-        const shadowAmount = (1 - luminance / 255);
+        const shadowAmount = 1 - luminance / 255;
         const highlightAmount = luminance / 255;
-
         const shadowChange = shadows * 85 * shadowAmount * shadowAmount;
         const highlightChange = -highlights * 85 * highlightAmount * highlightAmount;
 
@@ -210,14 +196,10 @@
 
     $("photoAuto").addEventListener("click", () => {
       photoSet({
-        photoBrightness: 106,
-        photoContrast: 110,
-        photoSaturation: 108,
-        photoWarmth: 3,
-        photoSharpness: 22,
-        photoVibrance: 15,
-        photoHighlights: 12,
-        photoShadows: 18
+        photoBrightness: 106, photoContrast: 110,
+        photoSaturation: 108, photoWarmth: 3,
+        photoSharpness: 22, photoVibrance: 15,
+        photoHighlights: 12, photoShadows: 18
       });
       $("photoPreset").value = "auto";
       status.textContent = "Auto Improve applied. Adjust settings if needed.";
@@ -320,12 +302,15 @@
     ];
 
     const videoDefaults = {
-      videoBrightness: 100,
-      videoContrast: 100,
-      videoSaturation: 100,
-      videoWarmth: 0,
-      videoHighlights: 0,
-      videoShadows: 0
+      videoBrightness: 100, videoContrast: 100,
+      videoSaturation: 100, videoWarmth: 0,
+      videoHighlights: 0, videoShadows: 0
+    };
+
+    const videoAuto = {
+      videoBrightness: 106, videoContrast: 112,
+      videoSaturation: 112, videoWarmth: 5,
+      videoHighlights: 10, videoShadows: 18
     };
 
     let videoURL = null;
@@ -335,6 +320,13 @@
     let chunks = [];
     let animationId = null;
     let videoBeforeMode = false;
+    let previewFrameId = null;
+
+    function videoValues() {
+      const values = {};
+      videoIds.forEach(id => values[id] = Number($(id).value));
+      return values;
+    }
 
     function videoUpdateLabels() {
       videoIds.forEach(id => {
@@ -342,7 +334,7 @@
         if (!output) return;
         const value = Number($(id).value);
         output.textContent =
-          id === "videoBrightness" || id === "videoContrast" || id === "videoSaturation"
+          ["videoBrightness", "videoContrast", "videoSaturation"].includes(id)
             ? value + "%"
             : (value > 0 ? "+" : "") + value;
       });
@@ -351,18 +343,20 @@
     function videoDrawFrame() {
       if (!video.videoWidth || !video.videoHeight) return;
 
-      const brightness = videoBeforeMode ? 100 : Number($("videoBrightness").value);
-      const contrast = videoBeforeMode ? 100 : Number($("videoContrast").value);
-      const saturation = videoBeforeMode ? 100 : Number($("videoSaturation").value);
-      const warmth = videoBeforeMode ? 0 : Number($("videoWarmth").value);
-      const highlights = videoBeforeMode ? 0 : Number($("videoHighlights").value) / 100;
-      const shadows = videoBeforeMode ? 0 : Number($("videoShadows").value) / 100;
+      const values = videoBeforeMode ? videoDefaults : videoValues();
 
-      ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%) sepia(${Math.abs(warmth) * 0.35}%)`;
+      const brightness = values.videoBrightness;
+      const contrast = values.videoContrast;
+      const saturation = values.videoSaturation;
+      const warmth = values.videoWarmth;
+      const highlights = values.videoHighlights / 100;
+      const shadows = values.videoShadows / 100;
+
+      ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       ctx.filter = "none";
 
-      if (warmth < 0 || highlights !== 0 || shadows !== 0) {
+      if (warmth !== 0 || highlights !== 0 || shadows !== 0) {
         const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const data = frame.data;
 
@@ -371,16 +365,15 @@
           let g = data[i + 1];
           let b = data[i + 2];
 
-          if (warmth < 0) {
-            r += warmth * 0.35;
-            b -= warmth * 0.35;
-          }
+          r += warmth * 0.65;
+          b -= warmth * 0.65;
 
           const lum = (r + g + b) / 3;
-          const shadow = (1 - lum / 255);
+          const shadow = 1 - lum / 255;
           const highlight = lum / 255;
-          const change = shadows * 65 * shadow * shadow -
-            highlights * 65 * highlight * highlight;
+          const change =
+            shadows * 85 * shadow * shadow -
+            highlights * 85 * highlight * highlight;
 
           data[i] = Math.max(0, Math.min(255, r + change));
           data[i + 1] = Math.max(0, Math.min(255, g + change));
@@ -391,20 +384,31 @@
       }
     }
 
-    function videoLoop() {
-      if (!recording) return;
-      videoDrawFrame();
-
-      if (video.ended) {
-        stopRecording();
+    // Live canvas preview: actual original/enhanced frames.
+    function videoPreviewLoop() {
+      if (!video.videoWidth) {
+        previewFrameId = requestAnimationFrame(videoPreviewLoop);
         return;
       }
 
-      animationId = requestAnimationFrame(videoLoop);
+      if (!recording) videoDrawFrame();
+      previewFrameId = requestAnimationFrame(videoPreviewLoop);
+    }
+
+    function videoSet(values) {
+      videoIds.forEach(id => {
+        if (values[id] !== undefined) $(id).value = values[id];
+      });
+
+      videoBeforeMode = false;
+      $("videoBefore").textContent = "Show Original";
+      videoUpdateLabels();
+      videoDrawFrame();
     }
 
     function stopRecording() {
       if (!recording) return;
+
       recording = false;
       cancelAnimationFrame(animationId);
 
@@ -431,11 +435,23 @@
       video.hidden = false;
 
       video.onloadedmetadata = () => {
+        const maxWidth = 1280;
+        const scale = Math.min(1, maxWidth / video.videoWidth);
+
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+
         editor.hidden = false;
-        videoIds.forEach(id => $(id).value = videoDefaults[id]);
-        videoUpdateLabels();
-        video.style.filter = "none";
-        status.textContent = "Video ready. Adjust settings and export.";
+        videoSet(videoDefaults);
+
+        // Use canvas as the visible enhanced/original preview.
+        canvas.hidden = false;
+        video.style.display = "none";
+
+        video.drawPreviewReady = true;
+        videoPreviewLoop();
+
+        status.textContent = "Video ready. Try Auto Improve or adjust settings.";
       };
 
       video.onerror = () => {
@@ -448,19 +464,42 @@
         videoUpdateLabels();
         videoBeforeMode = false;
         $("videoBefore").textContent = "Show Original";
+        videoDrawFrame();
       });
+    });
+
+    // Auto Improve button; created if missing from HTML.
+    let autoButton = $("videoAuto");
+
+    if (!autoButton) {
+      autoButton = document.createElement("button");
+      autoButton.id = "videoAuto";
+      autoButton.type = "button";
+      autoButton.textContent = "Auto Improve";
+      autoButton.className = "primary-btn";
+
+      const beforeButton = $("videoBefore");
+      if (beforeButton && beforeButton.parentNode) {
+        beforeButton.parentNode.insertBefore(autoButton, beforeButton);
+      } else {
+        editor.insertBefore(autoButton, editor.firstChild);
+      }
+    }
+
+    autoButton.addEventListener("click", () => {
+      videoSet(videoAuto);
+      status.textContent = "Auto Improve applied. You can adjust the settings manually.";
     });
 
     $("videoBefore").addEventListener("click", () => {
       videoBeforeMode = !videoBeforeMode;
-      $("videoBefore").textContent = videoBeforeMode ? "Show Enhanced" : "Show Original";
+      $("videoBefore").textContent =
+        videoBeforeMode ? "Show Enhanced" : "Show Original";
+      videoDrawFrame();
     });
 
     $("videoReset").addEventListener("click", () => {
-      videoIds.forEach(id => $(id).value = videoDefaults[id]);
-      videoBeforeMode = false;
-      $("videoBefore").textContent = "Show Original";
-      videoUpdateLabels();
+      videoSet(videoDefaults);
       status.textContent = "Settings reset.";
     });
 
@@ -477,33 +516,29 @@
 
       if (recording) return;
 
-      const maxWidth = 1280;
-      const scale = Math.min(1, maxWidth / video.videoWidth);
-      canvas.width = Math.round(video.videoWidth * scale);
-      canvas.height = Math.round(video.videoHeight * scale);
+      videoBeforeMode = false;
+      $("videoBefore").textContent = "Show Original";
+      videoUpdateLabels();
 
       video.currentTime = 0;
-      videoBeforeMode = false;
-      videoUpdateLabels();
 
       try {
         await video.play();
       } catch (error) {
-        status.textContent = "Tap the video play button once, then try exporting again.";
+        status.textContent = "Could not play this video. Tap play once and try again.";
         return;
       }
+
+      videoDrawFrame();
 
       const videoStream = canvas.captureStream(30);
       const tracks = [...videoStream.getVideoTracks()];
 
-      // Preserve audio when the browser allows capturing it.
       if (typeof video.captureStream === "function") {
         try {
           const sourceStream = video.captureStream();
           sourceStream.getAudioTracks().forEach(track => tracks.push(track));
-        } catch (error) {
-          // Audio capture is not supported in every browser.
-        }
+        } catch (error) {}
       }
 
       const outputStream = new MediaStream(tracks);
@@ -523,6 +558,7 @@
       }
 
       chunks = [];
+
       try {
         recorder = new MediaRecorder(outputStream, { mimeType });
       } catch (error) {
@@ -546,10 +582,13 @@
 
         if (chunks.length === 0) {
           status.textContent = "No video data was created. Please try again.";
+          exportButton.disabled = false;
+          exportButton.textContent = "Process & Export Video";
           return;
         }
 
         const blob = new Blob(chunks, { type: mimeType });
+
         if (videoDownloadURL) URL.revokeObjectURL(videoDownloadURL);
         videoDownloadURL = URL.createObjectURL(blob);
 
@@ -564,11 +603,25 @@
 
       recorder.start(1000);
       recording = true;
+
       exportButton.disabled = true;
       exportButton.textContent = "Processing Video...";
       status.textContent = "Processing video. Keep this page open until export finishes.";
 
-      videoLoop();
+      function exportLoop() {
+        if (!recording) return;
+
+        videoDrawFrame();
+
+        if (video.ended) {
+          stopRecording();
+          return;
+        }
+
+        animationId = requestAnimationFrame(exportLoop);
+      }
+
+      exportLoop();
     });
 
     video.addEventListener("ended", () => {
@@ -579,7 +632,7 @@
       if (videoURL) URL.revokeObjectURL(videoURL);
       if (videoDownloadURL) URL.revokeObjectURL(videoDownloadURL);
       if (recording) stopRecording();
+      if (previewFrameId) cancelAnimationFrame(previewFrameId);
     });
   }
 })();
-         
