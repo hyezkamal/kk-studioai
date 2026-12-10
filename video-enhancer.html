@@ -7,18 +7,19 @@
   <title>Video Enhancer | KK Studio</title>
   <link rel="stylesheet" href="/assets/app.css">
   <style>
-    .video-preview{width:100%;max-height:520px;background:#080710;border-radius:14px}
-    .adjustment{margin:16px 0}
+    .video-preview{display:block;width:100%;max-height:520px;object-fit:contain;background:#080710;border-radius:14px;margin-top:16px}
+    .adjustment{margin:14px 0}
     .adjustment label{display:flex;justify-content:space-between;gap:12px}
     .adjustment input{width:100%}
     .feature-note{padding:12px;border-radius:12px;background:rgba(139,92,246,.12);margin:16px 0}
     .feature-note p{margin:6px 0 0}
-    .tool-select{width:100%;padding:12px;border-radius:10px;background:#151222;color:white;border:1px solid #39304e;margin:8px 0 14px}
+    .editor-heading{margin:18px 0 8px}
   </style>
 </head>
 <body>
   <main class="page">
     <a class="back-link" href="/index.html">← Back to Home</a>
+
     <section class="panel enhancer-panel">
       <p class="eyebrow">KK STUDIO · FREE TOOL</p>
       <h1>Video Enhancer</h1>
@@ -31,10 +32,12 @@
 
       <label class="field-label" for="videoFile">Choose Video</label>
       <input class="field" id="videoFile" type="file" accept="video/*">
-      <video id="videoPreview" class="video-preview" controls playsinline hidden></video>
 
       <div id="videoEditor" hidden>
+        <h3 class="editor-heading">Enhancement Settings</h3>
+
         <div class="tool-actions">
+          <button class="button" id="videoAuto" type="button">Auto Improve</button>
           <button class="button secondary" id="videoBefore" type="button">Show Original</button>
           <button class="button secondary" id="videoReset" type="button">Reset</button>
         </div>
@@ -48,7 +51,10 @@
           <div class="adjustment"><label for="videoShadows">Shadows <output id="videoShadowsValue">0</output></label><input id="videoShadows" type="range" min="-100" max="100" value="0"></div>
         </div>
 
-        <canvas id="videoCanvas" hidden></canvas>
+        <h3 class="editor-heading">Video Preview</h3>
+        <video id="videoPreview" class="video-preview" controls playsinline hidden></video>
+        <canvas id="videoCanvas" class="video-preview" hidden></canvas>
+
         <button class="button primary full-width" id="videoExport" type="button">Process & Export Video</button>
         <a class="button download-button full-width" id="videoDownload" hidden>Download Enhanced Video</a>
       </div>
@@ -62,6 +68,7 @@
       <p class="muted">AI-based upscaling and restoration are not available yet. This browser tool does not claim to perform AI enhancement.</p>
     </section>
   </main>
+
   <script src="/assets/app.js" defer></script>
   <script src="/assets/tools.js" defer></script>
   <script src="/assets/enhancers.js" defer></script>
