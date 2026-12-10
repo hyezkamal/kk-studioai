@@ -1,1 +1,509 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Audio Cutter | KK Studio</title><link rel="stylesheet" href="/assets/app.css"></head><body><header class="topbar"><a class="brand" href="/">KK <b>Studio</b></a><a href="/tools.html" class="text-link">All Tools</a></header><main class="page"><h1>Audio Cutter</h1><p class="muted">Trim an audio file to a selected section.</p><div class="panel" id="toolPanel"><label class="file-label">Choose a file <input class="field" type="file" id="file" accept="audio/*"></label><div id="controls"></div><div class="tool-actions"><button class="btn" id="run">Process</button><a class="btn hidden" id="download">Download</a></div><div class="status" id="status">Select a file to begin.</div><div id="preview"></div></div></main><script src="/assets/app.js"></script><script src="/assets/tools.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio Cutter | KK Studio</title>
+<link rel="stylesheet" href="/assets/app.css">
+
+<style>
+*{box-sizing:border-box}
+body{background:#090911;color:#f5f3ff}
+.cutter-wrap{max-width:850px;margin:35px auto;padding:18px}
+.cutter-title{font-size:30px;font-weight:800;margin-bottom:8px}
+.cutter-sub{color:#aaa5bd;margin-bottom:25px}
+.cutter-card{background:#151420;border:1px solid #30283f;border-radius:18px;padding:20px;margin-bottom:18px}
+.upload-area{border:2px dashed #6546a4;border-radius:14px;padding:28px 15px;text-align:center;background:#1b1728}
+.upload-area input{display:none}
+.upload-btn{display:inline-block;background:#8b5cf6;color:white;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer}
+.file-name{font-size:13px;color:#c4b5fd;margin-top:12px;word-break:break-all}
+.wave-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.wave-heading strong{font-size:15px}
+.wave-heading span{font-size:12px;color:#aaa}
+.wave-box{background:#0d0c15;border:1px solid #30283f;border-radius:12px;padding:12px;overflow:hidden}
+#waveform{display:block;width:100%;height:150px;touch-action:none;cursor:crosshair}
+.time-row{display:flex;justify-content:space-between;color:#aaa;font-size:12px;margin-top:8px}
+.selection-info{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.time-box{background:#211b30;border:1px solid #493568;border-radius:12px;padding:13px}
+.time-box small{display:block;color:#aaa;font-size:11px;margin-bottom:7px}
+.time-box strong{color:#c4b5fd;font-size:18px;font-variant-numeric:tabular-nums}
+.duration-info{text-align:center;color:#c4b5fd;margin-top:15px;font-size:14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.c-btn{border:0;border-radius:10px;padding:13px 17px;font-weight:700;cursor:pointer;background:#302640;color:white}
+.c-btn.primary{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:white}
+.c-btn:disabled{opacity:.4;cursor:not-allowed}
+.status{margin-top:15px;color:#b9b2ca;font-size:13px;line-height:1.6;word-break:break-word}
+.note{font-size:12px;color:#aaa5bd;line-height:1.6;margin-top:12px}
+.hidden{display:none!important}
+@media(max-width:500px){
+.cutter-wrap{padding:12px;margin:20px auto}
+.cutter-title{font-size:25px}
+.cutter-card{padding:15px}
+.selection-info{gap:8px}
+.time-box{padding:10px}
+.time-box strong{font-size:15px}
+.controls .c-btn{flex:1}
+#waveform{height:125px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <a class="brand" href="/">KK <b>Studio</b></a>
+  <a href="/tools.html" class="text-link">All Tools</a>
+</header>
+
+<main class="cutter-wrap">
+
+  <h1 class="cutter-title">Audio Cutter</h1>
+  <p class="cutter-sub">Cut any part of your audio with precise timeline controls.</p>
+
+  <section class="cutter-card">
+    <div class="upload-area">
+      <div style="font-size:35px;margin-bottom:10px">🎵</div>
+      <strong>Select Your Audio</strong>
+      <p class="note">Choose an MP3, WAV, M4A or another browser-supported audio file.</p>
+      <label class="upload-btn" for="audioFile">+ Choose Audio</label>
+      <input type="file" id="audioFile" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.webm,.flac">
+      <div class="file-name" id="fileName">No audio selected</div>
+    </div>
+  </section>
+
+  <section class="cutter-card">
+    <div class="wave-heading">
+      <strong>Audio Timeline</strong>
+      <span id="totalTime">00:00.000</span>
+    </div>
+
+    <div class="wave-box">
+      <canvas id="waveform"></canvas>
+      <div class="time-row">
+        <span>00:00</span>
+        <span id="middleTime">00:00</span>
+        <span id="endTime">00:00</span>
+      </div>
+    </div>
+
+    <p class="note">
+      Purple selection is the part that will be saved.
+      Drag the left and right handles to choose your audio section.
+    </p>
+
+    <div class="selection-info">
+      <div class="time-box">
+        <small>START TIME</small>
+        <strong id="startDisplay">00:00.000</strong>
+      </div>
+      <div class="time-box">
+        <small>END TIME</small>
+        <strong id="endDisplay">00:00.000</strong>
+      </div>
+    </div>
+
+    <div class="duration-info">
+      Selected Duration: <strong id="durationDisplay">00:00.000</strong>
+    </div>
+
+    <div class="controls">
+      <button class="c-btn" id="playBtn" disabled>▶ Play Selection</button>
+      <button class="c-btn" id="stopBtn" disabled>■ Stop</button>
+      <button class="c-btn" id="resetBtn" disabled>↺ Reset Selection</button>
+    </div>
+  </section>
+
+  <section class="cutter-card">
+    <h3 style="margin:0 0 8px">Export Audio</h3>
+    <p class="note">Your selected portion will be converted and downloaded as a WAV audio file.</p>
+    <button class="c-btn primary" id="downloadBtn" disabled style="width:100%;margin-top:15px">
+      ✂ Trim & Download WAV
+    </button>
+    <div class="status" id="status">Upload an audio file to begin.</div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const fileInput = $("audioFile");
+const canvas = $("waveform");
+const ctx = canvas.getContext("2d");
+
+let audioContext = null;
+let audioBuffer = null;
+let source = null;
+let startTime = 0;
+let endTime = 0;
+let dragging = null;
+let objectName = "kk-studio-audio";
+let playing = false;
+
+const MIN_GAP = 0.05;
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) seconds = 0;
+  const ms = Math.floor((seconds % 1) * 1000);
+  const total = Math.floor(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+
+  return (hours ? String(hours).padStart(2,"0") + ":" : "") +
+    String(minutes).padStart(2,"0") + ":" +
+    String(secs).padStart(2,"0") + "." +
+    String(ms).padStart(3,"0");
+}
+
+function setStatus(message) {
+  $("status").textContent = message;
+}
+
+function updateDisplays() {
+  $("startDisplay").textContent = formatTime(startTime);
+  $("endDisplay").textContent = formatTime(endTime);
+  $("durationDisplay").textContent =
+    formatTime(Math.max(0,endTime-startTime));
+  drawWaveform();
+}
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(1,Math.round(rect.width*dpr));
+  canvas.height = Math.max(1,Math.round(rect.height*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  drawWaveform();
+}
+
+function drawWaveform() {
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width;
+  const h = rect.height;
+
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = "#0d0c15";
+  ctx.fillRect(0,0,w,h);
+
+  if (!audioBuffer) {
+    ctx.fillStyle = "#8d829f";
+    ctx.font = "13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Upload audio to see waveform",w/2,h/2);
+    return;
+  }
+
+  const duration = audioBuffer.duration;
+  const sx = startTime/duration*w;
+  const ex = endTime/duration*w;
+  const data = audioBuffer.getChannelData(0);
+  const step = Math.max(1,Math.floor(data.length/w));
+  const center = h/2;
+
+  function drawBars(color, clipStart, clipEnd) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(clipStart,0,clipEnd-clipStart,h);
+    ctx.clip();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+
+    for (let x=0;x<w;x++) {
+      const index = Math.floor(x/w*data.length);
+      let min = 1;
+      let max = -1;
+
+      for(let j=0;j<step && index+j<data.length;j++){
+        const value = data[index+j];
+        if(value<min)min=value;
+        if(value>max)max=value;
+      }
+
+      const top = center-max*center*0.88;
+      const bottom = center-min*center*0.88;
+
+      ctx.beginPath();
+      ctx.moveTo(x,top);
+      ctx.lineTo(x,Math.max(top+2,bottom));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  drawBars("#777080",0,w);
+
+  ctx.fillStyle = "rgba(139,92,246,0.13)";
+  ctx.fillRect(sx,0,ex-sx,h);
+  drawBars("#b99aff",sx,ex);
+
+  ctx.strokeStyle = "#a78bfa";
+  ctx.lineWidth = 2;
+
+  [sx,ex].forEach(x=>{
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,h);
+    ctx.stroke();
+
+    ctx.fillStyle = "#a78bfa";
+    ctx.beginPath();
+    ctx.roundRect(x-5,0,10,17,3);
+    ctx.fill();
+  });
+
+  ctx.fillStyle="#d8c6ff";
+  ctx.font="11px sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText("START",Math.max(24,Math.min(w-24,sx)),30);
+  ctx.fillText("END",Math.max(24,Math.min(w-24,ex)),45);
+}
+
+function setButtons(enabled) {
+  $("playBtn").disabled = !enabled;
+  $("stopBtn").disabled = !enabled;
+  $("resetBtn").disabled = !enabled;
+  $("downloadBtn").disabled = !enabled;
+}
+
+async function loadAudio(file) {
+  stopAudio();
+  audioBuffer = null;
+  setButtons(false);
+  drawWaveform();
+
+  if (!file) return;
+
+  $("fileName").textContent = file.name;
+  objectName = file.name.replace(/\.[^.]+$/,"").replace(/[^\w-]+/g,"-") || "kk-studio-audio";
+  setStatus("Loading and analysing audio...");
+
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) throw new Error("This browser does not support audio processing.");
+
+    if (!audioContext) audioContext = new AudioCtx();
+
+    const data = await file.arrayBuffer();
+    const decoded = await audioContext.decodeAudioData(data.slice(0));
+
+    audioBuffer = decoded;
+    startTime = 0;
+    endTime = decoded.duration;
+
+    $("totalTime").textContent = formatTime(decoded.duration);
+    $("endTime").textContent = formatTime(decoded.duration);
+    $("middleTime").textContent = formatTime(decoded.duration/2);
+
+    setButtons(true);
+    updateDisplays();
+    setStatus("Audio loaded successfully. Drag the timeline handles to select the part you want.");
+  } catch(error) {
+    audioBuffer = null;
+    drawWaveform();
+    setButtons(false);
+    setStatus("Could not read this audio file. Try another browser-supported audio format. " + error.message);
+  }
+}
+
+fileInput.addEventListener("change", e => {
+  loadAudio(e.target.files && e.target.files[0]);
+});
+
+function stopAudio() {
+  if (source) {
+    try { source.onended = null; source.stop(); } catch(e) {}
+    try { source.disconnect(); } catch(e) {}
+    source = null;
+  }
+  playing = false;
+}
+
+function playSelection() {
+  if (!audioBuffer) return;
+
+  stopAudio();
+
+  if (endTime-startTime < 0.05) {
+    setStatus("Please select a longer audio section.");
+    return;
+  }
+
+  audioContext.resume().then(() => {
+    source = audioContext.createBufferSource();
+    source.buffer = audioBuffer;
+    source.connect(audioContext.destination);
+
+    playing = true;
+    source.onended = () => {
+      playing = false;
+      source = null;
+    };
+
+    source.start(0,startTime,endTime-startTime);
+    setStatus("Playing selected audio...");
+  }).catch(error => setStatus("Playback error: " + error.message));
+}
+
+$("playBtn").addEventListener("click",playSelection);
+$("stopBtn").addEventListener("click",() => {
+  stopAudio();
+  setStatus("Playback stopped.");
+});
+
+$("resetBtn").addEventListener("click",() => {
+  if (!audioBuffer) return;
+  stopAudio();
+  startTime = 0;
+  endTime = audioBuffer.duration;
+  updateDisplays();
+  setStatus("Selection reset to the full audio.");
+});
+
+function pointerTime(event) {
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.max(0,Math.min(rect.width,event.clientX-rect.left));
+  return x/rect.width*audioBuffer.duration;
+}
+
+canvas.addEventListener("pointerdown",event => {
+  if (!audioBuffer) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const x = event.clientX-rect.left;
+  const sx = startTime/audioBuffer.duration*rect.width;
+  const ex = endTime/audioBuffer.duration*rect.width;
+
+  dragging = Math.abs(x-sx) <= Math.abs(x-ex) ? "start" : "end";
+
+  canvas.setPointerCapture(event.pointerId);
+
+  const t = pointerTime(event);
+  if (dragging === "start") {
+    startTime = Math.max(0,Math.min(t,endTime-MIN_GAP));
+  } else {
+    endTime = Math.min(audioBuffer.duration,Math.max(t,startTime+MIN_GAP));
+  }
+
+  stopAudio();
+  updateDisplays();
+});
+
+canvas.addEventListener("pointermove",event => {
+  if (!dragging || !audioBuffer) return;
+
+  const t = pointerTime(event);
+
+  if (dragging === "start") {
+    startTime = Math.max(0,Math.min(t,endTime-MIN_GAP));
+  } else {
+    endTime = Math.min(audioBuffer.duration,Math.max(t,startTime+MIN_GAP));
+  }
+
+  updateDisplays();
+});
+
+function stopDragging() {
+  dragging = null;
+}
+canvas.addEventListener("pointerup",stopDragging);
+canvas.addEventListener("pointercancel",stopDragging);
+
+function createWav(buffer,start,end) {
+  const sampleRate = buffer.sampleRate;
+  const channels = buffer.numberOfChannels;
+  const first = Math.floor(start*sampleRate);
+  const last = Math.floor(end*sampleRate);
+  const frames = last-first;
+
+  if (frames <= 0) throw new Error("Selected audio is too short.");
+
+  const bytesPerSample = 2;
+  const blockAlign = channels*bytesPerSample;
+  const dataSize = frames*blockAlign;
+  const output = new ArrayBuffer(44+dataSize);
+  const view = new DataView(output);
+
+  function writeString(offset,string) {
+    for(let i=0;i<string.length;i++) {
+      view.setUint8(offset+i,string.charCodeAt(i));
+    }
+  }
+
+  writeString(0,"RIFF");
+  view.setUint32(4,36+dataSize,true);
+  writeString(8,"WAVE");
+  writeString(12,"fmt ");
+  view.setUint32(16,16,true);
+  view.setUint16(20,1,true);
+  view.setUint16(22,channels,true);
+  view.setUint32(24,sampleRate,true);
+  view.setUint32(28,sampleRate*blockAlign,true);
+  view.setUint16(32,blockAlign,true);
+  view.setUint16(34,16,true);
+  writeString(36,"data");
+  view.setUint32(40,dataSize,true);
+
+  const channelData = [];
+  for(let c=0;c<channels;c++) {
+    channelData.push(buffer.getChannelData(c));
+  }
+
+  let offset = 44;
+
+  for(let i=0;i<frames;i++) {
+    for(let c=0;c<channels;c++) {
+      let sample = channelData[c][first+i];
+      sample = Math.max(-1,Math.min(1,sample));
+      const value = sample < 0 ? sample*32768 : sample*32767;
+      view.setInt16(offset,Math.round(value),true);
+      offset += 2;
+    }
+  }
+
+  return new Blob([output],{type:"audio/wav"});
+}
+
+$("downloadBtn").addEventListener("click",() => {
+  if (!audioBuffer) return;
+
+  try {
+    stopAudio();
+    $("downloadBtn").disabled = true;
+    setStatus("Creating your WAV file...");
+
+    const wav = createWav(audioBuffer,startTime,endTime);
+    const url = URL.createObjectURL(wav);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = objectName + "-cut.wav";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url),60000);
+
+    setStatus("Your selected audio has been downloaded in WAV format.");
+  } catch(error) {
+    setStatus("Export error: " + error.message);
+  } finally {
+    $("downloadBtn").disabled = !audioBuffer;
+  }
+});
+
+if (window.ResizeObserver) {
+  new ResizeObserver(resizeCanvas).observe(canvas);
+} else {
+  window.addEventListener("resize",resizeCanvas);
+}
+
+resizeCanvas();
+})();
+</script>
+
+</body>
+</html>
