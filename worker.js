@@ -29,23 +29,15 @@ async function digest(value) {
 
 async function passwordHash(password, salt) {
   const material = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(password),
-    "PBKDF2",
-    false,
-    ["deriveBits"]
+    "raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]
   );
 
-  const bits = await crypto.subtle.deriveBits(
-    {
-      name: "PBKDF2",
-      salt: enc.encode(salt),
-      iterations: 210000,
-      hash: "SHA-256"
-    },
-    material,
-    256
-  );
+  const bits = await crypto.subtle.deriveBits({
+    name: "PBKDF2",
+    salt: enc.encode(salt),
+    iterations: 210000,
+    hash: "SHA-256"
+  }, material, 256);
 
   return salt + ":" + hex(bits);
 }
@@ -53,7 +45,6 @@ async function passwordHash(password, salt) {
 async function verifyPassword(password, stored) {
   const [salt, expected] = String(stored).split(":");
   if (!salt || !expected) return false;
-
   const actual = (await passwordHash(password, salt)).split(":")[1];
   return actual === expected;
 }
@@ -98,7 +89,6 @@ async function currentUser(request, env) {
   `).bind(hash, Math.floor(Date.now() / 1000)).first();
 }
 
-// ADMIN ACCESS CHECK
 async function requireAdmin(request, env) {
   const user = await currentUser(request, env);
 
@@ -126,10 +116,7 @@ async function adminRoute(request, env, path, method) {
   if (auth.error) return auth.error;
 
   if (path === "/api/admin/me" && method === "GET") {
-    return json({
-      ok: true,
-      admin: { email: auth.user.email }
-    });
+    return json({ ok: true, admin: { email: auth.user.email } });
   }
 
   if (path === "/api/admin/stats" && method === "GET") {
@@ -165,7 +152,7 @@ async function adminRoute(request, env, path, method) {
 
   if (path === "/api/admin/feedback" && method === "GET") {
     const result = await env.DB.prepare(`
-      SELECT id, message, created_at
+      SELECT id, email, message, created_at
       FROM feedback
       ORDER BY created_at DESC
       LIMIT 500
@@ -176,36 +163,34 @@ async function adminRoute(request, env, path, method) {
 
   if (path === "/api/admin/feedback/delete" && method === "POST") {
     const data = await body(request);
-    const feedbackId = String(data.id || "");
+    const id = String(data.id || "");
 
-    if (!/^[a-f0-9]{32}$/i.test(feedbackId)) {
+    if (!/^[a-f0-9]{32}$/i.test(id)) {
       return json({ error: "Invalid feedback ID." }, 400);
     }
 
     await env.DB.prepare(
       "DELETE FROM feedback WHERE id = ?"
-    ).bind(feedbackId).run();
+    ).bind(id).run();
 
     return json({ ok: true });
   }
 
   if (path === "/api/admin/users/delete" && method === "POST") {
     const data = await body(request);
-    const userId = String(data.id || "");
+    const id = String(data.id || "");
 
-    if (!/^[a-f0-9]{32}$/i.test(userId)) {
+    if (!/^[a-f0-9]{32}$/i.test(id)) {
       return json({ error: "Invalid user ID." }, 400);
     }
 
-    if (userId === auth.user.id) {
-      return json({
-        error: "You cannot delete your own admin account here."
-      }, 400);
+    if (id === auth.user.id) {
+      return json({ error: "You cannot delete your own admin account." }, 400);
     }
 
     const target = await env.DB.prepare(
       "SELECT id FROM users WHERE id = ?"
-    ).bind(userId).first();
+    ).bind(id).first();
 
     if (!target) {
       return json({ error: "User not found." }, 404);
@@ -213,11 +198,11 @@ async function adminRoute(request, env, path, method) {
 
     await env.DB.prepare(
       "DELETE FROM sessions WHERE user_id = ?"
-    ).bind(userId).run();
+    ).bind(id).run();
 
     await env.DB.prepare(
       "DELETE FROM users WHERE id = ?"
-    ).bind(userId).run();
+    ).bind(id).run();
 
     return json({ ok: true });
   }
@@ -286,7 +271,6 @@ async function route(request, env) {
   const path = url.pathname;
   const method = request.method;
 
-  // ADMIN ROUTES
   const adminResponse = await adminRoute(request, env, path, method);
   if (adminResponse) return adminResponse;
 
@@ -359,9 +343,23 @@ async function route(request, env) {
       return json({ error: "Feedback must be 3 to 2000 characters." }, 400);
     }
 
+    const user = await currentUser(request, env);
+    const email = user
+      ? user.email
+      : String(data.email || "").trim().toLowerCase();
+
+    if (!validEmail(email)) {
+      return json({ error: "Enter a valid email address." }, 400);
+    }
+
     await env.DB.prepare(
-      "INSERT INTO feedback(id,message,created_at) VALUES(?,?,?)"
-    ).bind(random(16), message, Math.floor(Date.now() / 1000)).run();
+      "INSERT INTO feedback(id,message,email,created_at) VALUES(?,?,?,?)"
+    ).bind(
+      random(16),
+      message,
+      email,
+      Math.floor(Date.now() / 1000)
+    ).run();
 
     return json({ ok: true });
   }
@@ -378,7 +376,6 @@ export default {
     try {
       const response = await route(request, env);
       if (response) return response;
-
       return env.ASSETS.fetch(request);
     } catch (error) {
       return json({ error: "Server error. Please try again later." }, 500);
