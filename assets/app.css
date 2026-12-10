@@ -56,3 +56,188 @@ footer span{color:#c49aff}
 .danger .btn{background:#a52e4a}
 .hidden{display:none!important}
 @media(max-width:600px){.topbar{height:66px;padding:0 5%}.hero{min-height:70vh;padding:65px 20px}.section{padding:58px 6%}.section-title h2{font-size:29px}.page{margin:35px auto}.page h1{font-size:30px}}
+/* KK STUDIO - NEW ENHANCER STYLES */
+
+[hidden] {
+  display: none !important;
+}
+
+.site-notice,
+.announcement-card,
+.feature-note {
+  padding: 16px;
+  margin: 16px 0;
+  border: 1px solid rgba(170, 100, 255, 0.35);
+  border-radius: 14px;
+  background: rgba(130, 70, 220, 0.10);
+}
+
+.site-notice h3,
+.announcement-card h3 {
+  margin: 0 0 8px;
+  color: #d9b8ff;
+}
+
+.site-notice p,
+.announcement-card p,
+.feature-note p {
+  margin: 0;
+  line-height: 1.6;
+  color: #d1c9df;
+}
+
+.announcements-list {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.enhancer-panel {
+  max-width: 850px;
+  margin: 24px auto;
+}
+
+.enhancer-preview,
+.video-preview {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  margin: 18px auto;
+  border-radius: 14px;
+  background: #080710;
+}
+
+.photo-preview-wrap {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.adjustment-list {
+  display: grid;
+  gap: 18px;
+  margin: 24px 0;
+}
+
+.adjustment {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.adjustment label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: #eee6fa;
+}
+
+.adjustment output {
+  color: #c69aff;
+  font-weight: 700;
+}
+
+.adjustment input[type="range"] {
+  width: 100%;
+  accent-color: #a855f7;
+  cursor: pointer;
+}
+
+.tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 1px solid rgba(180, 120, 255, 0.35);
+  border-radius: 11px;
+  background: rgba(145, 75, 230, 0.18);
+  color: #f5edff;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button.primary {
+  background: linear-gradient(120deg, #7c3aed, #a855f7);
+  border: 0;
+}
+
+.button.secondary {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.full-width {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.download-button {
+  background: rgba(30, 170, 110, 0.15);
+  border-color: rgba(30, 200, 130, 0.4);
+}
+
+.coming-soon {
+  display: inline-block;
+  margin: 8px 0;
+  padding: 6px 12px;
+  border-radius: 30px;
+  color: #e0c1ff;
+  background: rgba(150, 80, 230, 0.2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tool-live-status {
+  color: #ffcc80;
+  font-size: 13px;
+}
+
+.back-link {
+  display: inline-block;
+  margin: 18px 0;
+  color: #c69aff;
+  text-decoration: none;
+}
+
+.muted {
+  color: #aaa1b8;
+  line-height: 1.6;
+}
+
+.eyebrow {
+  color: #c69aff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 600px) {
+  .tool-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .enhancer-panel {
+    padding: 16px;
+  }
+
+  .enhancer-preview,
+  .video-preview {
+    max-height: 350px;
+  }
+}
