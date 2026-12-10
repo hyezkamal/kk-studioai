@@ -1,83 +1,128 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090711">
-  <title>Photo Enhancer | KK Studio</title>
-  <link rel="stylesheet" href="/assets/app.css">
-  <style>
-    .enhancer-preview{display:block;width:100%;max-height:520px;object-fit:contain;background:#080710;border-radius:14px;margin-top:16px}
-    .adjustment{margin:14px 0}
-    .adjustment label{display:flex;justify-content:space-between;gap:12px}
-    .adjustment input{width:100%}
-    .tool-select{width:100%;padding:12px;border-radius:10px;background:#151222;color:white;border:1px solid #39304e;margin:8px 0 14px}
-    .editor-heading{margin:18px 0 8px}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090711">
+<title>Photo Enhancer | KK Studio</title>
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+.enhance-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:20px;align-items:start}
+.preview-panel,.edit-panel{background:#100d1c;border:1px solid rgba(168,85,247,.22);border-radius:16px;padding:15px;min-width:0}
+.preview-panel{background:#080710}
+.enhancer-preview{width:100%;max-height:480px;object-fit:contain;display:block;border-radius:12px}
+.adjustment{margin:15px 0}
+.adjustment label{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:8px}
+.adjustment output{color:#c084fc;font-weight:700}
+.adjustment input{width:100%;accent-color:#a855f7}
+.tool-select{width:100%;padding:12px;border-radius:10px;background:#151222;color:white;border:1px solid #49365f;margin:8px 0 14px}
+.section-title{font-size:17px;margin:0 0 14px}
+.bottom-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.bottom-actions>*{flex:1;min-width:130px}
+@media(max-width:600px){
+.enhance-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.preview-panel,.edit-panel{padding:9px;border-radius:12px}
+.section-title{font-size:14px}
+.adjustment{margin:13px 0}
+.adjustment label{font-size:11px}
+.enhancer-preview{max-height:340px}
+.bottom-actions>*{min-width:100%}
+}
+@media(max-width:350px){
+.enhance-layout{grid-template-columns:1fr}
+}
+</style>
 </head>
 <body>
-  <main class="page">
-    <a class="back-link" href="/index.html">← Back to Home</a>
+<main class="page">
+<a class="back-link" href="/index.html">← Back to Home</a>
+<section class="panel enhancer-panel">
+<p class="eyebrow">KK STUDIO · FREE TOOL</p>
+<h1>Photo Enhancer</h1>
+<p class="muted">Enhance your photos with advanced manual adjustments.</p>
 
-    <section class="panel enhancer-panel">
-      <p class="eyebrow">KK STUDIO · FREE TOOL</p>
-      <h1>Photo Enhancer</h1>
-      <p class="muted">Improve brightness, details and colours. Your photo stays on your device.</p>
+<label class="field-label" for="photoFile">Choose Photo</label>
+<input class="field" id="photoFile" type="file" accept="image/*">
 
-      <label class="field-label" for="photoFile">Choose Photo</label>
-      <input class="field" id="photoFile" type="file" accept="image/*">
+<div id="photoEditor" hidden>
+<div class="enhance-layout">
 
-      <div id="photoEditor" hidden>
-        <h3 class="editor-heading">Enhancement Settings</h3>
+<div class="preview-panel">
+<h3 class="section-title">Photo Preview</h3>
+<canvas id="photoPreview" class="enhancer-preview" hidden></canvas>
+</div>
 
-        <label class="field-label" for="photoPreset">Enhancement Preset</label>
-        <select id="photoPreset" class="tool-select">
-          <option value="custom">Custom</option>
-          <option value="auto">Auto Improve</option>
-          <option value="natural">Natural</option>
-          <option value="vivid">Vivid Colours</option>
-          <option value="portrait">Portrait</option>
-          <option value="bright">Bright Photo</option>
-          <option value="warm">Warm Look</option>
-        </select>
+<div class="edit-panel">
+<h3 class="section-title">Editing Tools</h3>
 
-        <div class="tool-actions">
-          <button class="button" id="photoAuto" type="button">Auto Improve</button>
-          <button class="button secondary" id="photoBefore" type="button">Show Original</button>
-          <button class="button secondary" id="photoReset" type="button">Reset</button>
-        </div>
+<label class="field-label" for="photoPreset">Presets</label>
+<select id="photoPreset" class="tool-select">
+<option value="custom">Custom</option>
+<option value="auto">Auto Improve</option>
+<option value="natural">Natural</option>
+<option value="vivid">Vivid Colours</option>
+<option value="portrait">Portrait</option>
+<option value="bright">Bright Photo</option>
+<option value="warm">Warm Look</option>
+</select>
 
-        <div class="adjustment-list">
-          <div class="adjustment"><label for="photoBrightness">Brightness <output id="photoBrightnessValue">100%</output></label><input id="photoBrightness" type="range" min="40" max="180" value="100"></div>
-          <div class="adjustment"><label for="photoContrast">Contrast <output id="photoContrastValue">100%</output></label><input id="photoContrast" type="range" min="40" max="180" value="100"></div>
-          <div class="adjustment"><label for="photoSaturation">Saturation <output id="photoSaturationValue">100%</output></label><input id="photoSaturation" type="range" min="0" max="200" value="100"></div>
-          <div class="adjustment"><label for="photoWarmth">Warmth <output id="photoWarmthValue">0</output></label><input id="photoWarmth" type="range" min="-50" max="50" value="0"></div>
-          <div class="adjustment"><label for="photoSharpness">Sharpness <output id="photoSharpnessValue">0</output></label><input id="photoSharpness" type="range" min="0" max="100" value="0"></div>
-          <div class="adjustment"><label for="photoVibrance">Vibrance <output id="photoVibranceValue">0</output></label><input id="photoVibrance" type="range" min="-100" max="100" value="0"></div>
-          <div class="adjustment"><label for="photoHighlights">Highlights <output id="photoHighlightsValue">0</output></label><input id="photoHighlights" type="range" min="-100" max="100" value="0"></div>
-          <div class="adjustment"><label for="photoShadows">Shadows <output id="photoShadowsValue">0</output></label><input id="photoShadows" type="range" min="-100" max="100" value="0"></div>
-        </div>
+<div class="adjustment">
+<label for="photoBrightness">Brightness <output id="photoBrightnessValue">100%</output></label>
+<input id="photoBrightness" type="range" min="40" max="180" value="100">
+</div>
+<div class="adjustment">
+<label for="photoContrast">Contrast <output id="photoContrastValue">100%</output></label>
+<input id="photoContrast" type="range" min="40" max="180" value="100">
+</div>
+<div class="adjustment">
+<label for="photoSaturation">Saturation <output id="photoSaturationValue">100%</output></label>
+<input id="photoSaturation" type="range" min="0" max="200" value="100">
+</div>
+<div class="adjustment">
+<label for="photoWarmth">Warmth <output id="photoWarmthValue">0</output></label>
+<input id="photoWarmth" type="range" min="-50" max="50" value="0">
+</div>
+<div class="adjustment">
+<label for="photoSharpness">Sharpness <output id="photoSharpnessValue">0</output></label>
+<input id="photoSharpness" type="range" min="0" max="100" value="0">
+</div>
+<div class="adjustment">
+<label for="photoVibrance">Vibrance <output id="photoVibranceValue">0</output></label>
+<input id="photoVibrance" type="range" min="-100" max="100" value="0">
+</div>
+<div class="adjustment">
+<label for="photoHighlights">Highlights <output id="photoHighlightsValue">0</output></label>
+<input id="photoHighlights" type="range" min="-100" max="100" value="0">
+</div>
+<div class="adjustment">
+<label for="photoShadows">Shadows <output id="photoShadowsValue">0</output></label>
+<input id="photoShadows" type="range" min="-100" max="100" value="0">
+</div>
+</div>
+</div>
 
-        <h3 class="editor-heading">Photo Preview</h3>
-        <canvas id="photoPreview" class="enhancer-preview" hidden></canvas>
+<div class="bottom-actions">
+<button class="button" id="photoAuto" type="button">Auto Improve</button>
+<button class="button secondary" id="photoBefore" type="button">Show Original</button>
+<button class="button secondary" id="photoReset" type="button">Reset</button>
+</div>
 
-        <label class="field-label" for="photoFormat">Download Format</label>
-        <select id="photoFormat" class="tool-select">
-          <option value="image/jpeg">JPG</option>
-          <option value="image/png">PNG</option>
-          <option value="image/webp">WebP</option>
-        </select>
+<label class="field-label" for="photoFormat">Download Format</label>
+<select id="photoFormat" class="tool-select">
+<option value="image/jpeg">JPG</option>
+<option value="image/png">PNG</option>
+<option value="image/webp">WebP</option>
+</select>
 
-        <button class="button primary full-width" id="photoSave" type="button">Apply & Prepare Download</button>
-        <a class="button download-button full-width" id="photoDownload" hidden>Download Enhanced Photo</a>
-      </div>
+<button class="button primary full-width" id="photoSave" type="button">Apply & Prepare Download</button>
+<a class="button download-button full-width" id="photoDownload" hidden>Download Enhanced Photo</a>
+</div>
 
-      <p class="status" id="photoStatus" aria-live="polite">Choose a photo to begin.</p>
-    </section>
-  </main>
-
-  <script src="/assets/app.js" defer></script>
-  <script src="/assets/tools.js" defer></script>
-  <script src="/assets/enhancers.js" defer></script>
+<p class="status" id="photoStatus" aria-live="polite">Choose a photo to begin.</p>
+</section>
+</main>
+<script src="/assets/app.js" defer></script>
+<script src="/assets/tools.js" defer></script>
+<script src="/assets/enhancers.js" defer></script>
 </body>
 </html>
