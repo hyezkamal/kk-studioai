@@ -45,7 +45,6 @@
 <video id="vtaVideo" class="vta-video vta-hidden" controls playsinline></video>
 
 <div id="vtaEditor" class="vta-hidden">
-
 <label class="vta-label">Selection</label>
 
 <div class="vta-options">
@@ -75,7 +74,6 @@
 
 <button class="btn vta-btn" id="vtaExtract" type="button">Extract Audio</button>
 <button class="btn vta-btn" id="vtaReset" type="button">Reset Selection</button>
-
 </div>
 
 <div id="vtaStatus" class="vta-status">Choose a video to begin.</div>
@@ -89,8 +87,6 @@
 </main>
 
 <script src="/assets/app.js"></script>
-
-<!-- Both files must be matching @ffmpeg/ffmpeg 0.12.10 UMD files -->
 <script src="/assets/ffmpeg.js"></script>
 
 <script>
@@ -301,8 +297,9 @@ const coreBase="https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd";
 setStatus("Loading FFmpeg engine. First load may take some time...");
 
 await ffmpeg.load({
-coreURL:new URL(coreBase+"/ffmpeg-core.js").href,
-wasmURL:new URL(coreBase+"/ffmpeg-core.wasm").href
+coreURL:coreBase+"/ffmpeg-core.js",
+wasmURL:coreBase+"/ffmpeg-core.wasm",
+classWorkerURL:location.origin+"/assets/814.ffmpeg.js"
 });
 
 loaded=true;
