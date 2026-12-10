@@ -6,58 +6,51 @@
   <meta name="theme-color" content="#090711">
   <title>Video Enhancer | KK Studio</title>
   <link rel="stylesheet" href="/assets/app.css">
+  <style>
+    .video-preview{width:100%;max-height:520px;background:#080710;border-radius:14px}
+    .adjustment{margin:16px 0}
+    .adjustment label{display:flex;justify-content:space-between;gap:12px}
+    .adjustment input{width:100%}
+    .feature-note{padding:12px;border-radius:12px;background:rgba(139,92,246,.12);margin:16px 0}
+    .feature-note p{margin:6px 0 0}
+    .tool-select{width:100%;padding:12px;border-radius:10px;background:#151222;color:white;border:1px solid #39304e;margin:8px 0 14px}
+  </style>
 </head>
 <body>
   <main class="page">
     <a class="back-link" href="/index.html">← Back to Home</a>
-
     <section class="panel enhancer-panel">
       <p class="eyebrow">KK STUDIO · FREE TOOL</p>
       <h1>Video Enhancer</h1>
-      <p class="muted">Adjust brightness, contrast and saturation. Processing happens locally in your browser.</p>
+      <p class="muted">Adjust your video's colours and lighting directly in your browser.</p>
 
       <div class="feature-note">
         <strong>Free Browser Enhancer</strong>
-        <p>No credits and no daily usage quota. Device and browser limits may affect processing and export.</p>
+        <p>No credits or daily quota. Processing depends on your device and browser. Export is WebM where supported; MP4 export is not guaranteed.</p>
       </div>
 
       <label class="field-label" for="videoFile">Choose Video</label>
       <input class="field" id="videoFile" type="file" accept="video/*">
-
       <video id="videoPreview" class="video-preview" controls playsinline hidden></video>
 
       <div id="videoEditor" hidden>
         <div class="tool-actions">
-          <button class="button secondary" id="videoBefore" type="button">Before / After</button>
+          <button class="button secondary" id="videoBefore" type="button">Show Original</button>
           <button class="button secondary" id="videoReset" type="button">Reset</button>
         </div>
 
         <div class="adjustment-list">
-          <div class="adjustment">
-            <label for="videoBrightness">Brightness <output id="videoBrightnessValue">100%</output></label>
-            <input id="videoBrightness" type="range" min="40" max="180" value="100">
-          </div>
-
-          <div class="adjustment">
-            <label for="videoContrast">Contrast <output id="videoContrastValue">100%</output></label>
-            <input id="videoContrast" type="range" min="40" max="180" value="100">
-          </div>
-
-          <div class="adjustment">
-            <label for="videoSaturation">Saturation <output id="videoSaturationValue">100%</output></label>
-            <input id="videoSaturation" type="range" min="0" max="200" value="100">
-          </div>
+          <div class="adjustment"><label for="videoBrightness">Brightness <output id="videoBrightnessValue">100%</output></label><input id="videoBrightness" type="range" min="40" max="180" value="100"></div>
+          <div class="adjustment"><label for="videoContrast">Contrast <output id="videoContrastValue">100%</output></label><input id="videoContrast" type="range" min="40" max="180" value="100"></div>
+          <div class="adjustment"><label for="videoSaturation">Saturation <output id="videoSaturationValue">100%</output></label><input id="videoSaturation" type="range" min="0" max="200" value="100"></div>
+          <div class="adjustment"><label for="videoWarmth">Warmth <output id="videoWarmthValue">0</output></label><input id="videoWarmth" type="range" min="-50" max="50" value="0"></div>
+          <div class="adjustment"><label for="videoHighlights">Highlights <output id="videoHighlightsValue">0</output></label><input id="videoHighlights" type="range" min="-100" max="100" value="0"></div>
+          <div class="adjustment"><label for="videoShadows">Shadows <output id="videoShadowsValue">0</output></label><input id="videoShadows" type="range" min="-100" max="100" value="0"></div>
         </div>
 
         <canvas id="videoCanvas" hidden></canvas>
-
-        <button class="button primary full-width" id="videoExport" type="button">
-          Process & Export Video
-        </button>
-
-        <a class="button download-button full-width" id="videoDownload" hidden>
-          Download Enhanced Video
-        </a>
+        <button class="button primary full-width" id="videoExport" type="button">Process & Export Video</button>
+        <a class="button download-button full-width" id="videoDownload" hidden>Download Enhanced Video</a>
       </div>
 
       <p class="status" id="videoStatus" aria-live="polite">Choose a video to begin.</p>
@@ -66,10 +59,9 @@
     <section class="panel">
       <h2>AI Video Enhancer</h2>
       <span class="coming-soon">Coming Soon</span>
-      <p class="muted">AI-based enhancement is not available yet. We will show the actual processing limits and availability before launch.</p>
+      <p class="muted">AI-based upscaling and restoration are not available yet. This browser tool does not claim to perform AI enhancement.</p>
     </section>
   </main>
-
   <script src="/assets/app.js" defer></script>
   <script src="/assets/tools.js" defer></script>
   <script src="/assets/enhancers.js" defer></script>
