@@ -6,65 +6,73 @@
   <meta name="theme-color" content="#090711">
   <title>Photo Enhancer | KK Studio</title>
   <link rel="stylesheet" href="/assets/app.css">
+  <style>
+    .enhancer-preview{display:block;width:100%;max-height:520px;object-fit:contain;background:#080710;border-radius:14px}
+    .adjustment{margin:16px 0}
+    .adjustment label{display:flex;justify-content:space-between;gap:12px}
+    .adjustment input{width:100%}
+    .feature-note{padding:12px;border-radius:12px;background:rgba(139,92,246,.12);margin:16px 0}
+    .feature-note p{margin:6px 0 0}
+    .tool-select{width:100%;padding:12px;border-radius:10px;background:#151222;color:white;border:1px solid #39304e;margin:8px 0 14px}
+  </style>
 </head>
 <body>
   <main class="page">
     <a class="back-link" href="/index.html">← Back to Home</a>
-
     <section class="panel enhancer-panel">
       <p class="eyebrow">KK STUDIO · FREE TOOL</p>
       <h1>Photo Enhancer</h1>
-      <p class="muted">Enhance your photo with live adjustments. Your image stays on your device.</p>
+      <p class="muted">Improve brightness, details and colours. Your photo stays on your device.</p>
 
       <label class="field-label" for="photoFile">Choose Photo</label>
       <input class="field" id="photoFile" type="file" accept="image/*">
 
       <div class="photo-preview-wrap">
-        <img id="photoPreview" class="enhancer-preview" alt="Photo preview" hidden>
+        <canvas id="photoPreview" class="enhancer-preview" hidden></canvas>
       </div>
 
       <div id="photoEditor" hidden>
+        <label class="field-label" for="photoPreset">Enhancement Preset</label>
+        <select id="photoPreset" class="tool-select">
+          <option value="custom">Custom</option>
+          <option value="auto">Auto Improve</option>
+          <option value="natural">Natural</option>
+          <option value="vivid">Vivid Colours</option>
+          <option value="portrait">Portrait</option>
+          <option value="bright">Bright Photo</option>
+          <option value="warm">Warm Look</option>
+        </select>
+
         <div class="tool-actions">
           <button class="button" id="photoAuto" type="button">Auto Improve</button>
-          <button class="button secondary" id="photoBefore" type="button">Before / After</button>
+          <button class="button secondary" id="photoBefore" type="button">Show Original</button>
           <button class="button secondary" id="photoReset" type="button">Reset</button>
         </div>
 
         <div class="adjustment-list">
-          <div class="adjustment">
-            <label for="photoBrightness">Brightness <output id="photoBrightnessValue">100%</output></label>
-            <input id="photoBrightness" type="range" min="40" max="180" value="100">
-          </div>
-
-          <div class="adjustment">
-            <label for="photoContrast">Contrast <output id="photoContrastValue">100%</output></label>
-            <input id="photoContrast" type="range" min="40" max="180" value="100">
-          </div>
-
-          <div class="adjustment">
-            <label for="photoSaturation">Saturation <output id="photoSaturationValue">100%</output></label>
-            <input id="photoSaturation" type="range" min="0" max="200" value="100">
-          </div>
-
-          <div class="adjustment">
-            <label for="photoWarmth">Warmth <output id="photoWarmthValue">0%</output></label>
-            <input id="photoWarmth" type="range" min="0" max="100" value="0">
-          </div>
+          <div class="adjustment"><label for="photoBrightness">Brightness <output id="photoBrightnessValue">100%</output></label><input id="photoBrightness" type="range" min="40" max="180" value="100"></div>
+          <div class="adjustment"><label for="photoContrast">Contrast <output id="photoContrastValue">100%</output></label><input id="photoContrast" type="range" min="40" max="180" value="100"></div>
+          <div class="adjustment"><label for="photoSaturation">Saturation <output id="photoSaturationValue">100%</output></label><input id="photoSaturation" type="range" min="0" max="200" value="100"></div>
+          <div class="adjustment"><label for="photoWarmth">Warmth <output id="photoWarmthValue">0</output></label><input id="photoWarmth" type="range" min="-50" max="50" value="0"></div>
+          <div class="adjustment"><label for="photoSharpness">Sharpness <output id="photoSharpnessValue">0</output></label><input id="photoSharpness" type="range" min="0" max="100" value="0"></div>
+          <div class="adjustment"><label for="photoVibrance">Vibrance <output id="photoVibranceValue">0</output></label><input id="photoVibrance" type="range" min="-100" max="100" value="0"></div>
+          <div class="adjustment"><label for="photoHighlights">Highlights <output id="photoHighlightsValue">0</output></label><input id="photoHighlights" type="range" min="-100" max="100" value="0"></div>
+          <div class="adjustment"><label for="photoShadows">Shadows <output id="photoShadowsValue">0</output></label><input id="photoShadows" type="range" min="-100" max="100" value="0"></div>
         </div>
 
-        <button class="button primary full-width" id="photoSave" type="button">
-          Apply & Prepare Download
-        </button>
+        <label class="field-label" for="photoFormat">Download Format</label>
+        <select id="photoFormat" class="tool-select">
+          <option value="image/jpeg">JPG</option>
+          <option value="image/png">PNG</option>
+          <option value="image/webp">WebP</option>
+        </select>
 
-        <a class="button download-button full-width" id="photoDownload" hidden>
-          Download Enhanced Photo
-        </a>
+        <button class="button primary full-width" id="photoSave" type="button">Apply & Prepare Download</button>
+        <a class="button download-button full-width" id="photoDownload" hidden>Download Enhanced Photo</a>
       </div>
-
       <p class="status" id="photoStatus" aria-live="polite">Choose a photo to begin.</p>
     </section>
   </main>
-
   <script src="/assets/app.js" defer></script>
   <script src="/assets/tools.js" defer></script>
   <script src="/assets/enhancers.js" defer></script>
