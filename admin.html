@@ -12,6 +12,7 @@ h1{font-size:22px;margin:0;color:#c6a3ff}
 h2{font-size:19px}
 button{border:0;border-radius:9px;padding:10px 14px;background:#8b45ed;color:white;font-weight:bold;cursor:pointer;margin:4px 3px 4px 0}
 button:hover{background:#a46aff}
+button:disabled{opacity:.5;cursor:not-allowed}
 button.danger{background:#a83252}
 button.secondary{background:#39304f}
 input,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #493568;background:#0d0c19;color:white;margin:8px 0 14px;font:inherit}
@@ -36,6 +37,10 @@ main{max-width:1150px;margin:auto;padding:18px}
 .tool-controls input{width:auto;margin:0 5px 0 0}
 .pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#29213e;color:#d8c5ff;font-size:12px}
 small{color:#aaa4bc}
+.analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:15px 0}
+.analytics-card{background:#100f20;border:1px solid #493568;border-radius:12px;padding:15px}
+.analytics-card span{display:block;color:#aaa4bc;font-size:13px}
+.analytics-card strong{display:block;color:#c6a3ff;font-size:25px;margin-top:9px}
 @media(max-width:500px){main{padding:12px}header{padding:15px}.card,.panel{padding:13px}}
 </style>
 </head>
@@ -76,6 +81,32 @@ small{color:#aaa4bc}
     <p>Welcome to KK Studio Admin Panel.</p>
     <p class="muted">Manage users, feedback, tools, announcements and website notice.</p>
     <button id="refresh">Refresh All Data</button>
+
+    <h2>Website Analytics</h2>
+    <p class="muted">Anonymous page visit statistics. Admin page visits are excluded.</p>
+
+    <div class="analytics-grid">
+      <div class="analytics-card">
+        <span>Visitors — 24 Hours</span>
+        <strong id="visitors24h">—</strong>
+      </div>
+      <div class="analytics-card">
+        <span>Page Views — 24 Hours</span>
+        <strong id="pageViews24h">—</strong>
+      </div>
+      <div class="analytics-card">
+        <span>Visitors — 7 Days</span>
+        <strong id="visitors7d">—</strong>
+      </div>
+      <div class="analytics-card">
+        <span>Page Views — 7 Days</span>
+        <strong id="pageViews7d">—</strong>
+      </div>
+    </div>
+
+    <h2>Most Visited Pages — Last 7 Days</h2>
+    <div id="topPages">Loading analytics...</div>
+
     <p class="muted">CSV exports are available in the Users and Feedback tabs.</p>
   </section>
 
@@ -216,6 +247,27 @@ async function loadDashboard() {
   $("toolsCount").textContent = stats.tools;
   $("announcementsCount").textContent = stats.announcements;
   $("activitiesCount").textContent = stats.activities;
+
+  $("visitors24h").textContent = stats.visitors24h ?? 0;
+  $("pageViews24h").textContent = stats.pageViews24h ?? 0;
+  $("visitors7d").textContent = stats.visitors7d ?? 0;
+  $("pageViews7d").textContent = stats.pageViews7d ?? 0;
+
+  const topPages = $("topPages");
+  topPages.replaceChildren();
+
+  (stats.topPages || []).forEach(page => {
+    const item = element(
+      "div",
+      "item",
+      page.path + " — " + page.views + " views"
+    );
+    topPages.append(item);
+  });
+
+  if (!stats.topPages?.length) {
+    topPages.textContent = "No page visits recorded yet.";
+  }
 
   usersData = users.users || [];
   feedbackData = feedback.feedback || [];
