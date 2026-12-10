@@ -305,11 +305,16 @@ fileInput.addEventListener("change",async()=>{
  const file=fileInput.files && fileInput.files[0];
  if(!file) return;
 
- if(!file.type.startsWith("audio/")){
-  setStatus("Please select a valid audio file.","error");
-  fileInput.value="";
+ const audioExtensions = /\.(mp3|wav|m4a|aac|ogg|oga|opus|webm|flac|aiff|wma)$/i;
+
+if (
+  !file.type.startsWith("audio/") &&
+  !audioExtensions.test(file.name)
+) {
+  setStatus("Please select an audio file such as MP3, WAV or M4A.", "error");
+  fileInput.value = "";
   return;
- }
+}
 
  selectedFile=file;
  decodedBuffer=null;
