@@ -1,6 +1,19 @@
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const PASSWORD_ITERATIONS = 100000;
 
+const TOOL_IDS = [
+  "photo-enhancer",
+  "audio-enhancer",
+  "video-to-audio",
+  "image-size-converter",
+  "image-resizer",
+  "image-to-base64",
+  "audio-converter",
+  "audio-cutter",
+  "any-file-to-pdf",
+  "text-to-speech"
+];
+
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {
     status,
@@ -52,7 +65,6 @@ async function verifyPassword(password, stored) {
   if (!salt || !expected) return false;
 
   const actual = (await passwordHash(password, salt)).split(":")[1];
-
   return actual === expected;
 }
 
@@ -78,6 +90,10 @@ function validEmail(email) {
   return typeof email === "string" &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
     email.length <= 254;
+}
+
+function validId(id) {
+  return /^[a-f0-9]{32}$/i.test(String(id || ""));
 }
 
 async function currentUser(request, env) {
@@ -112,6 +128,22 @@ async function requireAdmin(request, env) {
   return { user };
 }
 
+async function logAdmin(env, action, details = "") {
+  try {
+    await env.DB.prepare(`
+      INSERT INTO admin_logs (id,action,details,created_at)
+      VALUES (?,?,?,?)
+    `).bind(
+      random(16),
+      String(action).slice(0, 100),
+      String(details).slice(0, 1000),
+      Math.floor(Date.now() / 1000)
+    ).run();
+  } catch (error) {
+    console.error("Admin log error:", error);
+  }
+}
+
 async function adminRoute(request, env, path, method) {
   if (!path.startsWith("/api/admin/")) return null;
 
@@ -122,11 +154,10 @@ async function adminRoute(request, env, path, method) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
 
+  const admin = auth.user;
+
   if (path === "/api/admin/me" && method === "GET") {
-    return json({
-      ok: true,
-      admin: { email: auth.user.email }
-    });
+    return json({ ok: true, admin: { email: admin.email } });
   }
 
   if (path === "/api/admin/stats" && method === "GET") {
@@ -142,16 +173,31 @@ async function adminRoute(request, env, path, method) {
       "SELECT COUNT(*) AS total FROM sessions WHERE expires_at > ?"
     ).bind(Math.floor(Date.now() / 1000)).first();
 
+    const tools = await env.DB.prepare(
+      "SELECT COUNT(*) AS total FROM site_tools"
+    ).first();
+
+    const announcements = await env.DB.prepare(
+      "SELECT COUNT(*) AS total FROM announcements WHERE active = 1"
+    ).first();
+
+    const logs = await env.DB.prepare(
+      "SELECT COUNT(*) AS total FROM admin_logs"
+    ).first();
+
     return json({
       users: users?.total || 0,
       feedback: feedback?.total || 0,
-      activeSessions: sessions?.total || 0
+      activeSessions: sessions?.total || 0,
+      tools: tools?.total || 0,
+      announcements: announcements?.total || 0,
+      activities: logs?.total || 0
     });
   }
 
   if (path === "/api/admin/users" && method === "GET") {
     const result = await env.DB.prepare(`
-      SELECT id, email, created_at
+      SELECT id,email,created_at
       FROM users
       ORDER BY created_at DESC
       LIMIT 500
@@ -162,7 +208,7 @@ async function adminRoute(request, env, path, method) {
 
   if (path === "/api/admin/feedback" && method === "GET") {
     const result = await env.DB.prepare(`
-      SELECT id, email, message, created_at
+      SELECT id,email,message,created_at
       FROM feedback
       ORDER BY created_at DESC
       LIMIT 500
@@ -171,42 +217,23 @@ async function adminRoute(request, env, path, method) {
     return json({ feedback: result.results || [] });
   }
 
-  if (path === "/api/admin/feedback/delete" && method === "POST") {
-    const data = await body(request);
-    const id = String(data.id || "");
-
-    if (!/^[a-f0-9]{32}$/i.test(id)) {
-      return json({ error: "Invalid feedback ID." }, 400);
-    }
-
-    await env.DB.prepare(
-      "DELETE FROM feedback WHERE id = ?"
-    ).bind(id).run();
-
-    return json({ ok: true });
-  }
-
   if (path === "/api/admin/users/delete" && method === "POST") {
     const data = await body(request);
     const id = String(data.id || "");
 
-    if (!/^[a-f0-9]{32}$/i.test(id)) {
+    if (!validId(id)) {
       return json({ error: "Invalid user ID." }, 400);
     }
 
-    if (id === auth.user.id) {
-      return json({
-        error: "You cannot delete your own admin account."
-      }, 400);
+    if (id === admin.id) {
+      return json({ error: "You cannot delete your own admin account." }, 400);
     }
 
     const target = await env.DB.prepare(
-      "SELECT id FROM users WHERE id = ?"
+      "SELECT email FROM users WHERE id = ?"
     ).bind(id).first();
 
-    if (!target) {
-      return json({ error: "User not found." }, 404);
-    }
+    if (!target) return json({ error: "User not found." }, 404);
 
     await env.DB.prepare(
       "DELETE FROM sessions WHERE user_id = ?"
@@ -216,6 +243,196 @@ async function adminRoute(request, env, path, method) {
       "DELETE FROM users WHERE id = ?"
     ).bind(id).run();
 
+    await logAdmin(env, "User deleted", target.email);
+    return json({ ok: true });
+  }
+
+  if (path === "/api/admin/feedback/delete" && method === "POST") {
+    const data = await body(request);
+    const id = String(data.id || "");
+
+    if (!validId(id)) {
+      return json({ error: "Invalid feedback ID." }, 400);
+    }
+
+    const result = await env.DB.prepare(
+      "SELECT email FROM feedback WHERE id = ?"
+    ).bind(id).first();
+
+    if (!result) return json({ error: "Feedback not found." }, 404);
+
+    await env.DB.prepare(
+      "DELETE FROM feedback WHERE id = ?"
+    ).bind(id).run();
+
+    await logAdmin(env, "Feedback deleted", result.email || id);
+    return json({ ok: true });
+  }
+
+  if (path === "/api/admin/tools" && method === "GET") {
+    const result = await env.DB.prepare(
+      "SELECT id,name,enabled,maintenance,updated_at FROM site_tools ORDER BY name"
+    ).all();
+
+    return json({ tools: result.results || [] });
+  }
+
+  if (path === "/api/admin/tools/update" && method === "POST") {
+    const data = await body(request);
+    const id = String(data.id || "");
+
+    if (!TOOL_IDS.includes(id)) {
+      return json({ error: "Unknown tool." }, 400);
+    }
+
+    const enabled = data.enabled === true ? 1 : 0;
+    const maintenance = data.maintenance === true ? 1 : 0;
+
+    await env.DB.prepare(`
+      UPDATE site_tools
+      SET enabled = ?, maintenance = ?, updated_at = ?
+      WHERE id = ?
+    `).bind(
+      enabled,
+      maintenance,
+      Math.floor(Date.now() / 1000),
+      id
+    ).run();
+
+    await logAdmin(
+      env,
+      "Tool settings updated",
+      `${id}: enabled=${enabled}, maintenance=${maintenance}`
+    );
+
+    return json({ ok: true });
+  }
+
+  if (path === "/api/admin/announcements" && method === "GET") {
+    const result = await env.DB.prepare(`
+      SELECT id,title,message,active,created_at
+      FROM announcements
+      ORDER BY created_at DESC
+      LIMIT 100
+    `).all();
+
+    return json({ announcements: result.results || [] });
+  }
+
+  if (path === "/api/admin/announcements/create" && method === "POST") {
+    const data = await body(request);
+    const title = String(data.title || "").trim();
+    const message = String(data.message || "").trim();
+
+    if (title.length < 2 || title.length > 100) {
+      return json({ error: "Title must be 2 to 100 characters." }, 400);
+    }
+
+    if (message.length < 2 || message.length > 1000) {
+      return json({ error: "Message must be 2 to 1000 characters." }, 400);
+    }
+
+    await env.DB.prepare(`
+      INSERT INTO announcements (id,title,message,active,created_at)
+      VALUES (?,?,?,?,?)
+    `).bind(
+      random(16),
+      title,
+      message,
+      1,
+      Math.floor(Date.now() / 1000)
+    ).run();
+
+    await logAdmin(env, "Announcement created", title);
+    return json({ ok: true });
+  }
+
+  if (path === "/api/admin/announcements/toggle" && method === "POST") {
+    const data = await body(request);
+    const id = String(data.id || "");
+    const active = data.active === true ? 1 : 0;
+
+    if (!validId(id)) {
+      return json({ error: "Invalid announcement ID." }, 400);
+    }
+
+    const result = await env.DB.prepare(
+      "SELECT title FROM announcements WHERE id = ?"
+    ).bind(id).first();
+
+    if (!result) return json({ error: "Announcement not found." }, 404);
+
+    await env.DB.prepare(
+      "UPDATE announcements SET active = ? WHERE id = ?"
+    ).bind(active, id).run();
+
+    await logAdmin(env, "Announcement status changed", result.title);
+    return json({ ok: true });
+  }
+
+  if (path === "/api/admin/announcements/delete" && method === "POST") {
+    const data = await body(request);
+    const id = String(data.id || "");
+
+    if (!validId(id)) {
+      return json({ error: "Invalid announcement ID." }, 400);
+    }
+
+    const result = await env.DB.prepare(
+      "SELECT title FROM announcements WHERE id = ?"
+    ).bind(id).first();
+
+    if (!result) return json({ error: "Announcement not found." }, 404);
+
+    await env.DB.prepare(
+      "DELETE FROM announcements WHERE id = ?"
+    ).bind(id).run();
+
+    await logAdmin(env, "Announcement deleted", result.title);
+    return json({ ok: true });
+  }
+
+  if (path === "/api/admin/logs" && method === "GET") {
+    const result = await env.DB.prepare(`
+      SELECT id,action,details,created_at
+      FROM admin_logs
+      ORDER BY created_at DESC
+      LIMIT 200
+    `).all();
+
+    return json({ logs: result.results || [] });
+  }
+
+  if (path === "/api/admin/settings" && method === "GET") {
+    const result = await env.DB.prepare(
+      "SELECT key,value FROM site_settings"
+    ).all();
+
+    const settings = {};
+    for (const item of result.results || []) {
+      settings[item.key] = item.value;
+    }
+
+    return json({ settings });
+  }
+
+  if (path === "/api/admin/settings/update" && method === "POST") {
+    const data = await body(request);
+    const notice = String(data.site_notice || "").trim();
+
+    if (notice.length > 500) {
+      return json({ error: "Site notice must be under 500 characters." }, 400);
+    }
+
+    await env.DB.prepare(`
+      INSERT INTO site_settings (key,value,updated_at)
+      VALUES ('site_notice',?,?)
+      ON CONFLICT(key) DO UPDATE SET
+        value = excluded.value,
+        updated_at = excluded.updated_at
+    `).bind(notice, Math.floor(Date.now() / 1000)).run();
+
+    await logAdmin(env, "Site notice updated", notice || "Notice cleared");
     return json({ ok: true });
   }
 
@@ -296,6 +513,32 @@ async function route(request, env) {
 
   const adminResponse = await adminRoute(request, env, path, method);
   if (adminResponse) return adminResponse;
+
+  if (path === "/api/tools" && method === "GET") {
+    if (!env.DB) return json({ error: "Database unavailable." }, 503);
+
+    const tools = await env.DB.prepare(
+      "SELECT id,name,enabled,maintenance FROM site_tools ORDER BY name"
+    ).all();
+
+    const announcements = await env.DB.prepare(`
+      SELECT id,title,message,created_at
+      FROM announcements
+      WHERE active = 1
+      ORDER BY created_at DESC
+      LIMIT 5
+    `).all();
+
+    const notice = await env.DB.prepare(
+      "SELECT value FROM site_settings WHERE key = 'site_notice'"
+    ).first();
+
+    return json({
+      tools: tools.results || [],
+      announcements: announcements.results || [],
+      siteNotice: notice?.value || ""
+    });
+  }
 
   if (path === "/api/register" && method === "POST") {
     return signupOrLogin(request, env, "register");
