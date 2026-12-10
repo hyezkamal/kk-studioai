@@ -19,5 +19,4 @@ CREATE TABLE IF NOT EXISTS feedback (
   id TEXT PRIMARY KEY,
   message TEXT NOT NULL,
   created_at INTEGER NOT NULL
-  ALTER TABLE feedback ADD COLUMN email TEXT;
 );
