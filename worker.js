@@ -3,6 +3,7 @@ const PASSWORD_ITERATIONS = 100000;
 
 const TOOL_IDS = [
   "photo-enhancer",
+  "video-enhancer",
   "audio-enhancer",
   "video-to-audio",
   "image-size-converter",
