@@ -8,28 +8,30 @@
 <style>
 .vta{max-width:760px;margin:auto}
 .vta .panel{padding:20px}
-.vta video{width:100%;max-height:280px;background:#080808;border-radius:14px;margin-top:16px}
-.vta .muted{opacity:.72}
+.vta video{width:100%;max-height:260px;background:#000;border-radius:14px;margin-top:15px}
 .vta-section{margin-top:22px}
-.vta-label{font-size:14px;font-weight:600;display:block;margin-bottom:9px}
-.vta-options{display:flex;gap:10px;flex-wrap:wrap}
-.vta-option{flex:1;min-width:110px;padding:12px;border:1px solid #555;border-radius:12px;text-align:center;cursor:pointer}
+.vta-label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+.vta-options{display:flex;gap:10px}
+.vta-option{flex:1;padding:13px;border:1px solid #555;border-radius:12px;text-align:center}
 .vta-option:has(input:checked){border-color:#a855f7;background:#a855f722}
 .vta-option input{accent-color:#a855f7}
-.vta-range{width:100%;accent-color:#a855f7;margin:12px 0}
-.vta-time{display:flex;justify-content:space-between;font-size:13px;gap:12px}
-.vta-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.timeline{position:relative;height:48px;margin:15px 0 8px}
+.timeline-track{position:absolute;top:20px;left:0;right:0;height:7px;border-radius:10px;background:#444}
+.timeline-selected{position:absolute;top:20px;height:7px;background:#a855f7;border-radius:10px}
+.timeline input{position:absolute;top:8px;left:0;width:100%;height:30px;margin:0;appearance:none;background:transparent;pointer-events:none}
+.timeline input::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #a855f7;pointer-events:auto;cursor:grab}
+.timeline input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid #a855f7;pointer-events:auto;cursor:grab}
+.time-row{display:flex;justify-content:space-between;font-size:13px;gap:10px}
+.vta-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .vta-actions>*{flex:1}
-.vta-progress{height:8px;background:#333;border-radius:20px;overflow:hidden;margin-top:18px}
-.vta-progress div{height:100%;width:0;background:#a855f7;transition:width .2s}
-.vta-status{font-size:13px;margin-top:14px;overflow-wrap:anywhere}
-.vta-note{font-size:12px;opacity:.65;margin-top:16px;line-height:1.6}
-.vta button:disabled{opacity:.5;cursor:not-allowed}
+.progress{height:8px;background:#333;border-radius:20px;overflow:hidden;margin-top:18px}
+.progress div{height:100%;width:0;background:#a855f7;transition:width .2s}
+.status{font-size:13px;margin-top:14px;overflow-wrap:anywhere}
+.note{font-size:12px;opacity:.7;line-height:1.6;margin-top:16px}
 .hidden{display:none!important}
 </style>
 </head>
 <body>
-
 <header class="topbar">
 <a class="brand" href="/">KK <b>Studio</b></a>
 <a href="/tools.html" class="text-link">All Tools</a>
@@ -37,43 +39,42 @@
 
 <main class="page vta">
 <h1>Video to Audio</h1>
-<p class="muted">Extract audio from your video in MP3 or WAV format.</p>
+<p class="muted">Extract audio from your video. Download as MP3 or WAV.</p>
 
 <div class="panel">
 <label class="file-label">
 Choose Video
-<input class="field" type="file" id="videoFile" accept="video/*">
+<input class="field" type="file" id="file" accept="video/*">
 </label>
 
-<video id="videoPreview" controls playsinline hidden></video>
+<video id="preview" controls playsinline hidden></video>
 
 <div class="vta-section">
 <span class="vta-label">Selection</span>
 <div class="vta-options">
 <label class="vta-option">
-<input type="radio" name="selection" value="full" checked>
-Full Audio
+<input type="radio" name="selection" value="full" checked> Full Audio
 </label>
 <label class="vta-option">
-<input type="radio" name="selection" value="part">
-Selected Part
+<input type="radio" name="selection" value="part"> Selected Part
 </label>
 </div>
 </div>
 
-<div id="trimControls" class="vta-section hidden">
+<div id="timelineBox" class="vta-section hidden">
 <span class="vta-label">Select Audio Portion</span>
 
-<div class="vta-time">
+<div class="time-row">
 <span>Start: <b id="startLabel">00:00</b></span>
 <span>End: <b id="endLabel">00:00</b></span>
 </div>
 
-<label class="vta-label" for="startRange">Start Point</label>
-<input class="vta-range" type="range" id="startRange" min="0" max="100" step="0.1" value="0">
-
-<label class="vta-label" for="endRange">End Point</label>
-<input class="vta-range" type="range" id="endRange" min="0" max="100" step="0.1" value="10">
+<div class="timeline" id="timeline">
+<div class="timeline-track"></div>
+<div class="timeline-selected" id="selectedTrack"></div>
+<input type="range" id="start" min="0" max="10" value="0" step="0.1">
+<input type="range" id="end" min="0" max="10" value="10" step="0.1">
+</div>
 
 <p class="muted" id="selectedDuration">Selected duration: 00:10</p>
 </div>
@@ -82,30 +83,30 @@ Selected Part
 <span class="vta-label">Output Format</span>
 <div class="vta-options">
 <label class="vta-option">
-<input type="radio" name="format" value="mp3" checked>
-MP3
+<input type="radio" name="format" value="mp3" checked> MP3
 </label>
 <label class="vta-option">
-<input type="radio" name="format" value="wav">
-WAV
+<input type="radio" name="format" value="wav"> WAV
 </label>
 </div>
 </div>
 
 <div class="vta-actions">
-<button class="btn" id="extractBtn" type="button">Extract Audio</button>
-<button class="btn" id="resetBtn" type="button">Reset Selection</button>
-<a class="btn hidden" id="downloadBtn">Download Audio</a>
+<button class="btn" id="extract" type="button">Extract Audio</button>
+<button class="btn" id="reset" type="button">Reset Selection</button>
+<a class="btn hidden" id="download">Download Audio</a>
 </div>
 
-<div class="vta-progress hidden" id="progressBox">
+<div class="progress hidden" id="progressBox">
 <div id="progressBar"></div>
 </div>
 
-<div class="vta-status" id="status">Choose a video to begin.</div>
+<div class="status" id="status">Choose a video to begin.</div>
 
-<p class="vta-note">
-Processing runs in your browser. The first load downloads the processing engine.
+<audio id="audioPreview" controls class="hidden" style="width:100%;margin-top:15px"></audio>
+
+<p class="note">
+Processing runs in your browser. First load downloads the processing engine.
 Keep this page open while processing. Large videos may require more memory.
 </p>
 </div>
@@ -116,236 +117,213 @@ Keep this page open while processing. Large videos may require more memory.
 
 <script>
 const $ = id => document.getElementById(id);
+const fileInput=$("file"), video=$("preview");
+const start=$("start"), end=$("end");
+const statusBox=$("status");
+const progressBox=$("progressBox"), progressBar=$("progressBar");
 
-const fileInput = $("videoFile");
-const video = $("videoPreview");
-const startRange = $("startRange");
-const endRange = $("endRange");
-const trimControls = $("trimControls");
-const extractBtn = $("extractBtn");
-const downloadBtn = $("downloadBtn");
-const statusBox = $("status");
-const progressBox = $("progressBox");
-const progressBar = $("progressBar");
+const CORE="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
+const WORKER=location.origin+"/assets/814.ffmpeg.js";
 
-const CORE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
-const WORKER = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js";
+let ffmpeg=null, loaded=false, duration=0;
+let videoURL=null, outputURL=null, busy=false;
 
-let ffmpeg = null;
-let loaded = false;
-let duration = 0;
-let videoURL = null;
-let outputURL = null;
-let busy = false;
+function say(message){statusBox.textContent=message;}
 
-function setStatus(text){
-  statusBox.textContent = text;
+function clock(value){
+ value=Math.max(0,Math.floor(Number(value)||0));
+ const h=Math.floor(value/3600);
+ const m=Math.floor((value%3600)/60);
+ const s=value%60;
+ return (h?String(h).padStart(2,"0")+":":"")+
+ String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
 }
 
-function formatTime(value){
-  value = Math.max(0,Math.floor(Number(value)||0));
-  const h = Math.floor(value/3600);
-  const m = Math.floor((value%3600)/60);
-  const s = value%60;
-  return (h ? String(h).padStart(2,"0")+":" : "")+
-    String(m).padStart(2,"0")+":"+
-    String(s).padStart(2,"0");
+function updateTimeline(){
+ let a=Number(start.value),b=Number(end.value);
+ if(a>=b){
+  a=Math.max(0,b-0.1);
+  start.value=a;
+ }
+ if(b<=a){
+  b=Math.min(duration,a+0.1);
+  end.value=b;
+ }
+ $("startLabel").textContent=clock(a);
+ $("endLabel").textContent=clock(b);
+ $("selectedDuration").textContent="Selected duration: "+clock(b-a);
+
+ const left=a/duration*100;
+ const right=b/duration*100;
+ $("selectedTrack").style.left=left+"%";
+ $("selectedTrack").style.width=(right-left)+"%";
 }
 
 async function blobURL(url,type){
-  const response = await fetch(url);
-  if(!response.ok) throw new Error("FFmpeg file download failed: "+response.status);
-  const data = await response.blob();
-  return URL.createObjectURL(new Blob([data],{type}));
+ const response=await fetch(url);
+ if(!response.ok) throw Error("Could not load processing file: "+response.status);
+ return URL.createObjectURL(new Blob([await response.blob()],{type}));
 }
 
 async function loadEngine(){
-  if(loaded) return;
+ if(loaded)return;
 
-  if(!window.FFmpegWASM || !window.FFmpegWASM.FFmpeg){
-    throw new Error("FFmpeg library load nahi hui. Page refresh karke try karo.");
-  }
+ if(!window.FFmpegWASM?.FFmpeg){
+  throw Error("FFmpeg library load nahi hui. Page refresh karo.");
+ }
 
-  setStatus("Loading FFmpeg worker...");
+ say("Loading processing engine...");
 
-  const classWorkerURL = await blobURL(WORKER,"text/javascript");
-  const coreURL = await blobURL(CORE+"/ffmpeg-core.js","text/javascript");
-  const wasmURL = await blobURL(CORE+"/ffmpeg-core.wasm","application/wasm");
+ const coreURL=await blobURL(CORE+"/ffmpeg-core.js","text/javascript");
+ const wasmURL=await blobURL(CORE+"/ffmpeg-core.wasm","application/wasm");
 
-  ffmpeg = new window.FFmpegWASM.FFmpeg();
+ ffmpeg=new window.FFmpegWASM.FFmpeg();
 
-  ffmpeg.on("progress",({progress})=>{
-    const p = Math.min(100,Math.max(0,Math.round(progress*100)));
-    progressBar.style.width = p+"%";
-    setStatus("Processing audio: "+p+"%");
-  });
+ ffmpeg.on("log",({message})=>{
+  if(message) console.log("[FFmpeg]",message);
+ });
 
-  await ffmpeg.load({
-    classWorkerURL,
-    coreURL,
-    wasmURL
-  });
+ ffmpeg.on("progress",({progress})=>{
+  const p=Math.max(0,Math.min(100,Math.round(progress*100)));
+  progressBar.style.width=p+"%";
+  say("Processing audio... "+p+"%");
+ });
 
-  loaded = true;
-}
+ await ffmpeg.load({
+  classWorkerURL:WORKER,
+  coreURL,
+  wasmURL
+ });
 
-function updateSelection(){
-  const start = Number(startRange.value);
-  const end = Number(endRange.value);
-
-  $("startLabel").textContent = formatTime(start);
-  $("endLabel").textContent = formatTime(end);
-  $("selectedDuration").textContent =
-    "Selected duration: "+formatTime(Math.max(0,end-start));
+ loaded=true;
 }
 
 fileInput.addEventListener("change",()=>{
-  const file = fileInput.files[0];
-  if(!file) return;
+ const file=fileInput.files[0];
+ if(!file)return;
 
-  if(videoURL) URL.revokeObjectURL(videoURL);
-  videoURL = URL.createObjectURL(file);
-  video.src = videoURL;
-  video.hidden = false;
-  downloadBtn.classList.add("hidden");
-  setStatus("Loading video...");
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ videoURL=URL.createObjectURL(file);
+ video.src=videoURL;
+ video.hidden=false;
+ $("audioPreview").classList.add("hidden");
+ $("download").classList.add("hidden");
+ say("Loading video...");
 });
 
 video.addEventListener("loadedmetadata",()=>{
-  duration = video.duration;
+ duration=video.duration;
+ if(!Number.isFinite(duration)||duration<=0){
+  say("Could not read video duration.");
+  return;
+ }
 
-  if(!Number.isFinite(duration) || duration<=0){
-    setStatus("This video duration is not supported.");
-    return;
-  }
-
-  startRange.max = duration;
-  endRange.max = duration;
-  startRange.value = 0;
-  endRange.value = duration;
-
-  updateSelection();
-  setStatus("Video ready. Select your audio portion.");
+ start.max=duration;
+ end.max=duration;
+ start.value=0;
+ end.value=duration;
+ updateTimeline();
+ say("Video ready. Choose Full Audio or Selected Part.");
 });
 
 document.querySelectorAll('input[name="selection"]').forEach(el=>{
-  el.addEventListener("change",()=>{
-    trimControls.classList.toggle("hidden",el.value!=="part" || !el.checked);
-  });
+ el.addEventListener("change",()=>{
+  $("timelineBox").classList.toggle("hidden",el.value!=="part"||!el.checked);
+ });
 });
 
-startRange.addEventListener("input",()=>{
-  if(Number(startRange.value)>=Number(endRange.value)){
-    startRange.value = Math.max(0,Number(endRange.value)-0.1);
-  }
-  updateSelection();
+start.addEventListener("input",updateTimeline);
+end.addEventListener("input",updateTimeline);
+
+$("reset").addEventListener("click",()=>{
+ if(!duration)return;
+ start.value=0;
+ end.value=duration;
+ updateTimeline();
 });
 
-endRange.addEventListener("input",()=>{
-  if(Number(endRange.value)<=Number(startRange.value)){
-    endRange.value = Math.min(duration,Number(startRange.value)+0.1);
+$("extract").addEventListener("click",async()=>{
+ if(busy)return;
+
+ const file=fileInput.files[0];
+ if(!file){say("Choose a video first.");return;}
+ if(!duration){say("Video is not ready.");return;}
+
+ const selection=document.querySelector('input[name="selection"]:checked').value;
+ const fmt=document.querySelector('input[name="format"]:checked').value;
+ const a=selection==="part"?Number(start.value):0;
+ const b=selection==="part"?Number(end.value):duration;
+
+ if(b<=a){say("Select a valid portion.");return;}
+
+ busy=true;
+ $("extract").disabled=true;
+ $("download").classList.add("hidden");
+ $("audioPreview").classList.add("hidden");
+ progressBox.classList.remove("hidden");
+ progressBar.style.width="0%";
+
+ let inputName="kk-input.mp4";
+ const extension=file.name.match(/\.([a-z0-9]+)$/i);
+ if(extension)inputName="kk-input."+extension[1].toLowerCase();
+
+ const outputName="kk-studio-output."+(fmt==="mp3"?"mp3":"wav");
+
+ try{
+  await loadEngine();
+
+  say("Reading video...");
+  await ffmpeg.writeFile(inputName,new Uint8Array(await file.arrayBuffer()));
+
+  const args=[];
+  if(selection==="part")args.push("-ss",String(a));
+  args.push("-i",inputName);
+  if(selection==="part")args.push("-t",String(b-a));
+
+  args.push("-map","0:a:0","-vn","-sn","-dn");
+
+  if(fmt==="mp3"){
+   args.push("-c:a","libmp3lame","-b:a","192k");
+  }else{
+   args.push("-c:a","pcm_s16le");
   }
-  updateSelection();
-});
 
-$("resetBtn").addEventListener("click",()=>{
-  startRange.value = 0;
-  endRange.value = duration;
-  updateSelection();
-});
+  args.push("-y",outputName);
 
-extractBtn.addEventListener("click",async()=>{
-  if(busy) return;
+  say("Extracting audio...");
+  const result=await ffmpeg.exec(args);
+  if(result!==0)throw Error("Extraction failed. Check whether the video contains an audio track.");
 
-  const file = fileInput.files[0];
-  if(!file){
-    setStatus("Please choose a video first.");
-    return;
-  }
+  const data=await ffmpeg.readFile(outputName);
+  if(!data || !data.length)throw Error("No audio was generated.");
 
-  if(!duration){
-    setStatus("Video is not ready yet.");
-    return;
-  }
+  const mime=fmt==="mp3"?"audio/mpeg":"audio/wav";
+  const blob=new Blob([data],{type:mime});
 
-  const selected = document.querySelector('input[name="selection"]:checked').value;
-  const outputFormat = document.querySelector('input[name="format"]:checked').value;
+  if(outputURL)URL.revokeObjectURL(outputURL);
+  outputURL=URL.createObjectURL(blob);
 
-  const start = selected==="part" ? Number(startRange.value) : 0;
-  const end = selected==="part" ? Number(endRange.value) : duration;
+  $("download").href=outputURL;
+  $("download").download=outputName;
+  $("download").classList.remove("hidden");
 
-  if(end<=start){
-    setStatus("Please select a valid audio portion.");
-    return;
-  }
+  $("audioPreview").src=outputURL;
+  $("audioPreview").classList.remove("hidden");
 
-  busy = true;
-  extractBtn.disabled = true;
-  downloadBtn.classList.add("hidden");
-  progressBox.classList.remove("hidden");
-  progressBar.style.width = "0%";
+  progressBar.style.width="100%";
+  say("Complete! Your audio is ready.");
 
-  let inputName = "input.mp4";
-  const ext = file.name.match(/\.([a-z0-9]+)$/i);
-  if(ext) inputName = "input."+ext[1].toLowerCase();
+  await ffmpeg.deleteFile(inputName);
+  await ffmpeg.deleteFile(outputName);
 
-  const outputName = "KK-Studio-Audio."+(outputFormat==="mp3"?"mp3":"wav");
-
-  try{
-    await loadEngine();
-
-    setStatus("Preparing video...");
-    await ffmpeg.writeFile(inputName,new Uint8Array(await file.arrayBuffer()));
-
-    const args = [];
-
-    if(selected==="part") args.push("-ss",String(start));
-
-    args.push("-i",inputName);
-
-    if(selected==="part") args.push("-t",String(end-start));
-
-    args.push("-map","0:a:0","-vn","-sn","-dn");
-
-    if(outputFormat==="mp3"){
-      args.push("-c:a","libmp3lame","-b:a","192k");
-    }else{
-      args.push("-c:a","pcm_s16le");
-    }
-
-    args.push("-y",outputName);
-
-    setStatus("Extracting audio...");
-    const exitCode = await ffmpeg.exec(args);
-
-    if(exitCode!==0) throw new Error("Audio extraction failed. This video may not contain a supported audio track.");
-
-    const data = await ffmpeg.readFile(outputName);
-    const mime = outputFormat==="mp3"?"audio/mpeg":"audio/wav";
-    const blob = new Blob([data],{type:mime});
-
-    if(outputURL) URL.revokeObjectURL(outputURL);
-    outputURL = URL.createObjectURL(blob);
-
-    downloadBtn.href = outputURL;
-    downloadBtn.download = outputName;
-    downloadBtn.classList.remove("hidden");
-
-    progressBar.style.width = "100%";
-    setStatus("Done! Your audio is ready to download.");
-
-    await ffmpeg.deleteFile(inputName);
-    await ffmpeg.deleteFile(outputName);
-
-  }catch(error){
-    console.error(error);
-    setStatus("Error: "+(error.message||"Audio extraction failed."));
-  }finally{
-    busy = false;
-    extractBtn.disabled = false;
-  }
+ }catch(error){
+  console.error(error);
+  say("Error: "+(error.message||"Audio extraction failed."));
+ }finally{
+  busy=false;
+  $("extract").disabled=false;
+ }
 });
 </script>
 </body>
 </html>
-
