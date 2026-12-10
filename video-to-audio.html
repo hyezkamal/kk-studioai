@@ -1,1 +1,312 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video to Audio | KK Studio</title><link rel="stylesheet" href="/assets/app.css"></head><body><header class="topbar"><a class="brand" href="/">KK <b>Studio</b></a><a href="/tools.html" class="text-link">All Tools</a></header><main class="page"><h1>Video to Audio</h1><p class="muted">Extract audio from supported video files. Processing may be heavy on phones.</p><div class="panel" id="toolPanel"><label class="file-label">Choose a file <input class="field" type="file" id="file" accept="video/*"></label><div id="controls"></div><div class="tool-actions"><button class="btn" id="run">Process</button><a class="btn hidden" id="download">Download</a></div><div class="status" id="status">Select a file to begin.</div><div id="preview"></div></div></main><script src="/assets/app.js"></script><script src="/assets/tools.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video to Audio | KK Studio</title>
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+.vta-box{margin-top:18px}
+.vta-video{width:100%;max-height:280px;background:#080810;border-radius:14px}
+.vta-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0}
+.vta-range{width:100%;accent-color:#a855f7}
+.vta-time{font-size:13px;color:#c4b5fd}
+.vta-select{width:100%;padding:12px;border-radius:10px;background:#171324;color:white;border:1px solid #554477}
+.vta-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.vta-actions button{flex:1;min-width:120px}
+.vta-note{font-size:13px;color:#aaa;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="/">KK <b>Studio</b></a>
+<a href="/tools.html" class="text-link">All Tools</a>
+</header>
+
+<main class="page">
+<h1>Video to Audio</h1>
+<p class="muted">Extract full audio or select a specific part from your video.</p>
+
+<div class="panel vta-box">
+<label class="file-label">
+Choose Video
+<input class="field" type="file" id="videoFile" accept="video/mp4,video/webm,video/ogg,video/quicktime">
+</label>
+
+<div id="videoArea" hidden>
+<video id="video" class="vta-video" controls playsinline></video>
+
+<div class="vta-row">
+<strong>Video duration</strong>
+<span class="vta-time" id="duration">00:00</span>
+</div>
+
+<h3>Audio Selection</h3>
+<div class="vta-row">
+<label><input type="radio" name="mode" value="full" checked> Full Audio</label>
+<label><input type="radio" name="mode" value="part"> Selected Part</label>
+</div>
+
+<label>Start: <span class="vta-time" id="startText">00:00</span></label>
+<input class="vta-range" type="range" id="start" min="0" max="100" value="0" step="0.1">
+
+<label>End: <span class="vta-time" id="endText">00:00</span></label>
+<input class="vta-range" type="range" id="end" min="0" max="100" value="100" step="0.1">
+
+<div class="vta-row">
+<span>Selected duration</span>
+<strong id="selectedDuration">00:00</strong>
+</div>
+
+<label>Output Format</label>
+<select id="format" class="vta-select">
+<option value="wav">WAV</option>
+<option value="mp3">MP3</option>
+</select>
+
+<div class="vta-actions">
+<button class="btn" id="process">Extract Audio</button>
+<button class="btn" id="reset" type="button">Reset Selection</button>
+</div>
+
+<div class="status" id="status">Ready to extract audio.</div>
+<div id="result" hidden>
+<h3>Extracted Audio</h3>
+<audio id="audioPreview" controls style="width:100%"></audio>
+<div class="vta-actions">
+<a class="btn" id="download" download="kk-studio-audio.wav">Download Audio</a>
+</div>
+</div>
+<p class="vta-note">Processing happens in your browser in real time. Keep this page open until extraction finishes. MP4 and WebM are recommended; other formats depend on browser support.</p>
+</div>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const fileInput=$("videoFile"),video=$("video");
+let fileURL=null,outputURL=null,duration=0,busy=false;
+
+const fmt=t=>{
+if(!Number.isFinite(t))return "00:00";
+t=Math.max(0,t);
+const m=Math.floor(t/60),s=Math.floor(t%60);
+return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+};
+const mode=()=>document.querySelector('input[name="mode"]:checked').value;
+const status=t=>$("status").textContent=t;
+
+function update(){
+const start=Number($("start").value);
+const end=Number($("end").value);
+$("startText").textContent=fmt(start);
+$("endText").textContent=fmt(end);
+$("selectedDuration").textContent=fmt(Math.max(0,end-start));
+const part=mode()==="part";
+$("start").disabled=!part;
+$("end").disabled=!part;
+}
+document.querySelectorAll('input[name="mode"]').forEach(x=>x.addEventListener("change",update));
+$("start").addEventListener("input",()=>{
+if(Number($("start").value)>=Number($("end").value)){
+$("end").value=Math.min(duration,Number($("start").value)+0.1);
+}
+update();
+});
+$("end").addEventListener("input",()=>{
+if(Number($("end").value)<=Number($("start").value)){
+$("start").value=Math.max(0,Number($("end").value)-0.1);
+}
+update();
+});
+
+fileInput.addEventListener("change",()=>{
+const file=fileInput.files[0];
+if(!file)return;
+if(fileURL)URL.revokeObjectURL(fileURL);
+if(outputURL)URL.revokeObjectURL(outputURL);
+outputURL=null;
+$("result").hidden=true;
+fileURL=URL.createObjectURL(file);
+video.src=fileURL;
+$("videoArea").hidden=false;
+status("Loading video...");
+});
+
+video.addEventListener("loadedmetadata",()=>{
+duration=video.duration;
+if(!Number.isFinite(duration)||duration<=0){
+status("Video duration could not be read.");
+return;
+}
+$("duration").textContent=fmt(duration);
+$("start").max=duration;
+$("end").max=duration;
+$("start").value=0;
+$("end").value=duration;
+update();
+status("Video ready. Choose Full Audio or Selected Part.");
+});
+video.addEventListener("error",()=>status("This video format is not supported by your browser. Try MP4 or WebM."));
+
+$("reset").addEventListener("click",()=>{
+$("start").value=0;
+$("end").value=duration;
+document.querySelector('input[value="full"]').checked=true;
+update();
+status("Selection reset.");
+});
+
+function getAudioTracks(stream){
+return stream.getAudioTracks();
+}
+
+$("process").addEventListener("click",async()=>{
+if(busy)return;
+if(!duration||!fileURL){status("Choose a supported video first.");return;}
+if(mode()==="part"&&Number($("end").value)<=Number($("start").value)){
+status("Select a valid audio range.");return;
+}
+if($("format").value==="mp3"&&(!window.lamejs||!lamejs.Mp3Encoder)){
+status("MP3 encoder could not load. Check internet or choose WAV.");return;
+}
+if(!video.captureStream&&!video.mozCaptureStream){
+status("Your browser does not support video audio extraction. Try Chrome.");return;
+}
+
+busy=true;
+$("process").disabled=true;
+$("result").hidden=true;
+status("Preparing audio extraction...");
+
+const start=mode()==="part"?Number($("start").value):0;
+const end=mode()==="part"?Number($("end").value):duration;
+const outputFormat=$("format").value;
+let context=null,stream=null,source=null,processor=null;
+let chunks=[],left=[],right=[],sampleRate=44100,finished=false;
+
+try{
+video.pause();
+video.currentTime=start;
+await new Promise((resolve,reject)=>{
+const timer=setTimeout(()=>reject(new Error("Video seek timed out.")),10000);
+video.addEventListener("seeked",()=>{clearTimeout(timer);resolve();},{once:true});
+});
+context=new (window.AudioContext||window.webkitAudioContext)();
+await context.resume();
+stream=video.captureStream?video.captureStream():video.mozCaptureStream();
+const tracks=getAudioTracks(stream);
+if(!tracks.length)throw new Error("No audio track found in this video.");
+
+const audioStream=new MediaStream(tracks);
+source=context.createMediaStreamSource(audioStream);
+processor=context.createScriptProcessor(4096,2,2);
+const silent=context.createGain();
+silent.gain.value=0;
+source.connect(processor);
+processor.connect(silent);
+silent.connect(context.destination);
+sampleRate=context.sampleRate;
+
+processor.onaudioprocess=e=>{
+if(finished)return;
+const l=e.inputBuffer.getChannelData(0);
+const r=e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):l;
+left.push(new Float32Array(l));
+right.push(new Float32Array(r));
+};
+video.muted=false;
+video.currentTime=start;
+await video.play();
+status("Extracting audio... Please keep the page open.");
+
+await new Promise((resolve,reject)=>{
+const check=()=>{
+if(video.currentTime>=end||video.ended){video.pause();resolve();}
+else if(video.error)reject(new Error("Video playback failed."));
+else setTimeout(check,100);
+};
+check();
+});
+
+finished=true;
+processor.disconnect();
+source.disconnect();
+silent.disconnect();
+video.pause();
+tracks.forEach(t=>t.stop());
+
+if(!left.length)throw new Error("No audio data captured. This video may not contain an audio track.");
+
+status("Converting audio...");
+const total=left.reduce((n,a)=>n+a.length,0);
+const L=new Float32Array(total),R=new Float32Array(total);
+let offset=0;
+for(let i=0;i<left.length;i++){
+L.set(left[i],offset);R.set(right[i],offset);offset+=left[i].length;
+}
+
+let blob,ext;
+if(outputFormat==="wav"){
+const buffer=new ArrayBuffer(44+total*4);
+const view=new DataView(buffer);
+const write=(p,s)=>{for(let i=0;i<s.length;i++)view.setUint8(p+i,s.charCodeAt(i));};
+write(0,"RIFF");view.setUint32(4,36+total*4,true);
+write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);
+view.setUint16(20,3,true);view.setUint16(22,2,true);
+view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*8,true);
+view.setUint16(32,8,true);view.setUint16(34,32,true);
+write(36,"data");view.setUint32(40,total*8,true);
+let p=44;
+for(let i=0;i<total;i++){
+view.setFloat32(p,L[i],true);view.setFloat32(p+4,R[i],true);p+=8;
+}
+blob=new Blob([buffer],{type:"audio/wav"});ext="wav";
+}else{
+const encoder=new lamejs.Mp3Encoder(2,sampleRate,192);
+const parts=[];
+const to16=a=>{
+const out=new Int16Array(a.length);
+for(let i=0;i<a.length;i++){
+const v=Math.max(-1,Math.min(1,a[i]));
+out[i]=v<0?v*32768:v*32767;
+}
+return out;
+};
+for(let i=0;i<total;i+=1152){
+const l=to16(L.subarray(i,Math.min(i+1152,total)));
+const r=to16(R.subarray(i,Math.min(i+1152,total)));
+const data=encoder.encodeBuffer(l,r);
+if(data.length)parts.push(new Int8Array(data));
+}
+const endData=encoder.flush();
+if(endData.length)parts.push(new Int8Array(endData));
+blob=new Blob(parts,{type:"audio/mpeg"});ext="mp3";
+}
+
+if(outputURL)URL.revokeObjectURL(outputURL);
+outputURL=URL.createObjectURL(blob);
+$("audioPreview").src=outputURL;
+$("download").href=outputURL;
+$("download").download="kk-studio-extracted-audio."+ext;
+$("result").hidden=false;
+status("Audio extraction complete!");
+
+}catch(err){
+finished=true;
+status("Error: "+(err.message||"Could not extract audio. Try another video."));
+}finally{
+try{video.pause();}catch(e){}
+try{if(processor)processor.disconnect();if(source)source.disconnect();if(context)await context.close();}catch(e){}
+if(stream)stream.getTracks().forEach(t=>t.stop());
+busy=false;
+$("process").disabled=false;
+}
+});
+})();
+</script>
+<script src="/assets/app.js"></script>
+</body>
+</html>
