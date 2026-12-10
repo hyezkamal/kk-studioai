@@ -271,12 +271,23 @@ updateTimeline();
 setStatus("Selection reset.");
 });
 
+async function toBlobURL(url,mimeType){
+const response=await fetch(url);
+
+if(!response.ok){
+throw new Error("Could not download FFmpeg file: "+url);
+}
+
+const blob=await response.blob();
+return URL.createObjectURL(new Blob([blob],{type:mimeType}));
+}
+
 function loadFFmpeg(){
 if(loaded)return Promise.resolve(ffmpeg);
 if(loadPromise)return loadPromise;
 
 if(!window.FFmpegWASM||!window.FFmpegWASM.FFmpeg){
-return Promise.reject(new Error("FFmpeg library not found. Check /assets/ffmpeg.js."));
+return Promise.reject(new Error("FFmpeg library not found. Check /assets/ffmpeg.js"));
 }
 
 ffmpeg=new window.FFmpegWASM.FFmpeg();
@@ -292,21 +303,31 @@ progress.value=Math.max(0,Math.min(100,p*100));
 });
 
 loadPromise=(async()=>{
-const coreBase="https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd";
+// ESM core, because the worker loads it with import()
+const coreBase="https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm";
 
-setStatus("Loading FFmpeg engine. First load may take some time...");
+setStatus("Downloading FFmpeg engine...");
+
+const coreURL=await toBlobURL(coreBase+"/ffmpeg-core.js","text/javascript");
+const wasmURL=await toBlobURL(coreBase+"/ffmpeg-core.wasm","application/wasm");
+
+setStatus("Starting FFmpeg engine...");
 
 await ffmpeg.load({
-coreURL:coreBase+"/ffmpeg-core.js",
-wasmURL:coreBase+"/ffmpeg-core.wasm",
+coreURL,
+wasmURL,
 classWorkerURL:location.origin+"/assets/814.ffmpeg.js"
 });
 
 loaded=true;
+setStatus("FFmpeg engine ready!");
 return ffmpeg;
 })().catch(error=>{
 loaded=false;
 loadPromise=null;
+if(ffmpeg){
+try{ffmpeg.terminate();}catch(e){}
+}
 ffmpeg=null;
 throw error;
 });
