@@ -5,6 +5,7 @@ const json = (data, status = 200, headers = {}) =>
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
       ...headers
     }
   });
@@ -97,6 +98,133 @@ async function currentUser(request, env) {
   `).bind(hash, Math.floor(Date.now() / 1000)).first();
 }
 
+// ADMIN ACCESS CHECK
+async function requireAdmin(request, env) {
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return { error: json({ error: "Please log in first." }, 401) };
+  }
+
+  const adminEmail = String(env.ADMIN_EMAIL || "").trim().toLowerCase();
+
+  if (!adminEmail || user.email.toLowerCase() !== adminEmail) {
+    return { error: json({ error: "Admin access denied." }, 403) };
+  }
+
+  return { user };
+}
+
+async function adminRoute(request, env, path, method) {
+  if (!path.startsWith("/api/admin/")) return null;
+
+  if (!env.DB) {
+    return json({ error: "Database is not configured." }, 503);
+  }
+
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  if (path === "/api/admin/me" && method === "GET") {
+    return json({
+      ok: true,
+      admin: { email: auth.user.email }
+    });
+  }
+
+  if (path === "/api/admin/stats" && method === "GET") {
+    const users = await env.DB.prepare(
+      "SELECT COUNT(*) AS total FROM users"
+    ).first();
+
+    const feedback = await env.DB.prepare(
+      "SELECT COUNT(*) AS total FROM feedback"
+    ).first();
+
+    const sessions = await env.DB.prepare(
+      "SELECT COUNT(*) AS total FROM sessions WHERE expires_at > ?"
+    ).bind(Math.floor(Date.now() / 1000)).first();
+
+    return json({
+      users: users?.total || 0,
+      feedback: feedback?.total || 0,
+      activeSessions: sessions?.total || 0
+    });
+  }
+
+  if (path === "/api/admin/users" && method === "GET") {
+    const result = await env.DB.prepare(`
+      SELECT id, email, created_at
+      FROM users
+      ORDER BY created_at DESC
+      LIMIT 500
+    `).all();
+
+    return json({ users: result.results || [] });
+  }
+
+  if (path === "/api/admin/feedback" && method === "GET") {
+    const result = await env.DB.prepare(`
+      SELECT id, message, created_at
+      FROM feedback
+      ORDER BY created_at DESC
+      LIMIT 500
+    `).all();
+
+    return json({ feedback: result.results || [] });
+  }
+
+  if (path === "/api/admin/feedback/delete" && method === "POST") {
+    const data = await body(request);
+    const feedbackId = String(data.id || "");
+
+    if (!/^[a-f0-9]{32}$/i.test(feedbackId)) {
+      return json({ error: "Invalid feedback ID." }, 400);
+    }
+
+    await env.DB.prepare(
+      "DELETE FROM feedback WHERE id = ?"
+    ).bind(feedbackId).run();
+
+    return json({ ok: true });
+  }
+
+  if (path === "/api/admin/users/delete" && method === "POST") {
+    const data = await body(request);
+    const userId = String(data.id || "");
+
+    if (!/^[a-f0-9]{32}$/i.test(userId)) {
+      return json({ error: "Invalid user ID." }, 400);
+    }
+
+    if (userId === auth.user.id) {
+      return json({
+        error: "You cannot delete your own admin account here."
+      }, 400);
+    }
+
+    const target = await env.DB.prepare(
+      "SELECT id FROM users WHERE id = ?"
+    ).bind(userId).first();
+
+    if (!target) {
+      return json({ error: "User not found." }, 404);
+    }
+
+    await env.DB.prepare(
+      "DELETE FROM sessions WHERE user_id = ?"
+    ).bind(userId).run();
+
+    await env.DB.prepare(
+      "DELETE FROM users WHERE id = ?"
+    ).bind(userId).run();
+
+    return json({ ok: true });
+  }
+
+  return json({ error: "Admin API route not found." }, 404);
+}
+
 async function signupOrLogin(request, env, mode) {
   if (!env.DB) {
     return json({ error: "D1 database is not configured." }, 503);
@@ -157,6 +285,10 @@ async function route(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
+
+  // ADMIN ROUTES
+  const adminResponse = await adminRoute(request, env, path, method);
+  if (adminResponse) return adminResponse;
 
   if (path === "/api/register" && method === "POST") {
     return signupOrLogin(request, env, "register");
@@ -248,9 +380,8 @@ export default {
       if (response) return response;
 
       return env.ASSETS.fetch(request);
-    } catch {
+    } catch (error) {
       return json({ error: "Server error. Please try again later." }, 500);
     }
   }
 };
-                
