@@ -1,4 +1,5 @@
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
+const PASSWORD_ITERATIONS = 100000;
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {
@@ -29,13 +30,17 @@ async function digest(value) {
 
 async function passwordHash(password, salt) {
   const material = await crypto.subtle.importKey(
-    "raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]
+    "raw",
+    enc.encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
   );
 
   const bits = await crypto.subtle.deriveBits({
     name: "PBKDF2",
     salt: enc.encode(salt),
-    iterations: 210000,
+    iterations: PASSWORD_ITERATIONS,
     hash: "SHA-256"
   }, material, 256);
 
@@ -47,6 +52,7 @@ async function verifyPassword(password, stored) {
   if (!salt || !expected) return false;
 
   const actual = (await passwordHash(password, salt)).split(":")[1];
+
   return actual === expected;
 }
 
@@ -242,7 +248,12 @@ async function signupOrLogin(request, env, mode) {
     try {
       await env.DB.prepare(
         "INSERT INTO users(id,email,password_hash,created_at) VALUES(?,?,?,?)"
-      ).bind(userId, email, hash, Math.floor(Date.now() / 1000)).run();
+      ).bind(
+        userId,
+        email,
+        hash,
+        Math.floor(Date.now() / 1000)
+      ).run();
     } catch (error) {
       console.error("Registration database error:", error?.stack || error);
       return json({ error: "Registration failed. Check database logs." }, 500);
@@ -264,7 +275,12 @@ async function signupOrLogin(request, env, mode) {
 
   await env.DB.prepare(
     "INSERT INTO sessions(id_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)"
-  ).bind(await digest(token), userId, now + SESSION_SECONDS, now).run();
+  ).bind(
+    await digest(token),
+    userId,
+    now + SESSION_SECONDS,
+    now
+  ).run();
 
   return json(
     { ok: true },
