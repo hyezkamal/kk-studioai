@@ -6,219 +6,182 @@
 <title>Video to Audio | KK Studio</title>
 <link rel="stylesheet" href="/assets/app.css">
 <style>
-#videoPreview{width:100%;max-height:280px;margin-top:15px;border-radius:12px;background:#000}
-.vta-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
-.vta-controls label{display:block;font-size:14px}
-.vta-controls input,.vta-controls select{width:100%;margin-top:6px}
-.vta-note{font-size:13px;opacity:.75;margin-top:12px}
-#progressBox{height:8px;background:#333;border-radius:20px;overflow:hidden;margin:12px 0}
-#progressBar{height:100%;width:0;background:#a855f7;transition:width .2s}
-#status{margin-top:12px;overflow-wrap:anywhere}
+.vta{max-width:760px;margin:auto}
+.vta .panel{padding:20px}
+.vta video{width:100%;max-height:280px;background:#080808;border-radius:14px;margin-top:16px}
+.vta .muted{opacity:.72}
+.vta-section{margin-top:22px}
+.vta-label{font-size:14px;font-weight:600;display:block;margin-bottom:9px}
+.vta-options{display:flex;gap:10px;flex-wrap:wrap}
+.vta-option{flex:1;min-width:110px;padding:12px;border:1px solid #555;border-radius:12px;text-align:center;cursor:pointer}
+.vta-option:has(input:checked){border-color:#a855f7;background:#a855f722}
+.vta-option input{accent-color:#a855f7}
+.vta-range{width:100%;accent-color:#a855f7;margin:12px 0}
+.vta-time{display:flex;justify-content:space-between;font-size:13px;gap:12px}
+.vta-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.vta-actions>*{flex:1}
+.vta-progress{height:8px;background:#333;border-radius:20px;overflow:hidden;margin-top:18px}
+.vta-progress div{height:100%;width:0;background:#a855f7;transition:width .2s}
+.vta-status{font-size:13px;margin-top:14px;overflow-wrap:anywhere}
+.vta-note{font-size:12px;opacity:.65;margin-top:16px;line-height:1.6}
+.vta button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
 
 <header class="topbar">
-  <a class="brand" href="/">KK <b>Studio</b></a>
-  <a href="/tools.html" class="text-link">All Tools</a>
+<a class="brand" href="/">KK <b>Studio</b></a>
+<a href="/tools.html" class="text-link">All Tools</a>
 </header>
 
-<main class="page">
-  <h1>Video to Audio</h1>
-  <p class="muted">Extract audio from your video. Download it as MP3 or WAV.</p>
+<main class="page vta">
+<h1>Video to Audio</h1>
+<p class="muted">Extract audio from your video in MP3 or WAV format.</p>
 
-  <div class="panel" id="toolPanel">
-    <label class="file-label">
-      Choose Video
-      <input class="field" type="file" id="videoFile" accept="video/*">
-    </label>
+<div class="panel">
+<label class="file-label">
+Choose Video
+<input class="field" type="file" id="videoFile" accept="video/*">
+</label>
 
-    <video id="videoPreview" controls playsinline hidden></video>
+<video id="videoPreview" controls playsinline hidden></video>
 
-    <div class="vta-controls">
-      <label>
-        Selection
-        <select class="field" id="selection">
-          <option value="full">Full Audio</option>
-          <option value="selected">Selected Part</option>
-        </select>
-      </label>
+<div class="vta-section">
+<span class="vta-label">Selection</span>
+<div class="vta-options">
+<label class="vta-option">
+<input type="radio" name="selection" value="full" checked>
+Full Audio
+</label>
+<label class="vta-option">
+<input type="radio" name="selection" value="part">
+Selected Part
+</label>
+</div>
+</div>
 
-      <label>
-        Output Format
-        <select class="field" id="format">
-          <option value="mp3">MP3</option>
-          <option value="wav">WAV</option>
-        </select>
-      </label>
+<div id="trimControls" class="vta-section hidden">
+<span class="vta-label">Select Audio Portion</span>
 
-      <label>
-        Start (seconds)
-        <input class="field" type="number" id="startTime" min="0" step="0.1" value="0">
-      </label>
+<div class="vta-time">
+<span>Start: <b id="startLabel">00:00</b></span>
+<span>End: <b id="endLabel">00:00</b></span>
+</div>
 
-      <label>
-        End (seconds)
-        <input class="field" type="number" id="endTime" min="0" step="0.1" value="10">
-      </label>
-    </div>
+<label class="vta-label" for="startRange">Start Point</label>
+<input class="vta-range" type="range" id="startRange" min="0" max="100" step="0.1" value="0">
 
-    <p id="durationText" class="muted">Selected duration: 00:10</p>
+<label class="vta-label" for="endRange">End Point</label>
+<input class="vta-range" type="range" id="endRange" min="0" max="100" step="0.1" value="10">
 
-    <div class="tool-actions">
-      <button class="btn" id="extractBtn" type="button">Extract Audio</button>
-      <button class="btn" id="resetBtn" type="button">Reset Selection</button>
-      <a class="btn hidden" id="downloadBtn" download>Download Audio</a>
-    </div>
+<p class="muted" id="selectedDuration">Selected duration: 00:10</p>
+</div>
 
-    <div id="progressBox" hidden>
-      <div id="progressBar"></div>
-    </div>
+<div class="vta-section">
+<span class="vta-label">Output Format</span>
+<div class="vta-options">
+<label class="vta-option">
+<input type="radio" name="format" value="mp3" checked>
+MP3
+</label>
+<label class="vta-option">
+<input type="radio" name="format" value="wav">
+WAV
+</label>
+</div>
+</div>
 
-    <div class="status" id="status">Select a video to begin.</div>
+<div class="vta-actions">
+<button class="btn" id="extractBtn" type="button">Extract Audio</button>
+<button class="btn" id="resetBtn" type="button">Reset Selection</button>
+<a class="btn hidden" id="downloadBtn">Download Audio</a>
+</div>
 
-    <p class="vta-note">
-      FFmpeg runs in your browser. First-time loading downloads the processing engine.
-      Keep this page open during processing. Large videos may require significant memory.
-    </p>
-  </div>
+<div class="vta-progress hidden" id="progressBox">
+<div id="progressBar"></div>
+</div>
+
+<div class="vta-status" id="status">Choose a video to begin.</div>
+
+<p class="vta-note">
+Processing runs in your browser. The first load downloads the processing engine.
+Keep this page open while processing. Large videos may require more memory.
+</p>
+</div>
 </main>
 
 <script src="/assets/app.js"></script>
-
 <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
 
 <script>
-const CORE_BASE =
-  "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+const $ = id => document.getElementById(id);
 
-const WORKER_URL =
-  "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js";
+const fileInput = $("videoFile");
+const video = $("videoPreview");
+const startRange = $("startRange");
+const endRange = $("endRange");
+const trimControls = $("trimControls");
+const extractBtn = $("extractBtn");
+const downloadBtn = $("downloadBtn");
+const statusBox = $("status");
+const progressBox = $("progressBox");
+const progressBar = $("progressBar");
 
-const fileInput = document.getElementById("videoFile");
-const video = document.getElementById("videoPreview");
-const selection = document.getElementById("selection");
-const format = document.getElementById("format");
-const startInput = document.getElementById("startTime");
-const endInput = document.getElementById("endTime");
-const durationText = document.getElementById("durationText");
-const extractBtn = document.getElementById("extractBtn");
-const resetBtn = document.getElementById("resetBtn");
-const downloadBtn = document.getElementById("downloadBtn");
-const statusBox = document.getElementById("status");
-const progressBox = document.getElementById("progressBox");
-const progressBar = document.getElementById("progressBar");
+const CORE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
+const WORKER = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js";
 
 let ffmpeg = null;
 let loaded = false;
-let videoDuration = 0;
+let duration = 0;
 let videoURL = null;
 let outputURL = null;
 let busy = false;
 
-function status(message) {
-  statusBox.textContent = message;
+function setStatus(text){
+  statusBox.textContent = text;
 }
 
-function timeLabel(seconds) {
-  seconds = Math.max(0, Math.floor(Number(seconds) || 0));
-  const min = Math.floor(seconds / 60);
-  const sec = seconds % 60;
-  return String(min).padStart(2, "0") + ":" +
-         String(sec).padStart(2, "0");
+function formatTime(value){
+  value = Math.max(0,Math.floor(Number(value)||0));
+  const h = Math.floor(value/3600);
+  const m = Math.floor((value%3600)/60);
+  const s = value%60;
+  return (h ? String(h).padStart(2,"0")+":" : "")+
+    String(m).padStart(2,"0")+":"+
+    String(s).padStart(2,"0");
 }
 
-function updateDuration() {
-  const start = Math.max(0, Number(startInput.value) || 0);
-  const end = Math.max(0, Number(endInput.value) || 0);
-  durationText.textContent =
-    "Selected duration: " + timeLabel(Math.max(0, end - start));
-}
-
-function resetSelection() {
-  startInput.value = 0;
-  endInput.value = videoDuration
-    ? videoDuration.toFixed(1)
-    : 10;
-  updateDuration();
-}
-
-fileInput.addEventListener("change", () => {
-  const file = fileInput.files[0];
-  if (!file) return;
-
-  if (videoURL) URL.revokeObjectURL(videoURL);
-  videoURL = URL.createObjectURL(file);
-
-  video.src = videoURL;
-  video.hidden = false;
-  downloadBtn.classList.add("hidden");
-
-  status("Video selected. Loading duration...");
-});
-
-video.addEventListener("loadedmetadata", () => {
-  videoDuration = video.duration || 0;
-  resetSelection();
-  status("Video ready. Choose your selection and output format.");
-});
-
-selection.addEventListener("change", () => {
-  const selected = selection.value === "selected";
-  startInput.disabled = !selected;
-  endInput.disabled = !selected;
-});
-
-startInput.addEventListener("input", updateDuration);
-endInput.addEventListener("input", updateDuration);
-
-resetBtn.addEventListener("click", resetSelection);
-
-async function makeBlobURL(url, mime) {
+async function blobURL(url,type){
   const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error("Could not download FFmpeg file: " + response.status);
-  }
-  const blob = await response.blob();
-  return URL.createObjectURL(new Blob([blob], {type: mime}));
+  if(!response.ok) throw new Error("FFmpeg file download failed: "+response.status);
+  const data = await response.blob();
+  return URL.createObjectURL(new Blob([data],{type}));
 }
 
-async function loadFFmpeg() {
-  if (loaded) return;
+async function loadEngine(){
+  if(loaded) return;
 
-  if (!window.FFmpegWASM || !window.FFmpegWASM.FFmpeg) {
+  if(!window.FFmpegWASM || !window.FFmpegWASM.FFmpeg){
     throw new Error("FFmpeg library load nahi hui. Page refresh karke try karo.");
   }
 
-  status("Loading FFmpeg worker...");
+  setStatus("Loading FFmpeg worker...");
 
-  const workerLoadURL = await makeBlobURL(
-    WORKER_URL,
-    "text/javascript"
-  );
-
-  status("Loading audio processing engine...");
-
-  const coreURL = await makeBlobURL(
-    CORE_BASE + "/ffmpeg-core.js",
-    "text/javascript"
-  );
-
-  const wasmURL = await makeBlobURL(
-    CORE_BASE + "/ffmpeg-core.wasm",
-    "application/wasm"
-  );
+  const classWorkerURL = await blobURL(WORKER,"text/javascript");
+  const coreURL = await blobURL(CORE+"/ffmpeg-core.js","text/javascript");
+  const wasmURL = await blobURL(CORE+"/ffmpeg-core.wasm","application/wasm");
 
   ffmpeg = new window.FFmpegWASM.FFmpeg();
 
-  ffmpeg.on("progress", ({progress}) => {
-    const percent = Math.max(0, Math.min(100, Math.round(progress * 100)));
-    progressBar.style.width = percent + "%";
-    status("Processing audio: " + percent + "%");
+  ffmpeg.on("progress",({progress})=>{
+    const p = Math.min(100,Math.max(0,Math.round(progress*100)));
+    progressBar.style.width = p+"%";
+    setStatus("Processing audio: "+p+"%");
   });
 
   await ffmpeg.load({
-    workerLoadURL,
+    classWorkerURL,
     coreURL,
     wasmURL
   });
@@ -226,91 +189,142 @@ async function loadFFmpeg() {
   loaded = true;
 }
 
-extractBtn.addEventListener("click", async () => {
-  if (busy) return;
+function updateSelection(){
+  const start = Number(startRange.value);
+  const end = Number(endRange.value);
+
+  $("startLabel").textContent = formatTime(start);
+  $("endLabel").textContent = formatTime(end);
+  $("selectedDuration").textContent =
+    "Selected duration: "+formatTime(Math.max(0,end-start));
+}
+
+fileInput.addEventListener("change",()=>{
+  const file = fileInput.files[0];
+  if(!file) return;
+
+  if(videoURL) URL.revokeObjectURL(videoURL);
+  videoURL = URL.createObjectURL(file);
+  video.src = videoURL;
+  video.hidden = false;
+  downloadBtn.classList.add("hidden");
+  setStatus("Loading video...");
+});
+
+video.addEventListener("loadedmetadata",()=>{
+  duration = video.duration;
+
+  if(!Number.isFinite(duration) || duration<=0){
+    setStatus("This video duration is not supported.");
+    return;
+  }
+
+  startRange.max = duration;
+  endRange.max = duration;
+  startRange.value = 0;
+  endRange.value = duration;
+
+  updateSelection();
+  setStatus("Video ready. Select your audio portion.");
+});
+
+document.querySelectorAll('input[name="selection"]').forEach(el=>{
+  el.addEventListener("change",()=>{
+    trimControls.classList.toggle("hidden",el.value!=="part" || !el.checked);
+  });
+});
+
+startRange.addEventListener("input",()=>{
+  if(Number(startRange.value)>=Number(endRange.value)){
+    startRange.value = Math.max(0,Number(endRange.value)-0.1);
+  }
+  updateSelection();
+});
+
+endRange.addEventListener("input",()=>{
+  if(Number(endRange.value)<=Number(startRange.value)){
+    endRange.value = Math.min(duration,Number(startRange.value)+0.1);
+  }
+  updateSelection();
+});
+
+$("resetBtn").addEventListener("click",()=>{
+  startRange.value = 0;
+  endRange.value = duration;
+  updateSelection();
+});
+
+extractBtn.addEventListener("click",async()=>{
+  if(busy) return;
 
   const file = fileInput.files[0];
-  if (!file) {
-    status("Please select a video first.");
+  if(!file){
+    setStatus("Please choose a video first.");
     return;
   }
 
-  if (!videoDuration || !Number.isFinite(videoDuration)) {
-    status("Video duration load nahi hui. Video dobara select karo.");
+  if(!duration){
+    setStatus("Video is not ready yet.");
     return;
   }
 
-  let start = 0;
-  let end = videoDuration;
+  const selected = document.querySelector('input[name="selection"]:checked').value;
+  const outputFormat = document.querySelector('input[name="format"]:checked').value;
 
-  if (selection.value === "selected") {
-    start = Number(startInput.value);
-    end = Number(endInput.value);
+  const start = selected==="part" ? Number(startRange.value) : 0;
+  const end = selected==="part" ? Number(endRange.value) : duration;
 
-    if (!Number.isFinite(start) || !Number.isFinite(end) ||
-        start < 0 || end <= start || end > videoDuration) {
-      status("Please enter a valid start and end time.");
-      return;
-    }
+  if(end<=start){
+    setStatus("Please select a valid audio portion.");
+    return;
   }
 
   busy = true;
   extractBtn.disabled = true;
   downloadBtn.classList.add("hidden");
-  progressBox.hidden = false;
+  progressBox.classList.remove("hidden");
   progressBar.style.width = "0%";
 
   let inputName = "input.mp4";
-  let outputName = "kk-studio-audio." + format.value;
+  const ext = file.name.match(/\.([a-z0-9]+)$/i);
+  if(ext) inputName = "input."+ext[1].toLowerCase();
 
-  try {
-    await loadFFmpeg();
+  const outputName = "KK-Studio-Audio."+(outputFormat==="mp3"?"mp3":"wav");
 
-    status("Preparing video...");
-    const extensionMatch = file.name.match(/\.([a-zA-Z0-9]+)$/);
-    if (extensionMatch) {
-      inputName = "input." + extensionMatch[1].toLowerCase();
-    }
+  try{
+    await loadEngine();
 
-    const fileBytes = new Uint8Array(await file.arrayBuffer());
-    await ffmpeg.writeFile(inputName, fileBytes);
+    setStatus("Preparing video...");
+    await ffmpeg.writeFile(inputName,new Uint8Array(await file.arrayBuffer()));
 
     const args = [];
 
-    if (selection.value === "selected") {
-      args.push("-ss", String(start));
+    if(selected==="part") args.push("-ss",String(start));
+
+    args.push("-i",inputName);
+
+    if(selected==="part") args.push("-t",String(end-start));
+
+    args.push("-map","0:a:0","-vn","-sn","-dn");
+
+    if(outputFormat==="mp3"){
+      args.push("-c:a","libmp3lame","-b:a","192k");
+    }else{
+      args.push("-c:a","pcm_s16le");
     }
 
-    args.push("-i", inputName);
+    args.push("-y",outputName);
 
-    if (selection.value === "selected") {
-      args.push("-t", String(end - start));
-    }
+    setStatus("Extracting audio...");
+    const exitCode = await ffmpeg.exec(args);
 
-    args.push(
-      "-map", "0:a:0",
-      "-vn",
-      "-sn",
-      "-dn"
-    );
+    if(exitCode!==0) throw new Error("Audio extraction failed. This video may not contain a supported audio track.");
 
-    if (format.value === "mp3") {
-      args.push("-c:a", "libmp3lame", "-b:a", "192k");
-    } else {
-      args.push("-c:a", "pcm_s16le");
-    }
+    const data = await ffmpeg.readFile(outputName);
+    const mime = outputFormat==="mp3"?"audio/mpeg":"audio/wav";
+    const blob = new Blob([data],{type:mime});
 
-    args.push("-y", outputName);
-
-    status("Extracting audio...");
-    await ffmpeg.exec(args);
-
-    const outputData = await ffmpeg.readFile(outputName);
-    const mime = format.value === "mp3" ? "audio/mpeg" : "audio/wav";
-
-    const blob = new Blob([outputData], {type: mime});
-
-    if (outputURL) URL.revokeObjectURL(outputURL);
+    if(outputURL) URL.revokeObjectURL(outputURL);
     outputURL = URL.createObjectURL(blob);
 
     downloadBtn.href = outputURL;
@@ -318,21 +332,20 @@ extractBtn.addEventListener("click", async () => {
     downloadBtn.classList.remove("hidden");
 
     progressBar.style.width = "100%";
-    status("Audio extracted successfully. Tap Download Audio.");
+    setStatus("Done! Your audio is ready to download.");
 
     await ffmpeg.deleteFile(inputName);
     await ffmpeg.deleteFile(outputName);
 
-  } catch (error) {
+  }catch(error){
     console.error(error);
-    status("Error: " + (error.message || "Audio extraction failed."));
-  } finally {
+    setStatus("Error: "+(error.message||"Audio extraction failed."));
+  }finally{
     busy = false;
     extractBtn.disabled = false;
   }
 });
-
-selection.dispatchEvent(new Event("change"));
 </script>
 </body>
 </html>
+
