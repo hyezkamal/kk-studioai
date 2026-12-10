@@ -19,9 +19,14 @@ const download=(blob,name)=>{
 };
 
 file?.addEventListener("change",()=>{
+  if(output){URL.revokeObjectURL(output);output=null;}
   dl?.classList.add("hidden");
   preview.innerHTML="";
-  set(file.files[0]?"Selected: "+file.files[0].name:"Select a file.");
+  if(page==="any-file-to-pdf" && file.files.length>1){
+    set(file.files.length+" files selected.");
+  }else{
+    set(file.files[0]?"Selected: "+file.files[0].name:"Select a file.");
+  }
 });
 
 if(page==="photo-enhancer")control(`
@@ -67,7 +72,16 @@ if(page==="text-to-speech"){
 }
 
 if(page==="any-file-to-pdf"){
-  control('<p class="muted">Supported formats: PNG, JPEG, WebP and plain text (.txt). Other formats are not supported.</p>');
+  control(`
+  <p class="muted">Select multiple photos to create one PDF. Each photo will appear on a separate A4 page.</p>
+  <label class="label">Page size
+  <select class="field" id="pdfSize">
+    <option value="a4">A4</option>
+    <option value="letter">Letter</option>
+  </select></label>
+  <p class="muted">Images are fitted inside the page while preserving their proportions.</p>
+  <div id="pdfFileList"></div>
+  `);
 }
 
 if(page==="audio-enhancer"){
@@ -86,6 +100,20 @@ if(page==="audio-enhancer"){
   });
 }
 
+if(page==="any-file-to-pdf"){
+  file?.addEventListener("change",()=>{
+    const list=$("#pdfFileList");
+    if(!list)return;
+    list.innerHTML="";
+    [...file.files].forEach((f,i)=>{
+      const item=document.createElement("p");
+      item.className="muted";
+      item.textContent=(i+1)+". "+f.name;
+      list.append(item);
+    });
+  });
+}
+
 run.addEventListener("click",async()=>{
 try{
   if(page==="text-to-speech"){
@@ -100,7 +128,8 @@ try{
     return set("Speaking. Use your device/browser controls to stop.");
   }
 
-  if(!file || !file.files[0])return set("Please choose a file first.");
+  if(!file || !file.files.length)return set("Please choose a file first.");
+
   const f=file.files[0];
   set("Processing...");
 
@@ -149,31 +178,114 @@ try{
   }
 
   if(page==="any-file-to-pdf"){
+    const files=[...file.files];
+    if(!files.length)return set("Select at least one file.");
+
     if(!window.jspdf){
       await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
     }
-    const PDF=window.jspdf.jsPDF;
-    const pdf=new PDF();
 
-    if(f.type.startsWith("image/")){
-      const data=await readData(f);
-      const props=pdf.getImageProperties(data);
-      const w=190,h=props.height*190/props.width;
-      const format=f.type==="image/png"?"PNG":"JPEG";
-      pdf.addImage(data,format,10,10,w,h);
-    }else if(f.type==="text/plain"){
-      const txt=await f.text();
-      const lines=pdf.splitTextToSize(txt,180);
-      let y=15;
-      for(const line of lines){
-        if(y>280){pdf.addPage();y=15;}
-        pdf.text(line,15,y);
-        y+=7;
+    const PDF=window.jspdf.jsPDF;
+    const size=$("#pdfSize")?.value||"a4";
+    let pdf=null;
+    let pageCount=0;
+
+    for(let i=0;i<files.length;i++){
+      const current=files[i];
+      const name=current.name.toLowerCase();
+      const isPNG=current.type==="image/png"||name.endsWith(".png");
+      const isJPG=current.type==="image/jpeg"||name.endsWith(".jpg")||name.endsWith(".jpeg");
+      const isWEBP=current.type==="image/webp"||name.endsWith(".webp");
+      const isTXT=current.type==="text/plain"||name.endsWith(".txt");
+
+      if(isPNG||isJPG||isWEBP){
+        set("Adding photo "+(i+1)+" of "+files.length+"...");
+
+        let data=await readData(current);
+        let format=isPNG?"PNG":"JPEG";
+
+        if(isWEBP){
+          const converted=await convertImageToPNG(data);
+          data=converted.data;
+          format="PNG";
+        }
+
+        const props=pdf
+          ?pdf.getImageProperties(data)
+          :await getImageDimensions(data,PDF,size);
+
+        const orientation=props.width>props.height?"landscape":"portrait";
+
+        if(!pdf){
+          pdf=new PDF({orientation,unit:"mm",format:size,compress:true});
+        }else{
+          pdf.addPage(size,orientation);
+        }
+
+        const pageWidth=pdf.internal.pageSize.getWidth();
+        const pageHeight=pdf.internal.pageSize.getHeight();
+        const margin=8;
+        const maxWidth=pageWidth-margin*2;
+        const maxHeight=pageHeight-margin*2;
+
+        const ratio=Math.min(maxWidth/props.width,maxHeight/props.height);
+        const w=props.width*ratio;
+        const h=props.height*ratio;
+        const x=(pageWidth-w)/2;
+        const y=(pageHeight-h)/2;
+
+        pdf.addImage(data,format,x,y,w,h);
+        pageCount++;
+      }else if(isTXT){
+        set("Adding text file "+(i+1)+"...");
+        const txt=await current.text();
+
+        if(!pdf){
+          pdf=new PDF({orientation:"portrait",unit:"mm",format:size});
+        }else{
+          pdf.addPage(size,"portrait");
+        }
+
+        const lines=pdf.splitTextToSize(txt,180);
+        let y=15;
+        for(const line of lines){
+          if(y>280){
+            pdf.addPage(size,"portrait");
+            y=15;
+          }
+          pdf.text(line,15,y);
+          y+=7;
+        }
+        pageCount++;
+      }else{
+        throw new Error("Unsupported file: "+current.name);
       }
-    }else{
-      return set("Unsupported format. Use an image or .txt file.");
     }
-    download(pdf.output("blob"),"KK-Studio.pdf");
+
+    if(!pdf)return set("No supported files were selected.");
+
+    const blob=pdf.output("blob");
+    download(blob,"KK-Studio.pdf");
+
+    const heading=document.createElement("h3");
+    heading.textContent="PDF Preview";
+    heading.style.marginTop="24px";
+
+    const frame=document.createElement("iframe");
+    frame.src=output;
+    frame.title="Generated PDF preview";
+    frame.style.width="100%";
+    frame.style.height="600px";
+    frame.style.border="1px solid #555";
+    frame.style.borderRadius="12px";
+    frame.style.marginTop="12px";
+
+    const note=document.createElement("p");
+    note.className="muted";
+    note.textContent="PDF pages: "+pageCount+". If preview is not supported by your browser, use Download to open the PDF.";
+
+    preview.replaceChildren(heading,frame,note);
+    set("PDF created successfully. "+pageCount+" file(s) added.");
     return;
   }
 
@@ -198,8 +310,40 @@ function readData(f){
 function loadScript(src){
   return new Promise((resolve,reject)=>{
     const s=document.createElement("script");
-    s.src=src;s.onload=resolve;s.onerror=reject;
+    s.src=src;
+    s.onload=resolve;
+    s.onerror=()=>reject(new Error("PDF library could not load. Check your internet connection."));
     document.head.append(s);
+  });
+}
+
+function convertImageToPNG(data){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement("canvas");
+      canvas.width=img.naturalWidth;
+      canvas.height=img.naturalHeight;
+      canvas.getContext("2d").drawImage(img,0,0);
+      resolve({
+        data:canvas.toDataURL("image/png"),
+        width:canvas.width,
+        height:canvas.height
+      });
+    };
+    img.onerror=()=>reject(new Error("Could not read one of the selected photos."));
+    img.src=data;
+  });
+}
+
+function getImageDimensions(data,PDF,size){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>{
+      resolve({width:img.naturalWidth,height:img.naturalHeight});
+    };
+    img.onerror=()=>reject(new Error("Could not read the selected image."));
+    img.src=data;
   });
 }
 })();
