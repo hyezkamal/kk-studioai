@@ -27,6 +27,7 @@
 </style>
 </head>
 <body>
+
 <header class="topbar">
 <a class="brand" href="/">KK <b>Studio</b></a>
 <a href="/tools.html" class="text-link">All Tools</a>
@@ -37,13 +38,16 @@
 <p class="muted">Extract audio from your video. Download as MP3 or WAV.</p>
 
 <div class="vta-panel">
+
 <label class="vta-label" for="vtaFile">Choose Video</label>
 <input class="vta-file" id="vtaFile" type="file" accept="video/*">
 
 <video id="vtaVideo" class="vta-video vta-hidden" controls playsinline></video>
 
 <div id="vtaEditor" class="vta-hidden">
+
 <label class="vta-label">Selection</label>
+
 <div class="vta-options">
 <label><input type="radio" name="vtaMode" value="full" checked> Full Audio</label>
 <label><input type="radio" name="vtaMode" value="part"> Selected Part</label>
@@ -55,10 +59,12 @@
 <div class="vta-handle" id="vtaStartHandle" role="slider" aria-label="Start position" tabindex="0"></div>
 <div class="vta-handle" id="vtaEndHandle" role="slider" aria-label="End position" tabindex="0"></div>
 </div>
+
 <div class="vta-times">
-<span>Start: <b id="vtaStartText">0:00</b></span>
-<span>End: <b id="vtaEndText">0:00</b></span>
+<span>Start: <b id="vtaStartText">0:00.000</b></span>
+<span>End: <b id="vtaEndText">0:00.000</b></span>
 </div>
+
 <p class="vta-hint">Timeline ke handles drag karke start aur end select karo.</p>
 
 <label class="vta-label" for="vtaFormat">Output Format</label>
@@ -67,188 +73,360 @@
 <option value="wav">WAV</option>
 </select>
 
-<button class="btn vta-btn" id="vtaExtract">Extract Audio</button>
+<button class="btn vta-btn" id="vtaExtract" type="button">Extract Audio</button>
 <button class="btn vta-btn" id="vtaReset" type="button">Reset Selection</button>
+
 </div>
 
 <div id="vtaStatus" class="vta-status">Choose a video to begin.</div>
 <progress id="vtaProgress" class="vta-progress vta-hidden" max="100" value="0"></progress>
 <audio id="vtaAudio" class="vta-audio vta-hidden" controls></audio>
 <a id="vtaDownload" class="btn vta-btn vta-hidden" download>Download Audio</a>
+
 </div>
+
 <p class="vta-hint">Processing runs in your browser. First load downloads the processing engine. Keep this page open while processing. Large videos may require more memory.</p>
 </main>
 
 <script src="/assets/app.js"></script>
-<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
-<script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
+
+<!-- Both files must be matching @ffmpeg/ffmpeg 0.12.10 UMD files -->
+<script src="/assets/ffmpeg.js"></script>
 
 <script>
-(() => {
+(()=>{
 "use strict";
 
-const $ = id => document.getElementById(id);
-const fileInput=$("vtaFile"), video=$("vtaVideo"), editor=$("vtaEditor");
-const status=$("vtaStatus"), progress=$("vtaProgress");
-const audio=$("vtaAudio"), download=$("vtaDownload");
-const timeline=$("vtaTimeline"), startHandle=$("vtaStartHandle"), endHandle=$("vtaEndHandle");
+const $=id=>document.getElementById(id);
+
+const fileInput=$("vtaFile");
+const video=$("vtaVideo");
+const editor=$("vtaEditor");
+const status=$("vtaStatus");
+const progress=$("vtaProgress");
+const audio=$("vtaAudio");
+const download=$("vtaDownload");
+const timeline=$("vtaTimeline");
+const startHandle=$("vtaStartHandle");
+const endHandle=$("vtaEndHandle");
 const selected=$("vtaSelected");
-let file=null, duration=0, start=0, end=0, ffmpeg=null;
-let outputURL=null, inputURL=null, dragging=null;
+const extractButton=$("vtaExtract");
+
+let file=null;
+let duration=0;
+let start=0;
+let end=0;
+let ffmpeg=null;
+let loadPromise=null;
+let loaded=false;
+let outputURL=null;
+let inputURL=null;
+let dragging=null;
+
+function setStatus(message){
+status.textContent=message;
+}
 
 function timeText(seconds){
- if(!Number.isFinite(seconds)) return "0:00";
- const m=Math.floor(seconds/60);
- const s=Math.floor(seconds%60);
- const ms=Math.floor((seconds%1)*1000);
- return m+":"+String(s).padStart(2,"0")+"."+String(ms).padStart(3,"0");
+if(!Number.isFinite(seconds))return "0:00.000";
+const m=Math.floor(seconds/60);
+const s=Math.floor(seconds%60);
+const ms=Math.floor((seconds%1)*1000);
+return m+":"+String(s).padStart(2,"0")+"."+String(ms).padStart(3,"0");
 }
+
 function updateTimeline(){
- if(!duration)return;
- const a=start/duration*100, b=end/duration*100;
- startHandle.style.left=a+"%";
- endHandle.style.left=b+"%";
- selected.style.left=a+"%";
- selected.style.width=(b-a)+"%";
- $("vtaStartText").textContent=timeText(start);
- $("vtaEndText").textContent=timeText(end);
- startHandle.setAttribute("aria-valuenow",String(start));
- endHandle.setAttribute("aria-valuenow",String(end));
+if(!duration)return;
+
+const a=start/duration*100;
+const b=end/duration*100;
+
+startHandle.style.left=a+"%";
+endHandle.style.left=b+"%";
+selected.style.left=a+"%";
+selected.style.width=(b-a)+"%";
+
+$("vtaStartText").textContent=timeText(start);
+$("vtaEndText").textContent=timeText(end);
+
+startHandle.setAttribute("aria-valuenow",String(start));
+endHandle.setAttribute("aria-valuenow",String(end));
 }
+
 function setPosition(which,event){
- const rect=timeline.getBoundingClientRect();
- const value=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width))*duration;
- if(which==="start") start=Math.min(value,Math.max(0,end-0.05));
- else end=Math.max(value,Math.min(duration,start+0.05));
- updateTimeline();
+const rect=timeline.getBoundingClientRect();
+if(!rect.width)return;
+
+const value=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width))*duration;
+
+if(which==="start"){
+start=Math.min(value,Math.max(0,end-0.05));
+}else{
+end=Math.max(value,Math.min(duration,start+0.05));
 }
+
+updateTimeline();
+}
+
 function pointerDown(which,event){
- if(!duration)return;
- dragging=which;
- event.preventDefault();
- setPosition(which,event);
+if(!duration)return;
+dragging=which;
+event.preventDefault();
+setPosition(which,event);
 }
+
 startHandle.addEventListener("pointerdown",e=>pointerDown("start",e));
 endHandle.addEventListener("pointerdown",e=>pointerDown("end",e));
-window.addEventListener("pointermove",e=>{if(dragging)setPosition(dragging,e)});
-window.addEventListener("pointerup",()=>dragging=null);
-timeline.addEventListener("pointerdown",e=>{
- if(e.target===startHandle||e.target===endHandle||!duration)return;
- const rect=timeline.getBoundingClientRect();
- const p=(e.clientX-rect.left)/rect.width;
- pointerDown(Math.abs(p-start/duration)<Math.abs(p-end/duration)?"start":"end",e);
+
+window.addEventListener("pointermove",e=>{
+if(dragging)setPosition(dragging,e);
 });
-[startHandle,endHandle].forEach((el,i)=>el.addEventListener("keydown",e=>{
- if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
- e.preventDefault();
- const step=e.shiftKey?1:0.1;
- if(i===0)start=Math.max(0,Math.min(end-0.05,start+(e.key==="ArrowRight"?step:-step)));
- else end=Math.min(duration,Math.max(start+0.05,end+(e.key==="ArrowRight"?step:-step)));
- updateTimeline();
-}));
+
+window.addEventListener("pointerup",()=>dragging=null);
+window.addEventListener("pointercancel",()=>dragging=null);
+
+timeline.addEventListener("pointerdown",e=>{
+if(e.target===startHandle||e.target===endHandle||!duration)return;
+
+const rect=timeline.getBoundingClientRect();
+const p=(e.clientX-rect.left)/rect.width;
+
+pointerDown(
+Math.abs(p-start/duration)<Math.abs(p-end/duration)?"start":"end",
+e
+);
+});
+
+[startHandle,endHandle].forEach((el,i)=>{
+el.addEventListener("keydown",e=>{
+if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
+
+e.preventDefault();
+const step=e.shiftKey?1:0.1;
+
+if(i===0){
+start=Math.max(0,Math.min(end-0.05,start+(e.key==="ArrowRight"?step:-step)));
+}else{
+end=Math.min(duration,Math.max(start+0.05,end+(e.key==="ArrowRight"?step:-step)));
+}
+
+updateTimeline();
+});
+});
 
 fileInput.addEventListener("change",()=>{
- const chosen=fileInput.files && fileInput.files[0];
- if(!chosen)return;
- if(!chosen.type.startsWith("video/")){
-  status.textContent="Please choose a supported video file.";
-  return;
- }
- file=chosen;
- if(inputURL)URL.revokeObjectURL(inputURL);
- inputURL=URL.createObjectURL(file);
- video.src=inputURL;
- video.classList.remove("vta-hidden");
- editor.classList.add("vta-hidden");
- audio.classList.add("vta-hidden");
- download.classList.add("vta-hidden");
- status.textContent="Loading video preview...";
+const chosen=fileInput.files&&fileInput.files[0];
+if(!chosen)return;
+
+if(!chosen.type.startsWith("video/")){
+setStatus("Please choose a supported video file.");
+return;
+}
+
+file=chosen;
+duration=0;
+start=0;
+end=0;
+
+if(inputURL)URL.revokeObjectURL(inputURL);
+if(outputURL)URL.revokeObjectURL(outputURL);
+
+outputURL=null;
+inputURL=URL.createObjectURL(file);
+
+video.pause();
+video.src=inputURL;
+video.load();
+
+video.classList.remove("vta-hidden");
+editor.classList.add("vta-hidden");
+audio.classList.add("vta-hidden");
+download.classList.add("vta-hidden");
+progress.classList.add("vta-hidden");
+
+setStatus("Loading video preview...");
 });
+
 video.addEventListener("loadedmetadata",()=>{
- duration=video.duration;
- if(!Number.isFinite(duration)||duration<=0){
-  status.textContent="Could not read this video's duration.";
-  return;
- }
- start=0;end=duration;
- editor.classList.remove("vta-hidden");
- updateTimeline();
- status.textContent="Video ready. Select Full Audio or Selected Part.";
+duration=video.duration;
+
+if(!Number.isFinite(duration)||duration<=0){
+setStatus("Could not read this video's duration.");
+return;
+}
+
+start=0;
+end=duration;
+
+editor.classList.remove("vta-hidden");
+updateTimeline();
+
+setStatus("Video ready. Select Full Audio or Selected Part.");
 });
-video.addEventListener("error",()=>status.textContent="This video could not be previewed by your browser.");
+
+video.addEventListener("error",()=>{
+setStatus("This video could not be previewed by your browser.");
+});
 
 $("vtaReset").addEventListener("click",()=>{
- start=0;end=duration;updateTimeline();
- status.textContent="Selection reset.";
+start=0;
+end=duration;
+updateTimeline();
+setStatus("Selection reset.");
 });
 
 function loadFFmpeg(){
- if(ffmpeg)return Promise.resolve(ffmpeg);
- const {FFmpeg}=FFmpegWASM;
- ffmpeg=new FFmpeg();
- ffmpeg.on("log",({message})=>{if(message)status.textContent=message.slice(-220)});
- ffmpeg.on("progress",({progress:p})=>{
-  progress.value=Math.max(0,Math.min(100,p*100));
- });
- const coreBase="https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd";
- return ffmpeg.load({
-  coreURL:coreBase+"/ffmpeg-core.js",
-  wasmURL:coreBase+"/ffmpeg-core.wasm",
-  classWorkerURL:location.origin+"/assets/814.ffmpeg.js"
- }).then(()=>ffmpeg);
+if(loaded)return Promise.resolve(ffmpeg);
+if(loadPromise)return loadPromise;
+
+if(!window.FFmpegWASM||!window.FFmpegWASM.FFmpeg){
+return Promise.reject(new Error("FFmpeg library not found. Check /assets/ffmpeg.js."));
 }
 
-$("vtaExtract").addEventListener("click",async()=>{
- if(!file||!duration){status.textContent="Choose a video first.";return}
- const button=$("vtaExtract");
- button.disabled=true;
- progress.classList.remove("vta-hidden");
- progress.value=0;
- audio.classList.add("vta-hidden");
- download.classList.add("vta-hidden");
- if(outputURL){URL.revokeObjectURL(outputURL);outputURL=null}
- try{
-  status.textContent="Loading audio processing engine...";
-  const engine=await loadFFmpeg();
-  const ext=(file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4";
-  const inputName="input."+ext;
-  const format=$("vtaFormat").value;
-  const outputName="output."+format;
-  await engine.writeFile(inputName,await FFmpegUtil.fetchFile(file));
-  const mode=document.querySelector('input[name="vtaMode"]:checked').value;
-  const args=["-i",inputName];
-  if(mode==="part")args.push("-ss",String(start),"-t",String(Math.max(0.05,end-start)));
-  args.push("-vn","-map","0:a:0","-c:a",format==="mp3"?"libmp3lame":"pcm_s16le");
-  if(format==="mp3")args.push("-b:a","192k");
-  args.push("-y",outputName);
-  status.textContent="Extracting audio...";
-  const code=await engine.exec(args);
-  if(code!==0)throw new Error("FFmpeg could not extract audio. The video may not contain an audio track or its format may be unsupported.");
-  const data=await engine.readFile(outputName);
-  if(!data||!data.length)throw new Error("No audio was produced.");
-  const blob=new Blob([data],{type:format==="mp3"?"audio/mpeg":"audio/wav"});
-  outputURL=URL.createObjectURL(blob);
-  audio.src=outputURL;
-  audio.classList.remove("vta-hidden");
-  download.href=outputURL;
-  download.download="kk-studio-audio."+format;
-  download.textContent="Download "+format.toUpperCase();
-  download.classList.remove("vta-hidden");
-  status.textContent="Audio extraction complete!";
-  await engine.deleteFile(inputName).catch(()=>{});
-  await engine.deleteFile(outputName).catch(()=>{});
- }catch(err){
-  console.error(err);
-  status.textContent="Error: "+(err&&err.message?err.message:String(err));
- }finally{
-  button.disabled=false;
- }
+ffmpeg=new window.FFmpegWASM.FFmpeg();
+
+ffmpeg.on("log",({message})=>{
+if(message)console.log("[FFmpeg]",message);
+});
+
+ffmpeg.on("progress",({progress:p})=>{
+if(Number.isFinite(p)){
+progress.value=Math.max(0,Math.min(100,p*100));
+}
+});
+
+loadPromise=(async()=>{
+const coreBase="https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd";
+
+setStatus("Loading FFmpeg engine. First load may take some time...");
+
+await ffmpeg.load({
+coreURL:new URL(coreBase+"/ffmpeg-core.js").href,
+wasmURL:new URL(coreBase+"/ffmpeg-core.wasm").href
+});
+
+loaded=true;
+return ffmpeg;
+})().catch(error=>{
+loaded=false;
+loadPromise=null;
+ffmpeg=null;
+throw error;
+});
+
+return loadPromise;
+}
+
+extractButton.addEventListener("click",async()=>{
+if(!file||!duration){
+setStatus("Choose a video first.");
+return;
+}
+
+const mode=document.querySelector('input[name="vtaMode"]:checked').value;
+
+if(mode==="part"&&end-start<0.05){
+setStatus("Please select a valid audio section.");
+return;
+}
+
+extractButton.disabled=true;
+progress.classList.remove("vta-hidden");
+progress.value=0;
+audio.classList.add("vta-hidden");
+download.classList.add("vta-hidden");
+
+if(outputURL){
+URL.revokeObjectURL(outputURL);
+outputURL=null;
+}
+
+let inputName="";
+let outputName="";
+
+try{
+setStatus("Loading audio processing engine...");
+
+const engine=await loadFFmpeg();
+
+setStatus("Preparing video...");
+
+const ext=(file.name.split(".").pop()||"mp4")
+.toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4";
+
+inputName="input."+ext;
+
+const format=$("vtaFormat").value;
+outputName="output."+format;
+
+const videoData=new Uint8Array(await file.arrayBuffer());
+
+await engine.writeFile(inputName,videoData);
+
+const args=["-i",inputName];
+
+if(mode==="part"){
+args.push("-ss",String(start),"-t",String(end-start));
+}
+
+args.push("-vn","-map","0:a:0","-c:a",
+format==="mp3"?"libmp3lame":"pcm_s16le");
+
+if(format==="mp3"){
+args.push("-b:a","192k");
+}
+
+args.push("-y",outputName);
+
+setStatus("Extracting audio...");
+
+const result=await engine.exec(args);
+
+if(result!==0){
+throw new Error("Extraction failed. Check whether the video contains an audio track.");
+}
+
+const data=await engine.readFile(outputName);
+
+if(!data||!data.length){
+throw new Error("No audio was produced.");
+}
+
+const blob=new Blob([data],{
+type:format==="mp3"?"audio/mpeg":"audio/wav"
+});
+
+outputURL=URL.createObjectURL(blob);
+
+audio.src=outputURL;
+audio.classList.remove("vta-hidden");
+
+download.href=outputURL;
+download.download="kk-studio-audio."+format;
+download.textContent="Download "+format.toUpperCase();
+download.classList.remove("vta-hidden");
+
+progress.value=100;
+setStatus("Audio extraction complete!");
+
+}catch(error){
+console.error(error);
+setStatus("Error: "+(error&&error.message?error.message:String(error)));
+
+}finally{
+if(ffmpeg&&loaded){
+if(inputName)await ffmpeg.deleteFile(inputName).catch(()=>{});
+if(outputName)await ffmpeg.deleteFile(outputName).catch(()=>{});
+}
+extractButton.disabled=false;
+}
 });
 
 window.addEventListener("beforeunload",()=>{
- if(inputURL)URL.revokeObjectURL(inputURL);
- if(outputURL)URL.revokeObjectURL(outputURL);
+if(inputURL)URL.revokeObjectURL(inputURL);
+if(outputURL)URL.revokeObjectURL(outputURL);
 });
+
 })();
 </script>
 </body>
