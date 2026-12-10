@@ -145,6 +145,55 @@ async function logAdmin(env, action, details = "") {
   }
 }
 
+// ANALYTICS TRACKING
+async function trackPageView(request, env, response, path) {
+  if (
+    request.method !== "GET" ||
+    !env.DB ||
+    !(path === "/" || path.endsWith(".html")) ||
+    path === "/admin.html" ||
+    path.startsWith("/api/") ||
+    !response.ok ||
+    !(response.headers.get("Content-Type") || "").includes("text/html")
+  ) {
+    return response;
+  }
+
+  try {
+    const existingVisitor = getCookie(request, "kk_visitor");
+    const visitorId = existingVisitor || random(16);
+    const now = Math.floor(Date.now() / 1000);
+
+    await env.DB.prepare(`
+      INSERT INTO analytics_events
+      (id, visitor_id, path, created_at)
+      VALUES (?, ?, ?, ?)
+    `).bind(
+      random(16),
+      visitorId,
+      path,
+      now
+    ).run();
+
+    if (existingVisitor) return response;
+
+    const headers = new Headers(response.headers);
+    headers.append(
+      "Set-Cookie",
+      cookie("kk_visitor", visitorId, 31536000)
+    );
+
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers
+    });
+  } catch (error) {
+    console.error("Analytics tracking error:", error);
+    return response;
+  }
+}
+
 async function adminRoute(request, env, path, method) {
   if (!path.startsWith("/api/admin/")) return null;
 
@@ -162,6 +211,10 @@ async function adminRoute(request, env, path, method) {
   }
 
   if (path === "/api/admin/stats" && method === "GET") {
+    const now = Math.floor(Date.now() / 1000);
+    const day = now - 86400;
+    const week = now - 604800;
+
     const users = await env.DB.prepare(
       "SELECT COUNT(*) AS total FROM users"
     ).first();
@@ -172,7 +225,7 @@ async function adminRoute(request, env, path, method) {
 
     const sessions = await env.DB.prepare(
       "SELECT COUNT(*) AS total FROM sessions WHERE expires_at > ?"
-    ).bind(Math.floor(Date.now() / 1000)).first();
+    ).bind(now).first();
 
     const tools = await env.DB.prepare(
       "SELECT COUNT(*) AS total FROM site_tools"
@@ -186,13 +239,47 @@ async function adminRoute(request, env, path, method) {
       "SELECT COUNT(*) AS total FROM admin_logs"
     ).first();
 
+    const visitors24h = await env.DB.prepare(`
+      SELECT COUNT(DISTINCT visitor_id) AS total
+      FROM analytics_events WHERE created_at >= ?
+    `).bind(day).first();
+
+    const pageViews24h = await env.DB.prepare(`
+      SELECT COUNT(*) AS total
+      FROM analytics_events WHERE created_at >= ?
+    `).bind(day).first();
+
+    const visitors7d = await env.DB.prepare(`
+      SELECT COUNT(DISTINCT visitor_id) AS total
+      FROM analytics_events WHERE created_at >= ?
+    `).bind(week).first();
+
+    const pageViews7d = await env.DB.prepare(`
+      SELECT COUNT(*) AS total
+      FROM analytics_events WHERE created_at >= ?
+    `).bind(week).first();
+
+    const topPages = await env.DB.prepare(`
+      SELECT path, COUNT(*) AS views
+      FROM analytics_events
+      WHERE created_at >= ?
+      GROUP BY path
+      ORDER BY views DESC
+      LIMIT 10
+    `).bind(week).all();
+
     return json({
       users: users?.total || 0,
       feedback: feedback?.total || 0,
       activeSessions: sessions?.total || 0,
       tools: tools?.total || 0,
       announcements: announcements?.total || 0,
-      activities: logs?.total || 0
+      activities: logs?.total || 0,
+      visitors24h: visitors24h?.total || 0,
+      pageViews24h: pageViews24h?.total || 0,
+      visitors7d: visitors7d?.total || 0,
+      pageViews7d: pageViews7d?.total || 0,
+      topPages: topPages?.results || []
     });
   }
 
@@ -222,10 +309,7 @@ async function adminRoute(request, env, path, method) {
     const data = await body(request);
     const id = String(data.id || "");
 
-    if (!validId(id)) {
-      return json({ error: "Invalid user ID." }, 400);
-    }
-
+    if (!validId(id)) return json({ error: "Invalid user ID." }, 400);
     if (id === admin.id) {
       return json({ error: "You cannot delete your own admin account." }, 400);
     }
@@ -252,9 +336,7 @@ async function adminRoute(request, env, path, method) {
     const data = await body(request);
     const id = String(data.id || "");
 
-    if (!validId(id)) {
-      return json({ error: "Invalid feedback ID." }, 400);
-    }
+    if (!validId(id)) return json({ error: "Invalid feedback ID." }, 400);
 
     const result = await env.DB.prepare(
       "SELECT email FROM feedback WHERE id = ?"
@@ -643,7 +725,15 @@ export default {
     try {
       const response = await route(request, env);
       if (response) return response;
-      return env.ASSETS.fetch(request);
+
+      const assetResponse = await env.ASSETS.fetch(request);
+
+      return await trackPageView(
+        request,
+        env,
+        assetResponse,
+        new URL(request.url).pathname
+      );
     } catch (error) {
       console.error(
         "KK Worker Error:",
@@ -656,3 +746,4 @@ export default {
     }
   }
 };
+    
