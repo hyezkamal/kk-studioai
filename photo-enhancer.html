@@ -1,1 +1,72 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Photo Enhancer | KK Studio</title><link rel="stylesheet" href="/assets/app.css"></head><body><header class="topbar"><a class="brand" href="/">KK <b>Studio</b></a><a href="/tools.html" class="text-link">All Tools</a></header><main class="page"><h1>Photo Enhancer</h1><p class="muted">Improve an image using brightness, contrast and saturation controls.</p><div class="panel" id="toolPanel"><label class="file-label">Choose a file <input class="field" type="file" id="file" accept="image/*"></label><div id="controls"></div><div class="tool-actions"><button class="btn" id="run">Process</button><a class="btn hidden" id="download">Download</a></div><div class="status" id="status" aria-live="polite">Select a file to begin.</div><div id="preview"></div></div></main><script src="/assets/app.js"></script><script src="/assets/tools.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090711">
+  <title>Photo Enhancer | KK Studio</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <main class="page">
+    <a class="back-link" href="/index.html">← Back to Home</a>
+
+    <section class="panel enhancer-panel">
+      <p class="eyebrow">KK STUDIO · FREE TOOL</p>
+      <h1>Photo Enhancer</h1>
+      <p class="muted">Enhance your photo with live adjustments. Your image stays on your device.</p>
+
+      <label class="field-label" for="photoFile">Choose Photo</label>
+      <input class="field" id="photoFile" type="file" accept="image/*">
+
+      <div class="photo-preview-wrap">
+        <img id="photoPreview" class="enhancer-preview" alt="Photo preview" hidden>
+      </div>
+
+      <div id="photoEditor" hidden>
+        <div class="tool-actions">
+          <button class="button" id="photoAuto" type="button">Auto Improve</button>
+          <button class="button secondary" id="photoBefore" type="button">Before / After</button>
+          <button class="button secondary" id="photoReset" type="button">Reset</button>
+        </div>
+
+        <div class="adjustment-list">
+          <div class="adjustment">
+            <label for="photoBrightness">Brightness <output id="photoBrightnessValue">100%</output></label>
+            <input id="photoBrightness" type="range" min="40" max="180" value="100">
+          </div>
+
+          <div class="adjustment">
+            <label for="photoContrast">Contrast <output id="photoContrastValue">100%</output></label>
+            <input id="photoContrast" type="range" min="40" max="180" value="100">
+          </div>
+
+          <div class="adjustment">
+            <label for="photoSaturation">Saturation <output id="photoSaturationValue">100%</output></label>
+            <input id="photoSaturation" type="range" min="0" max="200" value="100">
+          </div>
+
+          <div class="adjustment">
+            <label for="photoWarmth">Warmth <output id="photoWarmthValue">0%</output></label>
+            <input id="photoWarmth" type="range" min="0" max="100" value="0">
+          </div>
+        </div>
+
+        <button class="button primary full-width" id="photoSave" type="button">
+          Apply & Prepare Download
+        </button>
+
+        <a class="button download-button full-width" id="photoDownload" hidden>
+          Download Enhanced Photo
+        </a>
+      </div>
+
+      <p class="status" id="photoStatus" aria-live="polite">Choose a photo to begin.</p>
+    </section>
+  </main>
+
+  <script src="/assets/app.js" defer></script>
+  <script src="/assets/tools.js" defer></script>
+  <script src="/assets/enhancers.js" defer></script>
+</body>
+</html>
