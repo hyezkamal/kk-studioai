@@ -1,4 +1,6 @@
 (()=>{
+"use strict";
+
 const $=id=>document.getElementById(id);
 
 const picker=$("file");
@@ -10,17 +12,24 @@ const preview=$("preview");
 const download=$("download");
 const openPdf=$("openPdf");
 
+if(!picker||!addBtn||!createBtn||!status||!list||!preview||!download||!openPdf){
+  console.error("KK Studio PDF tool: Required HTML elements are missing.");
+  return;
+}
+
 let selectedFiles=[];
 let pdfUrl=null;
 let busy=false;
 
 const setStatus=text=>status.textContent=text;
+const pageSize=()=> $("pdfSize")?.value || "a4";
 
 function clearPDF(){
   if(pdfUrl){
     URL.revokeObjectURL(pdfUrl);
     pdfUrl=null;
   }
+
   download.classList.add("hidden");
   openPdf.classList.add("hidden");
   preview.innerHTML="";
@@ -63,6 +72,7 @@ function renderFiles(){
     remove.type="button";
     remove.textContent="Remove";
     remove.className="pdf-remove";
+
     remove.addEventListener("click",()=>{
       selectedFiles.splice(index,1);
       clearPDF();
@@ -80,17 +90,19 @@ function addFiles(files){
 
   for(const file of files){
     const name=file.name.toLowerCase();
+
     const validImage=
       file.type.startsWith("image/") ||
       /\.(png|jpe?g|webp)$/i.test(name);
 
     const validText=
-      file.type==="text/plain" || name.endsWith(".txt");
+      file.type==="text/plain" ||
+      name.endsWith(".txt");
 
-    if(!validImage && !validText)continue;
-
-    selectedFiles.push(file);
-    added++;
+    if(validImage||validText){
+      selectedFiles.push(file);
+      added++;
+    }
   }
 
   if(added){
@@ -111,25 +123,34 @@ addBtn.addEventListener("click",()=>{
   picker.click();
 });
 
-async function loadPDFLibrary(){
-  if(window.jspdf)return;
+function loadPDFLibrary(){
+  if(window.jspdf)return Promise.resolve();
 
-  await new Promise((resolve,reject)=>{
+  return new Promise((resolve,reject)=>{
     const script=document.createElement("script");
+
     script.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
-    script.onload=resolve;
-    script.onerror=()=>reject(new Error("PDF library could not load. Check your internet connection."));
+
+    script.onload=()=>{
+      if(window.jspdf)resolve();
+      else reject(new Error("PDF library unavailable."));
+    };
+
+    script.onerror=()=>{
+      reject(new Error("PDF library could not load. Check your internet connection."));
+    };
+
     document.head.appendChild(script);
   });
-
-  if(!window.jspdf)throw new Error("PDF library unavailable.");
 }
 
 function readData(file){
   return new Promise((resolve,reject)=>{
     const reader=new FileReader();
+
     reader.onload=()=>resolve(reader.result);
     reader.onerror=()=>reject(new Error("Could not read "+file.name));
+
     reader.readAsDataURL(file);
   });
 }
@@ -158,15 +179,15 @@ function imageData(data){
   });
 }
 
-async function addImage(pdf,file,isFirst){
+async function addImage(pdf,file){
   let data=await readData(file);
   const name=file.name.toLowerCase();
 
   let format;
 
-  if(file.type==="image/png" || name.endsWith(".png")){
+  if(file.type==="image/png"||name.endsWith(".png")){
     format="PNG";
-  }else if(file.type==="image/webp" || name.endsWith(".webp")){
+  }else if(file.type==="image/webp"||name.endsWith(".webp")){
     const converted=await imageData(data);
     data=converted.data;
     format="PNG";
@@ -175,22 +196,20 @@ async function addImage(pdf,file,isFirst){
   }
 
   const props=pdf.getImageProperties(data);
-  const orientation=props.width>props.height?"landscape":"portrait";
 
-  if(!isFirst){
-    pdf.addPage($("#pdfSize").value,orientation);
-  }
+  const orientation=
+    props.width>props.height?"landscape":"portrait";
+
+  pdf.addPage(pageSize(),orientation);
 
   const pageWidth=pdf.internal.pageSize.getWidth();
   const pageHeight=pdf.internal.pageSize.getHeight();
 
   const margin=7;
-  const maxWidth=pageWidth-margin*2;
-  const maxHeight=pageHeight-margin*2;
 
   const ratio=Math.min(
-    maxWidth/props.width,
-    maxHeight/props.height
+    (pageWidth-margin*2)/props.width,
+    (pageHeight-margin*2)/props.height
   );
 
   const width=props.width*ratio;
@@ -202,20 +221,17 @@ async function addImage(pdf,file,isFirst){
   pdf.addImage(data,format,x,y,width,height);
 }
 
-async function addText(pdf,file,isFirst){
+async function addText(pdf,file){
+  pdf.addPage(pageSize(),"portrait");
+
   const text=await file.text();
-  const orientation="portrait";
-
-  if(!isFirst){
-    pdf.addPage($("#pdfSize").value,orientation);
-  }
-
   const lines=pdf.splitTextToSize(text,180);
+
   let y=15;
 
   for(const line of lines){
     if(y>280){
-      pdf.addPage($("#pdfSize").value,"portrait");
+      pdf.addPage(pageSize(),"portrait");
       y=15;
     }
 
@@ -248,54 +264,105 @@ createBtn.addEventListener("click",async()=>{
       const file=selectedFiles[i];
       const name=file.name.toLowerCase();
 
-      setStatus("Processing "+(i+1)+" of "+selectedFiles.length+": "+file.name);
+      setStatus(
+        "Processing "+(i+1)+" of "+selectedFiles.length+
+        ": "+file.name
+      );
 
-      if(file.type.startsWith("image/") ||
-         /\.(png|jpe?g|webp)$/i.test(name)){
+      const isImage=
+        file.type.startsWith("image/")||
+        /\.(png|jpe?g|webp)$/i.test(name);
 
+      const isText=
+        file.type==="text/plain"||
+        name.endsWith(".txt");
+
+      if(isImage){
         if(!pdf){
-          const data=await readData(file);
-          const converted=await imageData(data);
-          const orientation=converted.width>converted.height?"landscape":"portrait";
+          let data=await readData(file);
+          let format;
+
+          if(file.type==="image/png"||name.endsWith(".png")){
+            format="PNG";
+          }else if(file.type==="image/webp"||name.endsWith(".webp")){
+            const converted=await imageData(data);
+            data=converted.data;
+            format="PNG";
+          }else{
+            format="JPEG";
+          }
+
+          const props=await new Promise((resolve,reject)=>{
+            const img=new Image();
+
+            img.onload=()=>resolve({
+              width:img.naturalWidth,
+              height:img.naturalHeight
+            });
+
+            img.onerror=()=>reject(new Error("Could not read "+file.name));
+            img.src=data;
+          });
+
+          const orientation=
+            props.width>props.height?"landscape":"portrait";
 
           pdf=new PDF({
             orientation,
             unit:"mm",
-            format:$("#pdfSize").value,
+            format:pageSize(),
             compress:true
           });
 
-          const props=pdf.getImageProperties(converted.data);
-          const pw=pdf.internal.pageSize.getWidth();
-          const ph=pdf.internal.pageSize.getHeight();
+          const pageWidth=pdf.internal.pageSize.getWidth();
+          const pageHeight=pdf.internal.pageSize.getHeight();
           const margin=7;
-          const ratio=Math.min((pw-2*margin)/props.width,(ph-2*margin)/props.height);
-          const w=props.width*ratio;
-          const h=props.height*ratio;
 
-          pdf.addImage(converted.data,"PNG",(pw-w)/2,(ph-h)/2,w,h);
+          const ratio=Math.min(
+            (pageWidth-margin*2)/props.width,
+            (pageHeight-margin*2)/props.height
+          );
+
+          const width=props.width*ratio;
+          const height=props.height*ratio;
+
+          pdf.addImage(
+            data,
+            format,
+            (pageWidth-width)/2,
+            (pageHeight-height)/2,
+            width,
+            height
+          );
         }else{
-          await addImage(pdf,file,false);
+          await addImage(pdf,file);
         }
 
         pages++;
-      }else if(file.type==="text/plain" || name.endsWith(".txt")){
+
+      }else if(isText){
         if(!pdf){
           pdf=new PDF({
             orientation:"portrait",
             unit:"mm",
-            format:$("#pdfSize").value
+            format:pageSize()
           });
+
+          await addText(pdf,file);
+        }else{
+          await addText(pdf,file);
         }
 
-        await addText(pdf,file,pages===0);
         pages++;
+
       }else{
         throw new Error("Unsupported file: "+file.name);
       }
     }
 
-    if(!pdf)throw new Error("No supported files found.");
+    if(!pdf){
+      throw new Error("No supported files found.");
+    }
 
     const blob=pdf.output("blob");
     pdfUrl=URL.createObjectURL(blob);
@@ -306,6 +373,7 @@ createBtn.addEventListener("click",async()=>{
 
     openPdf.href=pdfUrl;
     openPdf.target="_blank";
+    openPdf.rel="noopener";
     openPdf.classList.remove("hidden");
 
     const heading=document.createElement("h3");
@@ -322,16 +390,22 @@ createBtn.addEventListener("click",async()=>{
 
     const note=document.createElement("p");
     note.className="muted";
-    note.textContent="PDF ready: "+pages+" page(s). On phones that don't support embedded PDF viewing, tap Open PDF.";
+    note.textContent=
+      "PDF ready: "+pages+
+      " file(s) added. If preview does not open on your phone, tap Open PDF.";
 
     preview.replaceChildren(heading,frame,note);
-    setStatus("PDF successfully created! "+pages+" page(s).");
+
+    setStatus("PDF successfully created! "+pages+" file(s).");
 
   }catch(error){
+    console.error(error);
     setStatus("Error: "+error.message);
+
   }finally{
     busy=false;
     createBtn.disabled=false;
   }
 });
+
 })();
