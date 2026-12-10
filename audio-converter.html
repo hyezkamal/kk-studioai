@@ -1,1 +1,476 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Audio Converter | KK Studio</title><link rel="stylesheet" href="/assets/app.css"></head><body><header class="topbar"><a class="brand" href="/">KK <b>Studio</b></a><a href="/tools.html" class="text-link">All Tools</a></header><main class="page"><h1>Audio Converter</h1><p class="muted">Audio format conversion. Codec support depends on your browser.</p><div class="panel" id="toolPanel"><label class="file-label">Choose a file <input class="field" type="file" id="file" accept="audio/*"></label><div id="controls"></div><div class="tool-actions"><button class="btn" id="run">Process</button><a class="btn hidden" id="download">Download</a></div><div class="status" id="status">Select a file to begin.</div><div id="preview"></div></div></main><script src="/assets/app.js"></script><script src="/assets/tools.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio Converter | KK Studio</title>
+<link rel="stylesheet" href="/assets/app.css">
+
+<style>
+*{box-sizing:border-box}
+body{background:#090911;color:#f5f3ff}
+.converter-wrap{max-width:850px;margin:32px auto;padding:16px}
+.heading{font-size:30px;font-weight:850;margin-bottom:7px}
+.sub{color:#aaa5bd;margin-bottom:24px}
+.card{background:#151420;border:1px solid #30283f;border-radius:18px;padding:20px;margin-bottom:17px}
+.upload{border:2px dashed #7050a8;background:#1c1729;border-radius:15px;padding:30px 15px;text-align:center}
+.upload input{display:none}
+.upload-btn{display:inline-block;background:linear-gradient(135deg,#9b6aff,#6d35d8);padding:12px 21px;border-radius:10px;color:white;font-weight:750;cursor:pointer}
+.file-name{font-size:13px;color:#c4b5fd;margin-top:12px;word-break:break-all}
+.file-info{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
+.info-box{background:#211b30;border:1px solid #3a2d50;border-radius:11px;padding:12px}
+.info-box small{display:block;color:#aaa;font-size:11px;margin-bottom:6px}
+.info-box strong{font-size:14px;color:#e3d5ff;word-break:break-word}
+.section-title{font-size:17px;font-weight:750;margin-bottom:15px}
+.label{display:block;font-size:13px;color:#c7bfd5;margin:14px 0 8px}
+select{width:100%;background:#211b30;border:1px solid #493568;border-radius:10px;color:white;padding:13px;font-size:15px;outline:none}
+.format-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.format-option{border:1px solid #453456;border-radius:12px;background:#201a2b;padding:15px;cursor:pointer;text-align:center}
+.format-option.active{border:2px solid #a78bfa;background:#2b2040}
+.format-option strong{display:block;font-size:19px;color:#d8c6ff}
+.format-option small{color:#aaa;font-size:11px}
+.btn{border:0;border-radius:11px;padding:13px 17px;font-weight:750;cursor:pointer;background:#302640;color:white}
+.btn.primary{background:linear-gradient(135deg,#9b6aff,#6d35d8);color:white}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.full{width:100%;margin-top:17px}
+.audio-player{width:100%;margin-top:12px;accent-color:#9b6aff}
+.status{font-size:13px;color:#c4b5fd;line-height:1.6;margin-top:13px;word-break:break-word}
+.progress-track{height:8px;background:#30283f;border-radius:20px;overflow:hidden;margin-top:13px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);transition:width .2s}
+.result{background:#201b2c;border:1px solid #493568;border-radius:13px;padding:15px;margin-top:15px}
+.result h3{margin:0 0 7px}
+.note{font-size:12px;color:#aaa5bd;line-height:1.6;margin-top:12px}
+.hidden{display:none!important}
+@media(max-width:500px){
+.converter-wrap{padding:12px;margin:20px auto}
+.heading{font-size:25px}
+.card{padding:15px}
+.file-info{gap:6px}
+.info-box{padding:9px}
+.info-box strong{font-size:12px}
+}
+</style>
+</head>
+
+<body>
+<header class="topbar">
+  <a class="brand" href="/">KK <b>Studio</b></a>
+  <a href="/tools.html" class="text-link">All Tools</a>
+</header>
+
+<main class="converter-wrap">
+
+<h1 class="heading">Audio Converter</h1>
+<p class="sub">Convert audio formats with adjustable MP3 quality.</p>
+
+<section class="card">
+  <div class="upload">
+    <div style="font-size:38px;margin-bottom:10px">🎧</div>
+    <strong>Upload Your Audio</strong>
+    <p class="note">Choose an audio file from your device.</p>
+    <label class="upload-btn" for="audioFile">+ Choose Audio</label>
+    <input id="audioFile" type="file"
+      accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.webm,.flac">
+    <div class="file-name" id="fileName">No file selected</div>
+  </div>
+
+  <div class="file-info">
+    <div class="info-box">
+      <small>INPUT FORMAT</small>
+      <strong id="inputFormat">—</strong>
+    </div>
+    <div class="info-box">
+      <small>FILE SIZE</small>
+      <strong id="inputSize">—</strong>
+    </div>
+    <div class="info-box">
+      <small>DURATION</small>
+      <strong id="duration">—</strong>
+    </div>
+  </div>
+
+  <audio id="inputPlayer" class="audio-player hidden" controls></audio>
+</section>
+
+<section class="card">
+  <div class="section-title">Choose Output Format</div>
+
+  <div class="format-grid">
+    <button class="format-option active" data-format="mp3" type="button">
+      <strong>MP3</strong>
+      <small>Compressed audio</small>
+    </button>
+    <button class="format-option" data-format="wav" type="button">
+      <strong>WAV</strong>
+      <small>Uncompressed audio</small>
+    </button>
+  </div>
+
+  <label class="label" for="bitrate">MP3 Audio Quality</label>
+  <select id="bitrate">
+    <option value="128">128 kbps – Smaller file</option>
+    <option value="192" selected>192 kbps – Balanced</option>
+    <option value="256">256 kbps – High quality</option>
+    <option value="320">320 kbps – Highest MP3 setting</option>
+  </select>
+
+  <p class="note" id="formatNote">
+    MP3 creates a smaller compressed audio file. The selected bitrate controls its encoding quality.
+  </p>
+
+  <button class="btn primary full" id="convertBtn" disabled>
+    ⇄ Convert Audio
+  </button>
+
+  <div class="progress-track hidden" id="progressTrack">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="status" id="status">Select an audio file to begin.</div>
+</section>
+
+<section class="card hidden" id="resultCard">
+  <div class="section-title">Converted Audio</div>
+  <div class="result">
+    <h3 id="resultName">Converted file</h3>
+    <div class="file-info">
+      <div class="info-box">
+        <small>FORMAT</small>
+        <strong id="resultFormat">—</strong>
+      </div>
+      <div class="info-box">
+        <small>FILE SIZE</small>
+        <strong id="resultSize">—</strong>
+      </div>
+      <div class="info-box">
+        <small>QUALITY</small>
+        <strong id="resultQuality">—</strong>
+      </div>
+    </div>
+    <audio id="outputPlayer" class="audio-player" controls></audio>
+    <a id="downloadBtn" class="btn primary full" download>
+      ↓ Download Converted Audio
+    </a>
+  </div>
+  <p class="note">Your converted file is ready. You can listen to it before downloading.</p>
+</section>
+
+<section class="card">
+  <div class="section-title">About Audio Conversion</div>
+  <p class="note">
+    MP3 uses compression to reduce file size. WAV stores uncompressed PCM audio and generally takes more space.
+    The final result depends on the quality of your original audio.
+  </p>
+  <p class="note">
+    Audio processing happens locally in your browser. Supported input formats depend on your browser's audio decoder.
+  </p>
+</section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const fileInput = $("audioFile");
+const convertBtn = $("convertBtn");
+const bitrateSelect = $("bitrate");
+
+let audioContext = null;
+let audioBuffer = null;
+let selectedFormat = "mp3";
+let outputUrl = null;
+let inputUrl = null;
+let busy = false;
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + " KB";
+  return (bytes/1048576).toFixed(2) + " MB";
+}
+
+function formatDuration(seconds) {
+  const h = Math.floor(seconds/3600);
+  const m = Math.floor((seconds%3600)/60);
+  const s = Math.floor(seconds%60);
+  return (h ? String(h).padStart(2,"0")+":" : "") +
+    String(m).padStart(2,"0")+":"+
+    String(s).padStart(2,"0");
+}
+
+function status(message) {
+  $("status").textContent = message;
+}
+
+function progress(value) {
+  $("progressTrack").classList.remove("hidden");
+  $("progressFill").style.width = value + "%";
+}
+
+function resetResult() {
+  $("resultCard").classList.add("hidden");
+  $("outputPlayer").removeAttribute("src");
+  $("downloadBtn").removeAttribute("href");
+
+  if(outputUrl) {
+    URL.revokeObjectURL(outputUrl);
+    outputUrl = null;
+  }
+}
+
+function setFormat(format) {
+  selectedFormat = format;
+
+  document.querySelectorAll(".format-option").forEach(btn => {
+    btn.classList.toggle("active",btn.dataset.format === format);
+  });
+
+  bitrateSelect.disabled = format !== "mp3";
+  bitrateSelect.style.opacity = format === "mp3" ? "1" : ".45";
+
+  $("formatNote").textContent = format === "mp3"
+    ? "MP3 creates a smaller compressed audio file. Choose the bitrate to control the encoding setting."
+    : "WAV creates an uncompressed PCM audio file. It generally takes more storage space.";
+}
+
+document.querySelectorAll(".format-option").forEach(btn => {
+  btn.addEventListener("click",() => {
+    if(!busy) setFormat(btn.dataset.format);
+  });
+});
+
+function getExtension(name) {
+  const match = name.match(/\.([^.]+)$/);
+  return match ? match[1].toUpperCase() : "UNKNOWN";
+}
+
+fileInput.addEventListener("change",async event => {
+  const file = event.target.files && event.target.files[0];
+  if(!file) return;
+
+  resetResult();
+  audioBuffer = null;
+  convertBtn.disabled = true;
+  $("progressTrack").classList.add("hidden");
+
+  $("fileName").textContent = file.name;
+  $("inputFormat").textContent = getExtension(file.name);
+  $("inputSize").textContent = formatSize(file.size);
+  $("duration").textContent = "Loading...";
+
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) throw new Error("Audio processing is not supported in this browser.");
+
+    if(!audioContext) audioContext = new AudioCtx();
+
+    const data = await file.arrayBuffer();
+    const decoded = await audioContext.decodeAudioData(data.slice(0));
+
+    audioBuffer = decoded;
+
+    $("duration").textContent = formatDuration(decoded.duration);
+
+    if(inputUrl) URL.revokeObjectURL(inputUrl);
+    inputUrl = URL.createObjectURL(file);
+
+    $("inputPlayer").src = inputUrl;
+    $("inputPlayer").classList.remove("hidden");
+
+    convertBtn.disabled = false;
+    status("Audio loaded successfully. Choose your output format and convert.");
+  } catch(error) {
+    audioBuffer = null;
+    $("duration").textContent = "—";
+    $("inputPlayer").classList.add("hidden");
+    status("Unable to decode this file. Try an audio format supported by your browser. " + error.message);
+  }
+});
+
+function toInt16(floatData) {
+  const result = new Int16Array(floatData.length);
+  for(let i=0;i<floatData.length;i++) {
+    const sample = Math.max(-1,Math.min(1,floatData[i]));
+    result[i] = sample < 0 ? sample*32768 : sample*32767;
+  }
+  return result;
+}
+
+function getStereo(buffer) {
+  const left = buffer.getChannelData(0);
+  let right;
+
+  if(buffer.numberOfChannels > 1) {
+    right = buffer.getChannelData(1);
+  } else {
+    right = left;
+  }
+
+  return {
+    left:toInt16(left),
+    right:toInt16(right)
+  };
+}
+
+function createWav(buffer) {
+  const channels = Math.min(buffer.numberOfChannels,2);
+  const sampleRate = buffer.sampleRate;
+  const frames = buffer.length;
+  const bytesPerSample = 2;
+  const blockAlign = channels*bytesPerSample;
+  const dataSize = frames*blockAlign;
+
+  const arrayBuffer = new ArrayBuffer(44+dataSize);
+  const view = new DataView(arrayBuffer);
+
+  function writeString(offset,text) {
+    for(let i=0;i<text.length;i++) {
+      view.setUint8(offset+i,text.charCodeAt(i));
+    }
+  }
+
+  writeString(0,"RIFF");
+  view.setUint32(4,36+dataSize,true);
+  writeString(8,"WAVE");
+  writeString(12,"fmt ");
+  view.setUint32(16,16,true);
+  view.setUint16(20,1,true);
+  view.setUint16(22,channels,true);
+  view.setUint32(24,sampleRate,true);
+  view.setUint32(28,sampleRate*blockAlign,true);
+  view.setUint16(32,blockAlign,true);
+  view.setUint16(34,16,true);
+  writeString(36,"data");
+  view.setUint32(40,dataSize,true);
+
+  const channelData = [];
+  for(let c=0;c<channels;c++) {
+    channelData.push(buffer.getChannelData(c));
+  }
+
+  let offset = 44;
+
+  for(let i=0;i<frames;i++) {
+    for(let c=0;c<channels;c++) {
+      let sample = channelData[c][i];
+      sample = Math.max(-1,Math.min(1,sample));
+      const value = sample < 0 ? sample*32768 : sample*32767;
+      view.setInt16(offset,Math.round(value),true);
+      offset += 2;
+    }
+  }
+
+  return new Blob([arrayBuffer],{type:"audio/wav"});
+}
+
+async function createMp3(buffer,bitrate) {
+  if(!window.lamejs || !window.lamejs.Mp3Encoder) {
+    throw new Error("MP3 encoder could not load. Check your internet connection and reload the page.");
+  }
+
+  const channels = buffer.numberOfChannels > 1 ? 2 : 1;
+  const sampleRate = buffer.sampleRate;
+
+  const encoder = new lamejs.Mp3Encoder(channels,sampleRate,bitrate);
+  const pcm = getStereo(buffer);
+  const chunks = [];
+  const blockSize = 1152;
+
+  for(let i=0;i<pcm.left.length;i+=blockSize) {
+    const left = pcm.left.subarray(i,i+blockSize);
+    const right = channels === 2
+      ? pcm.right.subarray(i,i+blockSize)
+      : undefined;
+
+    const encoded = encoder.encodeBuffer(left,right);
+
+    if(encoded.length) {
+      chunks.push(new Uint8Array(encoded));
+    }
+
+    const percent = Math.min(95,Math.round((i/pcm.left.length)*95));
+    progress(percent);
+
+    if(i % (blockSize*100) === 0) {
+      await new Promise(resolve => setTimeout(resolve,0));
+    }
+  }
+
+  const finalChunk = encoder.flush();
+  if(finalChunk.length) chunks.push(new Uint8Array(finalChunk));
+
+  return new Blob(chunks,{type:"audio/mpeg"});
+}
+
+async function convertAudio() {
+  if(!audioBuffer || busy) return;
+
+  busy = true;
+  convertBtn.disabled = true;
+  resetResult();
+
+  const originalName = fileInput.files[0].name.replace(/\.[^.]+$/,"") || "audio";
+  const bitrate = Number(bitrateSelect.value);
+
+  try {
+    progress(5);
+    status("Preparing audio...");
+
+    let blob;
+
+    if(selectedFormat === "wav") {
+      await new Promise(resolve => setTimeout(resolve,20));
+      progress(30);
+      blob = createWav(audioBuffer);
+      progress(100);
+    } else {
+      status("Converting audio to MP3...");
+      blob = await createMp3(audioBuffer,bitrate);
+      progress(100);
+    }
+
+    outputUrl = URL.createObjectURL(blob);
+
+    const extension = selectedFormat;
+    const fileName = originalName + "-converted." + extension;
+
+    $("resultName").textContent = fileName;
+    $("resultFormat").textContent = extension.toUpperCase();
+    $("resultSize").textContent = formatSize(blob.size);
+    $("resultQuality").textContent =
+      selectedFormat === "mp3" ? bitrate + " kbps" : "16-bit PCM";
+
+    $("outputPlayer").src = outputUrl;
+
+    $("downloadBtn").href = outputUrl;
+    $("downloadBtn").download = fileName;
+
+    $("resultCard").classList.remove("hidden");
+    status("Conversion complete! Your audio is ready to preview and download.");
+
+    $("resultCard").scrollIntoView({behavior:"smooth",block:"start"});
+
+  } catch(error) {
+    status("Conversion failed: " + error.message);
+  } finally {
+    busy = false;
+    convertBtn.disabled = !audioBuffer;
+  }
+}
+
+convertBtn.addEventListener("click",convertAudio);
+
+window.addEventListener("beforeunload",() => {
+  if(inputUrl) URL.revokeObjectURL(inputUrl);
+  if(outputUrl) URL.revokeObjectURL(outputUrl);
+});
+
+setFormat("mp3");
+
+})();
+</script>
+</body>
+</html>
