@@ -5,23 +5,57 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Any File to PDF | KK Studio</title>
 <link rel="stylesheet" href="/assets/app.css">
+
 <style>
+.pdf-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px;
+  margin:10px 0;
+  border-radius:12px;
+  background:rgba(130,90,255,.10);
+  min-width:0;
+}
+.pdf-thumb{
+  width:65px;
+  height:65px;
+  object-fit:cover;
+  border-radius:9px;
+  background:#222;
+  flex-shrink:0;
+}
+.pdf-info{
+  flex:1;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.pdf-info small{
+  display:block;
+  opacity:.7;
+  margin-top:5px;
+}
+.pdf-remove{
+  border:0;
+  border-radius:8px;
+  padding:8px;
+  background:#542b69;
+  color:white;
+  cursor:pointer;
+}
+.pdf-buttons{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:15px 0;
+}
 #preview iframe{
   display:block;
-  background:#fff;
-}
-#pdfFileList{
-  margin:14px 0;
-  padding:10px;
-  border-radius:12px;
-  background:rgba(130,90,255,.08);
-}
-#pdfFileList p{
-  overflow-wrap:anywhere;
-  margin:7px 0;
+  margin-top:15px;
 }
 </style>
 </head>
+
 <body>
 <header class="topbar">
 <a class="brand" href="/">KK <b>Studio</b></a>
@@ -30,35 +64,47 @@
 
 <main class="page">
 <h1>Any File to PDF</h1>
-<p class="muted">Combine multiple photos or text files into one PDF.</p>
+<p class="muted">Combine multiple photos and text files into one PDF.</p>
 
-<div class="panel" id="toolPanel">
+<div class="panel">
 
-<label class="file-label">
-Choose photos or text files
 <input
-class="field"
 type="file"
 id="file"
-accept=".png,.jpg,.jpeg,.webp,.txt,image/png,image/jpeg,image/webp"
-multiple>
+accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp,.txt,text/plain"
+multiple
+hidden
+>
+
+<button class="btn" id="addPhotos" type="button">
++ Add Photos / Files
+</button>
+
+<div id="photoList"></div>
+
+<div id="controls">
+<label class="label">
+PDF Page Size
+<select class="field" id="pdfSize">
+<option value="a4">A4</option>
+<option value="letter">Letter</option>
+</select>
 </label>
-
-<div id="controls"></div>
-
-<div class="tool-actions">
-<button class="btn" id="run">Create PDF</button>
-<a class="btn hidden" id="download">Download PDF</a>
 </div>
 
-<div class="status" id="status">Select your files to begin.</div>
+<div class="pdf-buttons">
+<button class="btn" id="run" type="button">Create PDF</button>
+<a class="btn hidden" id="download">Download PDF</a>
+<a class="btn hidden" id="openPdf">Open PDF</a>
+</div>
+
+<div class="status" id="status">Add your photos to begin.</div>
 
 <div id="preview"></div>
 
 </div>
 </main>
 
-<script src="/assets/app.js"></script>
-<script src="/assets/tools.js"></script>
+<script src="/assets/pdf-tool.js"></script>
 </body>
 </html>
