@@ -241,3 +241,160 @@ footer span{color:#c49aff}
     max-height: 350px;
   }
 }
+
+/* HOME PAGE SEARCH AND INFORMATION SECTIONS */
+
+.tool-search{
+  max-width:620px;
+  margin:0 auto 12px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:5px 16px;
+  background:#130d20;
+  border:1px solid #493566;
+  border-radius:14px;
+  box-shadow:0 8px 30px #0003;
+}
+
+.tool-search:focus-within{
+  border-color:#a66bff;
+  box-shadow:0 0 20px #8a42ff30;
+}
+
+.tool-search span{
+  color:#c49aff;
+  font-size:25px;
+}
+
+.tool-search input{
+  flex:1;
+  min-width:0;
+  padding:13px 0;
+  color:white;
+  background:transparent;
+  border:0;
+  outline:none;
+  font:inherit;
+}
+
+.tool-search input::placeholder{
+  color:#958aa8;
+}
+
+.tool-search button{
+  background:transparent;
+  border:0;
+  color:#c49aff;
+  font-size:24px;
+  cursor:pointer;
+}
+
+.search-count{
+  text-align:center;
+  min-height:20px;
+  color:#a99bbd;
+  font-size:13px;
+  margin:12px 0 20px;
+}
+
+.no-tools{
+  text-align:center;
+  padding:35px 15px;
+  border:1px solid #34234e;
+  border-radius:16px;
+  background:#130d20;
+}
+
+.no-tools p{
+  color:#b8afc8;
+}
+
+.tool-icon{
+  width:44px;
+  height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:18px;
+  border-radius:13px;
+  background:#8b4be52b;
+  border:1px solid #a66bff55;
+  color:#d4b7ff;
+  font-size:22px;
+  font-weight:bold;
+}
+
+.guide-section,
+.info-section,
+.faq-section{
+  border-top:1px solid #29213e;
+}
+
+.guide-grid,
+.info-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:16px;
+}
+
+.guide-card,
+.info-card{
+  padding:23px;
+  border:1px solid #34234e;
+  border-radius:16px;
+  background:linear-gradient(145deg,#1a1328,#100c1b);
+}
+
+.guide-card h3,
+.info-card h3{
+  margin:0 0 12px;
+  color:#d7bdff;
+  font-size:17px;
+}
+
+.guide-card p,
+.info-card p{
+  color:#b8afc8;
+  font-size:14px;
+  line-height:1.8;
+  margin:0;
+}
+
+.faq-item{
+  max-width:850px;
+  margin:12px auto;
+  padding:18px 20px;
+  border:1px solid #34234e;
+  border-radius:13px;
+  background:#151020;
+}
+
+.faq-item summary{
+  color:#eee5ff;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.faq-item p{
+  color:#b8afc8;
+  line-height:1.8;
+  font-size:14px;
+  margin:14px 0 0;
+}
+
+@media(max-width:600px){
+  .tool-search{
+    padding:4px 12px;
+  }
+
+  .guide-grid,
+  .info-grid{
+    grid-template-columns:1fr;
+  }
+
+  .guide-card,
+  .info-card{
+    padding:19px;
+  }
+}
