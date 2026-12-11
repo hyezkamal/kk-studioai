@@ -35,8 +35,8 @@ label,.h{display:block;font-size:14px;color:var(--muted);margin-top:17px}
 .chk{display:flex;align-items:center;gap:10px;color:var(--text);font-size:14px}
 .chk input{width:19px;height:19px;accent-color:var(--v2)}
 .btn{width:100%;min-height:54px;margin-top:17px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:17px;color:white;cursor:pointer;background:linear-gradient(135deg,var(--v1),var(--v2));display:flex;align-items:center;justify-content:center}
-.btn:disabled{opacity:.45;cursor:wait}
-.secondary{background:#21183b;border:1px solid var(--line)}
+.btn.secondary{background:#21183b;border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .status{margin-top:14px;text-align:center;color:var(--muted);font-size:14px;min-height:22px}
 .status.err{color:var(--red)}
 .hint{font-size:12px;color:#948bad;margin-top:9px}
@@ -56,12 +56,12 @@ audio{width:100%;margin-top:15px}
 
 <div class="panel">
 <textarea id="text" maxlength="10000" placeholder="Write or paste your text here..."></textarea>
-<div class="count"><span id="count">0 characters</span><button id="clear">Clear</button></div>
+<div class="count"><span id="count">0 characters</span><button id="clear" type="button">Clear</button></div>
 
 <label>Generation mode
 <select id="mode">
-<option value="local">Local AI voice — WAV download (English)</option>
-<option value="device">Device voices — multiple languages (listen only)</option>
+<option value="local">Local AI voice — Download available</option>
+<option value="device">Device voices — Multiple languages</option>
 </select>
 </label>
 
@@ -84,25 +84,54 @@ audio{width:100%;margin-top:15px}
 
 <button class="btn" id="preview" type="button">Preview voice</button>
 <button class="btn" id="gen" type="button">Create audio</button>
-<div class="status" id="status">Choose a voice and enter your text.</div>
+
+<div class="status" id="status">Enter text and choose a voice.</div>
 
 <div id="result" hidden>
 <audio id="player" controls></audio>
-<a class="btn" id="download" download="KK-Studio-Audio.wav">Download WAV</a>
+<a class="btn" id="download" download="KK-Studio-Audio.wav">Download</a>
 </div>
 
-<p class="hint">Local AI model downloads the first time and uses your device's processing power. Internet is needed for the initial model download. Device voices depend on your phone and browser.</p>
+<p class="hint" id="modeHint">Local AI mode supports English voices. The model must download the first time.</p>
 </div>
 </main>
 
 <script type="module">
 const $=id=>document.getElementById(id);
-const text=$('text'),voice=$('voice'),status=$('status');
-let tts=null,blobURL=null,deviceVoices=[],busy=false;
+
+const text=$('text');
+const voice=$('voice');
+const status=$('status');
+
+let tts=null;
+let deviceVoices=[];
+let blobURL=null;
+let busy=false;
+let previewURL=null;
+
+const localVoices=[
+['af_heart','Heart · Female'],
+['af_bella','Bella · Female'],
+['af_nicole','Nicole · Female'],
+['af_sarah','Sarah · Female'],
+['af_sky','Sky · Female'],
+['af_alloy','Alloy · Female'],
+['af_aoede','Aoede · Female'],
+['af_kore','Kore · Female'],
+['af_nova','Nova · Female'],
+['am_adam','Adam · Male'],
+['am_michael','Michael · Male'],
+['am_echo','Echo · Male'],
+['am_liam','Liam · Male'],
+['bf_emma','Emma · British female'],
+['bf_isabella','Isabella · British female'],
+['bm_george','George · British male'],
+['bm_lewis','Lewis · British male']
+];
 
 const presets=[
 ['Natural',{}],
-['Deep and warm',{pitch:.9,bass:5,treble:-2}],
+['Deep and warm',{pitch:.90,bass:5,treble:-2}],
 ['Bright',{pitch:1.05,bass:-2,treble:5,clarity:1}],
 ['Podcast',{bass:3,treble:2,clarity:1,norm:1}],
 ['Radio',{bass:-3,treble:4,clarity:1,norm:1}],
@@ -115,7 +144,8 @@ const settings=[
 ['volume','Volume',0,1.5,.05,1,'%'],
 ['bass','Bass',-10,10,.5,0,' dB'],
 ['treble','Treble',-10,10,.5,0,' dB'],
-['echo','Room echo',0,.5,.01,0,'%']
+['echo','Room echo',0,.5,.01,0,'%'],
+['gap','Sentence pause',0,1.5,.05,0,' s']
 ];
 
 $('sliders').innerHTML=settings.map(s=>`
@@ -127,52 +157,74 @@ $('sliders').innerHTML=settings.map(s=>`
 
 function updateSliders(){
  settings.forEach(s=>{
-  const v=+$ (s[0]).value;
-  $(s[0]+'Value').textContent=s[6]==='%'?Math.round(v*100)+'%':v.toFixed(2)+s[6];
+  const v=+$(s[0]).value;
+  $(s[0]+'Value').textContent=
+   s[6]==='%'?Math.round(v*100)+'%':v.toFixed(2)+s[6];
  });
 }
-settings.forEach(s=>$(s[0]).addEventListener('input',()=>{updateSliders();invalidate()}));
-updateSliders();
 
-function invalidate(){
- if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}
- $('result').hidden=true;
+function stopPreview(){
+ if('speechSynthesis' in window)speechSynthesis.cancel();
+ $('player').pause();
+ if(previewURL){
+  URL.revokeObjectURL(previewURL);
+  previewURL=null;
+ }
 }
 
-function setStatus(msg,error=false){
- status.textContent=msg;
+function clearResult(){
+ stopPreview();
+ $('result').hidden=true;
+ if(blobURL){
+  URL.revokeObjectURL(blobURL);
+  blobURL=null;
+ }
+}
+
+function setStatus(message,error=false){
+ status.textContent=message;
  status.className='status'+(error?' err':'');
 }
 
+function invalidate(){
+ clearResult();
+}
+
+settings.forEach(s=>{
+ $(s[0]).addEventListener('input',()=>{
+  updateSliders();
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  invalidate();
+ });
+});
+updateSliders();
+
 $('styles').innerHTML=presets.map((p,i)=>
- `<button class="chip ${i===0?'on':''}" data-index="${i}">${p[0]}</button>`
+ `<button type="button" class="chip ${i===0?'on':''}" data-index="${i}">${p[0]}</button>`
 ).join('');
 
 $('styles').onclick=e=>{
  const b=e.target.closest('.chip');
  if(!b)return;
  const p=presets[+b.dataset.index][1];
+
  settings.forEach(s=>$(s[0]).value=p[s[0]]??s[5]);
  $('clarity').checked=!!p.clarity;
  $('norm').checked=!!p.norm;
+
  updateSliders();
  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
  b.classList.add('on');
  invalidate();
 };
 
-$('text').addEventListener('input',()=>{
- $('count').textContent=text.value.length.toLocaleString()+' characters';
- invalidate();
-});
-$('clear').onclick=()=>{
- text.value='';
- $('text').dispatchEvent(new Event('input'));
-};
-
-function getDeviceVoices(){
+function refreshDeviceVoices(){
+ if(!('speechSynthesis' in window))return;
+ const old=voice.value;
  deviceVoices=speechSynthesis.getVoices();
- const selected=voice.value;
+
+ if($('mode').value!=='device')return;
+
  voice.innerHTML='';
  deviceVoices.forEach((v,i)=>{
   const op=document.createElement('option');
@@ -180,187 +232,398 @@ function getDeviceVoices(){
   op.textContent=v.name+' · '+v.lang;
   voice.appendChild(op);
  });
- if(selected&&deviceVoices[+selected])voice.value=selected;
+
  if(!deviceVoices.length){
-  voice.innerHTML='<option>No device voices found</option>';
+  voice.innerHTML='<option value="">No device voices found</option>';
+ }else if(deviceVoices[+old]){
+  voice.value=old;
  }
 }
-if('speechSynthesis' in window){
- getDeviceVoices();
- speechSynthesis.onvoiceschanged=getDeviceVoices;
-}
-
-const localVoices=[
-['af_heart','Heart · Female'],
-['af_bella','Bella · Female'],
-['af_nicole','Nicole · Female'],
-['af_sarah','Sarah · Female'],
-['af_sky','Sky · Female'],
-['am_adam','Adam · Male'],
-['am_michael','Michael · Male'],
-['bf_emma','Emma · British female'],
-['bf_isabella','Isabella · British female'],
-['bm_george','George · British male'],
-['bm_lewis','Lewis · British male']
-];
 
 function refreshVoiceList(){
  voice.innerHTML='';
- const list=$('mode').value==='local'?localVoices.map(v=>({id:v[0],name:v[1]})):
- deviceVoices.map((v,i)=>({id:String(i),name:v.name+' · '+v.lang}));
- list.forEach(v=>{
-  const op=document.createElement('option');
-  op.value=v.id;op.textContent=v.name;voice.appendChild(op);
- });
-}
-$('mode').onchange=()=>{
- refreshVoiceList();
- invalidate();
- setStatus($('mode').value==='local'?'English local AI mode selected.':'Device voice mode selected.');
-};
-refreshVoiceList();
 
-$('preview').onclick=async()=>{
- const s=text.value.trim();
- if(!s){setStatus('Enter some text first.',true);return}
- if($('mode').value==='device'){
-  if(!('speechSynthesis' in window)){setStatus('Speech synthesis is not supported.',true);return}
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(s.slice(0,1000));
-  const v=deviceVoices[+voice.value];
-  if(v)u.voice=v;
-  u.rate=+ $('rate').value;
-  u.pitch=+ $('pitch').value;
-  u.volume=Math.min(1,+ $('volume').value);
-  u.onstart=()=>setStatus('Playing device voice preview...');
-  u.onend=()=>setStatus('Preview finished.');
-  u.onerror=()=>setStatus('Device voice could not play.',true);
-  speechSynthesis.speak(u);
-  return;
+ if($('mode').value==='local'){
+  localVoices.forEach(v=>{
+   const op=document.createElement('option');
+   op.value=v[0];
+   op.textContent=v[1];
+   voice.appendChild(op);
+  });
+ }else{
+  refreshDeviceVoices();
  }
- try{
-  setStatus('Loading local AI model for preview...');
-  await loadModel();
-  const audio=await tts.generate(s.slice(0,350),{voice:voice.value});
-  const wav=makeWav(audio.audio,audio.sampling_rate);
-  const url=URL.createObjectURL(wav);
-  const a=new Audio(url);
-  a.playbackRate=+$('rate').value;
-  a.onended=()=>URL.revokeObjectURL(url);
-  await a.play();
-  setStatus('Playing AI voice preview.');
- }catch(e){console.error(e);setStatus('Preview failed: '+e.message,true)}
+}
+
+if('speechSynthesis' in window){
+ speechSynthesis.onvoiceschanged=refreshDeviceVoices;
+}
+
+$('mode').onchange=()=>{
+ invalidate();
+ refreshVoiceList();
+
+ $('modeHint').textContent=$('mode').value==='local'
+ ?'Local AI mode supports English voices. The model must download the first time.'
+ :'Device mode uses voices installed on your phone. Downloading generated audio is not available in this mode.';
+
+ $('gen').disabled=$('mode').value==='device';
+ $('gen').textContent=$('mode').value==='device'
+ ?'Download unavailable in device mode'
+ :'Create audio';
+
+ setStatus($('mode').value==='device'
+ ?'Choose a device voice and press Preview voice.'
+ :'Choose a local AI voice and press Preview voice.');
 };
 
-async function loadModel(){
- if(tts)return;
- setStatus('Downloading AI model. First load may take time...');
- const {KokoroTTS}=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm');
- tts=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{
-  dtype:'q8',
-  device:'wasm'
- });
+refreshVoiceList();
+$('gen').disabled=false;
+
+function getDeviceUtterance(value){
+ const u=new SpeechSynthesisUtterance(value);
+ const v=deviceVoices[+voice.value];
+ if(v)u.voice=v;
+ u.rate=+$('rate').value;
+ u.pitch=+$('pitch').value;
+ u.volume=Math.max(0,Math.min(1,+$('volume').value));
+ return u;
+}
+
+async function importKokoro(){
+ if(tts)return tts;
+
+ setStatus('Loading the local AI engine...');
+
+ let mod;
+ try{
+  mod=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm');
+ }catch(firstError){
+  console.warn('Primary library CDN failed. Trying backup...',firstError);
+  try{
+   mod=await import('https://esm.sh/kokoro-js@1.2.1?bundle');
+  }catch(secondError){
+   throw new Error('AI library could not load. Check internet or CDN access.');
+  }
+ }
+
+ if(!mod.KokoroTTS)throw new Error('AI library did not load correctly.');
+
+ setStatus('Downloading the AI voice model. First load can take time...');
+
+ tts=await mod.KokoroTTS.from_pretrained(
+  'onnx-community/Kokoro-82M-v1.0-ONNX',
+  {dtype:'q8',device:'wasm'}
+ );
+
+ return tts;
 }
 
 function makeWav(samples,sr){
  const n=samples.length;
  const buffer=new ArrayBuffer(44+n*2);
  const view=new DataView(buffer);
- const write=(o,s)=>{for(let i=0;i<s.length;i++)view.setUint8(o+i,s.charCodeAt(i))};
- write(0,'RIFF');view.setUint32(4,36+n*2,true);
- write(8,'WAVE');write(12,'fmt ');
- view.setUint32(16,16,true);view.setUint16(20,1,true);
- view.setUint16(22,1,true);view.setUint32(24,sr,true);
- view.setUint32(28,sr*2,true);view.setUint16(32,2,true);
- view.setUint16(34,16,true);write(36,'data');
+ const write=(o,s)=>{
+  for(let i=0;i<s.length;i++)view.setUint8(o+i,s.charCodeAt(i));
+ };
+
+ write(0,'RIFF');
+ view.setUint32(4,36+n*2,true);
+ write(8,'WAVE');
+ write(12,'fmt ');
+ view.setUint32(16,16,true);
+ view.setUint16(20,1,true);
+ view.setUint16(22,1,true);
+ view.setUint32(24,sr,true);
+ view.setUint32(28,sr*2,true);
+ view.setUint16(32,2,true);
+ view.setUint16(34,16,true);
+ write(36,'data');
  view.setUint32(40,n*2,true);
+
  for(let i=0;i<n;i++){
   const x=Math.max(-1,Math.min(1,samples[i]));
   view.setInt16(44+i*2,x<0?x*32768:x*32767,true);
  }
+
  return new Blob([buffer],{type:'audio/wav'});
 }
 
 async function processAudio(audio){
  const samples=audio.audio;
  const sr=audio.sampling_rate;
+
  const rate=+$('rate').value;
  const pitch=+$('pitch').value;
- const vol=+$('volume').value;
+ const volume=+$('volume').value;
  const bass=+$('bass').value;
  const treble=+$('treble').value;
  const echo=+$('echo').value;
+
  const speed=rate*pitch;
- const duration=Math.ceil(samples.length/speed)+Math.ceil(sr*echo*2);
- const ctx=new OfflineAudioContext(1,Math.max(1,duration),sr);
- const input=ctx.createBuffer(1,samples.length,sr);
- input.copyToChannel(samples,0);
- const src=ctx.createBufferSource();
- src.buffer=input;
- src.playbackRate.value=speed;
+ const length=Math.ceil(samples.length/speed)+Math.ceil(sr*.6);
+
+ const ctx=new OfflineAudioContext(1,Math.max(1,length),sr);
+ const buffer=ctx.createBuffer(1,samples.length,sr);
+ buffer.copyToChannel(samples,0);
+
+ const source=ctx.createBufferSource();
+ source.buffer=buffer;
+ source.playbackRate.value=speed;
+
  const low=ctx.createBiquadFilter();
- low.type='lowshelf';low.frequency.value=220;low.gain.value=bass;
+ low.type='lowshelf';
+ low.frequency.value=220;
+ low.gain.value=bass;
+
  const high=ctx.createBiquadFilter();
- high.type='highshelf';high.frequency.value=4000;high.gain.value=treble;
- const gain=ctx.createGain();gain.gain.value=vol;
- src.connect(low);low.connect(high);high.connect(gain);gain.connect(ctx.destination);
- src.start();
- const out=await ctx.startRendering();
- const data=out.getChannelData(0);
- if($('norm').checked){
-  let peak=0;
-  for(const x of data)peak=Math.max(peak,Math.abs(x));
-  if(peak>0){const factor=.95/peak;for(let i=0;i<data.length;i++)data[i]*=factor}
- }
+ high.type='highshelf';
+ high.frequency.value=4000;
+ high.gain.value=treble;
+
+ source.connect(low);
+ low.connect(high);
+
+ let node=high;
+
  if($('clarity').checked){
-  for(let i=0;i<data.length;i++)data[i]=Math.max(-1,Math.min(1,data[i]*1.05));
+  const compressor=ctx.createDynamicsCompressor();
+  compressor.threshold.value=-25;
+  compressor.ratio.value=3;
+  node.connect(compressor);
+  node=compressor;
  }
- return makeWav(data,sr);
+
+ const gain=ctx.createGain();
+ gain.gain.value=volume;
+ node.connect(gain);
+ gain.connect(ctx.destination);
+
+ if(echo>0){
+  const delay=ctx.createDelay(1);
+  delay.delayTime.value=.22;
+  const wet=ctx.createGain();
+  wet.gain.value=echo*.35;
+  node.connect(delay);
+  delay.connect(wet);
+  wet.connect(ctx.destination);
+ }
+
+ source.start();
+
+ const rendered=await ctx.startRendering();
+ return new Float32Array(rendered.getChannelData(0));
 }
 
-$('gen').onclick=async()=>{
- if(busy)return;
- const s=text.value.trim();
- if(!s){setStatus('Enter some text first.',true);return}
- if($('mode').value==='device'){
-  setStatus('Device voices can play speech, but this mode cannot export an audio file. Choose Local AI mode for WAV download.',true);
+function makeChunks(s,max=260){
+ const sentences=s.match(/[^.!?\u0964\n]+[.!?\u0964]*/g)||[s];
+ const chunks=[];
+ let current='';
+
+ for(const sentence of sentences){
+  const part=sentence.trim();
+  if(!part)continue;
+
+  if((current+' '+part).trim().length>max&&current){
+   chunks.push(current.trim());
+   current='';
+  }
+
+  if(part.length>max){
+   const words=part.split(/\s+/);
+   for(const word of words){
+    if((current+' '+word).trim().length>max&&current){
+     chunks.push(current.trim());
+     current='';
+    }
+    current=(current+' '+word).trim();
+   }
+  }else{
+   current=(current+' '+part).trim();
+  }
+ }
+ if(current)chunks.push(current);
+ return chunks;
+}
+
+async function generateAudio(input){
+ const engine=await importKokoro();
+ const chunks=makeChunks(input);
+ const output=[];
+ let sampleRate=24000;
+
+ for(let i=0;i<chunks.length;i++){
+  setStatus('Creating audio '+(i+1)+' of '+chunks.length+'...');
+
+  const result=await engine.generate(chunks[i],{
+   voice:voice.value,
+   speed:1
+  });
+
+  sampleRate=result.sampling_rate;
+  output.push(await processAudio(result));
+ }
+
+ const gapSamples=Math.round(+$('gap').value*sampleRate);
+ const total=output.reduce((sum,a)=>sum+a.length,0)+
+  Math.max(0,output.length-1)*gapSamples;
+
+ const merged=new Float32Array(total);
+ let offset=0;
+
+ output.forEach((a,i)=>{
+  merged.set(a,offset);
+  offset+=a.length;
+  if(i<output.length-1)offset+=gapSamples;
+ });
+
+ if($('norm').checked){
+  let peak=0;
+  for(let i=0;i<merged.length;i++){
+   peak=Math.max(peak,Math.abs(merged[i]));
+  }
+  if(peak>0){
+   const factor=.95/peak;
+   for(let i=0;i<merged.length;i++)merged[i]*=factor;
+  }
+ }
+
+ return makeWav(merged,sampleRate);
+}
+
+$('preview').onclick=async()=>{
+ const value=text.value.trim();
+ if(!value){
+  setStatus('Enter some text first.',true);
   return;
  }
- busy=true;
- $('gen').disabled=true;
- $('preview').disabled=true;
- invalidate();
- try{
-  await loadModel();
-  const chunks=s.match(/[^.!?\n]+[.!?]?/g)||[s];
-  const blobs=[];
-  for(let i=0;i<chunks.length;i++){
-   const part=chunks[i].trim();
-   if(!part)continue;
-   setStatus('Generating audio '+(i+1)+' of '+chunks.length+'...');
-   const result=await tts.generate(part,{voice:voice.value});
-   blobs.push(await processAudio(result));
+
+ if(busy)return;
+ stopPreview();
+
+ if($('mode').value==='device'){
+  if(!('speechSynthesis' in window)){
+   setStatus('Device speech is not supported in this browser.',true);
+   return;
   }
-  const finalBlob=new Blob(blobs,{type:'audio/wav'});
-  blobURL=URL.createObjectURL(finalBlob);
-  $('player').src=blobURL;
-  const name=$('fname').value.trim().replace(/[^\w-]+/g,'-')||'KK-Studio-Audio';
-  $('download').href=blobURL;
-  $('download').download=name+'.wav';
-  $('result').hidden=false;
-  setStatus('Your audio is ready. Listen before downloading.');
+
+  const u=getDeviceUtterance(value.slice(0,1200));
+  u.onstart=()=>setStatus('Playing device voice preview...');
+  u.onend=()=>setStatus('Preview finished.');
+  u.onerror=()=>setStatus('Device voice could not play.',true);
+  speechSynthesis.speak(u);
+  return;
+ }
+
+ busy=true;
+ $('preview').disabled=true;
+
+ try{
+  const engine=await importKokoro();
+  setStatus('Generating AI voice preview...');
+
+  const result=await engine.generate(value.slice(0,350),{
+   voice:voice.value,
+   speed:1
+  });
+
+  const processed=await processAudio(result);
+  const url=URL.createObjectURL(processed);
+  previewURL=url;
+
+  const audio=new Audio(url);
+  audio.onended=()=>{
+   if(previewURL===url){
+    URL.revokeObjectURL(url);
+    previewURL=null;
+   }
+   setStatus('Preview finished.');
+  };
+  audio.onerror=()=>setStatus('Preview playback failed.',true);
+  await audio.play();
+
+  setStatus('Playing AI voice preview.');
  }catch(e){
   console.error(e);
-  setStatus('Audio generation failed: '+(e.message||'Unknown error')+'. Try a shorter text or reload the page.',true);
+  setStatus('Preview error: '+(e.message||'Could not load AI model.'),true);
  }finally{
   busy=false;
-  $('gen').disabled=false;
   $('preview').disabled=false;
  }
 };
 
-voice.onchange=invalidate;
-window.addEventListener('beforeunload',()=>{if(blobURL)URL.revokeObjectURL(blobURL)});
+$('gen').onclick=async()=>{
+ const value=text.value.trim();
+
+ if(!value){
+  setStatus('Enter some text first.',true);
+  return;
+ }
+
+ if($('mode').value==='device'){
+  setStatus('Device voices can be previewed, but cannot be exported as a file here.',true);
+  return;
+ }
+
+ if(busy)return;
+
+ busy=true;
+ $('gen').disabled=true;
+ $('preview').disabled=true;
+ invalidate();
+
+ try{
+  setStatus('Preparing audio...');
+  const blob=await generateAudio(value);
+
+  if(!blob||blob.size<100){
+   throw new Error('The generated audio file is empty.');
+  }
+
+  blobURL=URL.createObjectURL(blob);
+  $('player').src=blobURL;
+
+  const name=$('fname').value.trim()
+   .replace(/[^\w\- ]+/g,'')
+   .replace(/\s+/g,'-')||'KK-Studio-Audio';
+
+  $('download').href=blobURL;
+  $('download').download=name+'.wav';
+  $('result').hidden=false;
+
+  setStatus('Audio ready. Listen before downloading.');
+ }catch(e){
+  console.error(e);
+  setStatus('Generation failed: '+(e.message||'Unknown error')+'. Check internet and try again.',true);
+ }finally{
+  busy=false;
+  $('gen').disabled=$('mode').value==='device';
+  $('preview').disabled=false;
+ }
+};
+
+function updateCount(){
+ $('count').textContent=text.value.length.toLocaleString()+' characters';
+}
+
+text.addEventListener('input',()=>{
+ updateCount();
+ invalidate();
+});
+$('clear').onclick=()=>{
+ text.value='';
+ updateCount();
+ invalidate();
+};
+voice.addEventListener('change',invalidate);
+$('fname').addEventListener('input',invalidate);
+
+updateCount();
+
+window.addEventListener('beforeunload',()=>{
+ stopPreview();
+ if(blobURL)URL.revokeObjectURL(blobURL);
+});
 </script>
 </body>
 </html>
