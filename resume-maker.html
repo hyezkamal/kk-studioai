@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0b0818">
 <title>Resume Maker | KK Studio</title>
 <link rel="stylesheet" href="/assets/app.css">
+
 <style>
 :root{
   --bg:#0b0818;
@@ -14,7 +15,6 @@
   --border:#342a46;
   --text:#f7f4ff;
   --muted:#aaa1ba;
-  --accent:#ffffff;
 }
 *{box-sizing:border-box}
 body{
@@ -28,10 +28,7 @@ body{
   margin:auto;
   padding:28px 18px 60px;
 }
-.page-heading{
-  text-align:center;
-  margin-bottom:30px;
-}
+.page-heading{text-align:center;margin-bottom:30px}
 .page-heading h1{
   font-size:34px;
   margin:0 0 10px;
@@ -58,17 +55,8 @@ body{
   padding:23px;
   box-shadow:0 12px 35px #0002;
 }
-.panel-heading{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  margin-bottom:22px;
-}
-.panel-heading h2{
-  font-size:22px;
-  margin:0;
-}
+.panel-heading{margin-bottom:22px}
+.panel-heading h2{font-size:22px;margin:0}
 .section-title{
   font-size:16px;
   font-weight:750;
@@ -85,9 +73,7 @@ body{
   color:#e3ddef;
   margin-bottom:8px;
 }
-.field input,
-.field textarea,
-.field select{
+.field input,.field textarea,.field select{
   width:100%;
   min-height:48px;
   background:var(--panel2);
@@ -98,21 +84,13 @@ body{
   font-size:15px;
   font-family:inherit;
   outline:none;
-  transition:border-color .2s,box-shadow .2s;
 }
-.field input:focus,
-.field textarea:focus,
-.field select:focus{
+.field input:focus,.field textarea:focus{
   border-color:#b9a3ed;
   box-shadow:0 0 0 3px #a78bfa18;
 }
-.field input::placeholder,
-.field textarea::placeholder{color:#81778f}
-.field textarea{
-  min-height:105px;
-  resize:vertical;
-  line-height:1.55;
-}
+.field input::placeholder,.field textarea::placeholder{color:#81778f}
+.field textarea{min-height:105px;resize:vertical;line-height:1.55}
 .field input[type="file"]{padding:10px}
 .field input[type="color"]{
   width:100%;
@@ -137,7 +115,6 @@ body{
   cursor:pointer;
   margin:0 0 12px;
 }
-.add-btn:active{transform:scale(.98)}
 .entry-box{
   border:1px solid #40334f;
   background:#100c1c;
@@ -214,10 +191,7 @@ body{
   font-size:13px;
   line-height:1.5;
 }
-.preview-panel{
-  position:sticky;
-  top:15px;
-}
+.preview-panel{position:sticky;top:15px}
 .preview-toolbar{
   display:flex;
   align-items:center;
@@ -228,33 +202,40 @@ body{
 }
 .preview-toolbar h2{font-size:22px;margin:0}
 .preview-hint{font-size:12px;color:var(--muted)}
+
+/* RESUME PAPER */
 .resume-paper{
   --resume-accent:#ffffff;
-  background:#fff;
+  background:#f7f5ef;
   color:#24212a;
   min-height:760px;
   padding:42px 36px;
-  border-radius:7px;
+  border-radius:8px;
   overflow-wrap:anywhere;
   box-shadow:0 12px 35px #0004;
 }
+
+/* LARGE PROFESSIONAL PHOTO */
 .resume-top{
   display:flex;
   align-items:center;
-  gap:20px;
-  padding-bottom:20px;
-  border-bottom:2px solid #e9e6ed;
+  gap:24px;
+  padding-bottom:22px;
+  border-bottom:2px solid #e5e0d6;
 }
 .resume-photo{
-  width:100px;
-  height:100px;
-  border-radius:50%;
+  width:120px;
+  height:155px;
+  border-radius:13px;
   object-fit:cover;
-  border:2px solid #ddd;
+  object-position:center;
+  border:2px solid #e2ded5;
   display:none;
   cursor:pointer;
   flex-shrink:0;
+  background:#eeeae2;
 }
+.resume-top-content{flex:1;min-width:0}
 .resume-paper h1{
   font-size:30px;
   line-height:1.2;
@@ -264,13 +245,26 @@ body{
 .resume-paper .resume-job{
   font-size:15px;
   color:#6c6475;
-  margin:0 0 8px;
+  margin:0 0 10px;
 }
-.resume-contact{
-  color:#77717e;
+.resume-contact-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px 14px;
+  margin-top:10px;
+}
+.resume-contact-grid span{
   font-size:11px;
+  line-height:1.6;
+  color:#716b75;
+  overflow-wrap:anywhere;
+}
+.resume-address{
+  font-size:11px;
+  color:#716b75;
   line-height:1.7;
-  margin:0;
+  margin-top:9px;
+  overflow-wrap:anywhere;
 }
 .resume-paper section{
   margin-top:23px;
@@ -291,18 +285,16 @@ body{
   line-height:1.7;
   margin:5px 0;
   color:#514b58;
-  white-space:normal;
 }
-.resume-paper .resume-item{margin:12px 0}
+.resume-paper .resume-item{
+  margin:12px 0;
+  break-inside:avoid;
+}
 .resume-paper .resume-item strong{
   display:block;
   font-size:13px;
   color:#292431;
   line-height:1.5;
-}
-.resume-paper .resume-muted{
-  color:#817987;
-  font-size:11px;
 }
 .resume-paper ul{padding-left:18px;margin:7px 0}
 .resume-paper li{
@@ -324,9 +316,8 @@ body{
   border-bottom:1px solid #ddd;
   letter-spacing:1.5px;
 }
-.resume-paper.template-minimal{
-  padding:46px 40px;
-}
+.resume-paper.template-minimal{padding:46px 40px}
+
 @media(max-width:900px){
   .resume-layout{grid-template-columns:1fr}
   .preview-panel{position:static}
@@ -340,17 +331,14 @@ body{
   .panel-heading h2,.preview-toolbar h2{font-size:20px}
   .resume-paper{padding:28px 19px;min-height:650px}
   .resume-paper h1{font-size:25px}
-  .resume-photo{width:78px;height:78px}
+  .resume-photo{width:105px;height:138px}
+  .resume-top{gap:16px}
   .template-btn{font-size:12px}
-}
-@media print{
-  body{background:#fff}
-  .resume-paper{box-shadow:none}
 }
 </style>
 </head>
-<body>
 
+<body>
 <main class="resume-page">
 
 <header class="page-heading">
@@ -361,7 +349,6 @@ body{
 <div class="resume-layout">
 
 <section class="panel" id="resumeForm">
-
 <div class="panel-heading">
   <h2>Build Your Resume</h2>
 </div>
@@ -390,20 +377,19 @@ body{
     <input id="phone" type="tel" placeholder="+91 XXXXX XXXXX">
   </div>
   <div class="field">
-    <label for="location">Location</label>
-    <input id="location" type="text" placeholder="City, Country">
-  </div>
-</div>
-
-<div class="form-grid">
-  <div class="field">
     <label for="linkedin">LinkedIn Profile</label>
     <input id="linkedin" type="text" placeholder="LinkedIn URL">
   </div>
-  <div class="field">
-    <label for="website">Portfolio / Website</label>
-    <input id="website" type="text" placeholder="Your website">
-  </div>
+</div>
+
+<div class="field">
+  <label for="website">Portfolio / Website</label>
+  <input id="website" type="text" placeholder="Your website">
+</div>
+
+<div class="field">
+  <label for="address">Full Address</label>
+  <textarea id="address" rows="3" placeholder="Enter your complete address..."></textarea>
 </div>
 
 <div class="field">
@@ -470,11 +456,9 @@ body{
 </div>
 
 <div class="status-message" id="status" aria-live="polite"></div>
-
 </section>
 
 <section class="panel preview-panel">
-
 <div class="preview-toolbar">
   <h2>Live Preview</h2>
   <span class="preview-hint">Tap a section to edit it</span>
@@ -484,10 +468,11 @@ body{
 
 <div class="resume-top" data-jump="personalSection">
   <img id="previewPhoto" class="resume-photo" alt="Profile photo">
-  <div>
+  <div class="resume-top-content">
     <h1 id="previewName">Your Name</h1>
     <p id="previewTitle" class="resume-job">Professional Title</p>
-    <p id="previewContact" class="resume-contact"></p>
+    <div id="previewContact" class="resume-contact-grid"></div>
+    <p id="previewAddress" class="resume-address"></p>
   </div>
 </div>
 
@@ -502,452 +487,9 @@ body{
 
 </div>
 </section>
-
 </div>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-<script>
-"use strict";
-
-const $ = id => document.getElementById(id);
-
-const preview = $("resumePreview");
-let selectedTemplate = "professional";
-let photoData = "";
-
-const repeatable = {
-  experience: {
-    target: "experienceFields",
-    title: "Experience",
-    fields: [
-      ["role", "Job Title"],
-      ["company", "Company Name"],
-      ["period", "Duration"],
-      ["details", "Responsibilities / Achievements"]
-    ]
-  },
-  education: {
-    target: "educationFields",
-    title: "Education",
-    fields: [
-      ["degree", "Degree / Qualification"],
-      ["school", "School / College"],
-      ["year", "Year / Duration"],
-      ["details", "Grade / Details"]
-    ]
-  },
-  projects: {
-    target: "projectFields",
-    title: "Project",
-    fields: [
-      ["title", "Project Name"],
-      ["period", "Year"],
-      ["details", "Project Description"]
-    ]
-  },
-  internships: {
-    target: "internshipFields",
-    title: "Internship",
-    fields: [
-      ["role", "Position"],
-      ["company", "Organization"],
-      ["period", "Duration"],
-      ["details", "Work Description"]
-    ]
-  }
-};
-
-function escapeHTML(value) {
-  return String(value || "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-}
-
-function addEntry(type) {
-  const config = repeatable[type];
-  if (!config) return;
-
-  const container = $(config.target);
-  const box = document.createElement("div");
-
-  box.className = "entry-box";
-
-  const heading = document.createElement("div");
-  heading.className = "entry-heading";
-  heading.textContent = config.title;
-
-  box.appendChild(heading);
-
-  config.fields.forEach(([name, label]) => {
-    const field = document.createElement("div");
-    field.className = "field";
-
-    const fieldLabel = document.createElement("label");
-    fieldLabel.textContent = label;
-
-    let input;
-
-    if (name === "details") {
-      input = document.createElement("textarea");
-    } else {
-      input = document.createElement("input");
-      input.type = "text";
-    }
-
-    input.dataset.field = name;
-    input.placeholder = label;
-
-    field.appendChild(fieldLabel);
-    field.appendChild(input);
-    box.appendChild(field);
-  });
-
-  const remove = document.createElement("button");
-  remove.type = "button";
-  remove.className = "remove-entry";
-  remove.textContent = "Remove";
-
-  remove.addEventListener("click", () => {
-    box.remove();
-    updateResume();
-  });
-
-  box.appendChild(remove);
-  container.appendChild(box);
-
-  box.querySelectorAll("input,textarea").forEach(input => {
-    input.addEventListener("input", updateResume);
-  });
-
-  updateResume();
-}
-
-document.querySelectorAll("[data-add]").forEach(button => {
-  button.addEventListener("click", () => {
-    addEntry(button.dataset.add);
-  });
-});
-
-function getEntries(type) {
-  const config = repeatable[type];
-  if (!config) return [];
-
-  return Array.from($(config.target).children).map(box => {
-    const item = {};
-
-    box.querySelectorAll("[data-field]").forEach(input => {
-      item[input.dataset.field] = input.value.trim();
-    });
-
-    return item;
-  });
-}
-
-function sectionHTML(title, content) {
-  if (!content) return "";
-
-  return `
-    <section>
-      <h2>${escapeHTML(title)}</h2>
-      ${content}
-    </section>
-  `;
-}
-
-function makeEntry(item, fields) {
-  const heading = fields
-    .map(key => item[key])
-    .filter(Boolean)
-    .map(escapeHTML)
-    .join(" | ");
-
-  const details = item.details
-    ? `<p>${escapeHTML(item.details).replace(/\n/g, "<br>")}</p>`
-    : "";
-
-  if (!heading && !details) return "";
-
-  return `
-    <div class="resume-item">
-      ${heading ? `<strong>${heading}</strong>` : ""}
-      ${details}
-    </div>
-  `;
-}
-
-function updateResume() {
-  const name = $("fullName").value.trim();
-  const job = $("jobTitle").value.trim();
-
-  $("previewName").textContent = name || "Your Name";
-  $("previewTitle").textContent = job || "Professional Title";
-
-  const contact = [
-    $("email").value.trim(),
-    $("phone").value.trim(),
-    $("location").value.trim(),
-    $("linkedin").value.trim(),
-    $("website").value.trim()
-  ].filter(Boolean);
-
-  $("previewContact").textContent = contact.join(" | ");
-
-  const summary = $("summary").value.trim();
-
-  $("previewSummary").innerHTML = sectionHTML(
-    "Professional Summary",
-    summary
-      ? `<p>${escapeHTML(summary).replace(/\n/g, "<br>")}</p>`
-      : ""
-  );
-
-  const skills = $("skills").value
-    .split(/,|\n/)
-    .map(value => value.trim())
-    .filter(Boolean);
-
-  $("previewSkills").innerHTML = sectionHTML(
-    "Skills",
-    skills.length
-      ? `<p>${skills.map(escapeHTML).join(" • ")}</p>`
-      : ""
-  );
-
-  const experience = getEntries("experience")
-    .map(item => makeEntry(item, ["role", "company", "period"]))
-    .join("");
-
-  $("previewExperience").innerHTML = sectionHTML(
-    "Work Experience",
-    experience
-  );
-
-  const education = getEntries("education")
-    .map(item => makeEntry(item, ["degree", "school", "year"]))
-    .join("");
-
-  $("previewEducation").innerHTML = sectionHTML(
-    "Education",
-    education
-  );
-
-  const certificates = $("certificates").value.trim();
-
-  $("previewCertificates").innerHTML = sectionHTML(
-    "Certifications & Courses",
-    certificates
-      ? `<p>${escapeHTML(certificates).replace(/\n/g, "<br>")}</p>`
-      : ""
-  );
-
-  const projects = getEntries("projects")
-    .map(item => makeEntry(item, ["title", "period"]))
-    .join("");
-
-  $("previewProjects").innerHTML = sectionHTML(
-    "Projects",
-    projects
-  );
-
-  const internships = getEntries("internships")
-    .map(item => makeEntry(item, ["role", "company", "period"]))
-    .join("");
-
-  $("previewInternships").innerHTML = sectionHTML(
-    "Internships",
-    internships
-  );
-
-  const languages = $("languages").value.trim();
-
-  $("previewLanguages").innerHTML = sectionHTML(
-    "Languages",
-    languages
-      ? `<p>${escapeHTML(languages).replace(/\n/g, "<br>")}</p>`
-      : ""
-  );
-
-  const photo = $("previewPhoto");
-
-  if (photoData) {
-    photo.src = photoData;
-    photo.style.display = "block";
-  } else {
-    photo.removeAttribute("src");
-    photo.style.display = "none";
-  }
-
-  applyTemplate();
-}
-
-function applyTemplate() {
-  preview.classList.remove(
-    "template-professional",
-    "template-modern",
-    "template-minimal"
-  );
-
-  preview.classList.add("template-" + selectedTemplate);
-
-  const color = $("accentColor").value || "#ffffff";
-
-  preview.style.setProperty("--resume-accent", color);
-}
-
-document.querySelectorAll("[data-template]").forEach(button => {
-  button.addEventListener("click", () => {
-    selectedTemplate = button.dataset.template;
-
-    document.querySelectorAll("[data-template]").forEach(item => {
-      item.classList.toggle("active", item === button);
-    });
-
-    applyTemplate();
-  });
-});
-
-$("accentColor").addEventListener("input", applyTemplate);
-
-document.querySelectorAll(
-  "#fullName,#jobTitle,#email,#phone,#location,#linkedin,#website,#summary,#skills,#certificates,#languages"
-).forEach(input => {
-  input.addEventListener("input", updateResume);
-});
-
-$("photoInput").addEventListener("change", event => {
-  const file = event.target.files[0];
-
-  if (!file) return;
-
-  if (!file.type.startsWith("image/")) {
-    $("status").textContent = "Please select an image file.";
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = () => {
-    photoData = reader.result;
-    updateResume();
-    $("status").textContent = "Photo added successfully.";
-  };
-
-  reader.onerror = () => {
-    $("status").textContent = "Could not read the selected photo.";
-  };
-
-  reader.readAsDataURL(file);
-});
-
-$("previewPhoto").addEventListener("click", () => {
-  $("photoInput").click();
-});
-
-document.querySelectorAll("[data-jump]").forEach(element => {
-  element.addEventListener("click", () => {
-    const target = $(element.dataset.jump);
-
-    if (target) {
-      target.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    }
-  });
-});
-
-$("clearResume").addEventListener("click", () => {
-  if (!confirm("Clear all resume information?")) return;
-
-  document.querySelectorAll(
-    "#resumeForm input:not([type=color]):not([type=file]), #resumeForm textarea"
-  ).forEach(input => {
-    input.value = "";
-  });
-
-  $("accentColor").value = "#ffffff";
-  $("photoInput").value = "";
-
-  Object.values(repeatable).forEach(config => {
-    $(config.target).innerHTML = "";
-  });
-
-  photoData = "";
-  selectedTemplate = "professional";
-
-  document.querySelectorAll("[data-template]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.template === "professional"
-    );
-  });
-
-  $("status").textContent = "All fields cleared.";
-  updateResume();
-});
-
-$("downloadPdf").addEventListener("click", async () => {
-  const button = $("downloadPdf");
-
-  if (typeof html2pdf === "undefined") {
-    $("status").textContent =
-      "PDF library could not load. Check your internet connection and try again.";
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Preparing PDF...";
-  $("status").textContent = "Preparing your resume...";
-
-  try {
-    const options = {
-      margin: 8,
-      filename: "KK-Studio-Resume.pdf",
-      image: {
-        type: "jpeg",
-        quality: 0.98
-      },
-      html2canvas: {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: "#ffffff",
-        scrollY: 0
-      },
-      jsPDF: {
-        unit: "mm",
-        format: "a4",
-        orientation: "portrait"
-      },
-      pagebreak: {
-        mode: ["css", "legacy"]
-      }
-    };
-
-    await html2pdf()
-      .set(options)
-      .from(preview)
-      .save();
-
-    $("status").textContent = "Resume PDF downloaded successfully.";
-  } catch (error) {
-    console.error("PDF error:", error);
-
-    $("status").textContent =
-      "PDF download failed. Please try again.";
-  } finally {
-    button.disabled = false;
-    button.textContent = "Download PDF";
-  }
-});
-
-updateResume();
-</script>
-
-</body>
-</html>
+<!-- PART 2 STARTS BELOW -->
