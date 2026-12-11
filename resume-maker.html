@@ -492,4 +492,396 @@ body{
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-<!-- PART 2 STARTS BELOW -->
+<script>
+const $ = id => document.getElementById(id);
+
+let profilePhoto = "";
+let currentTemplate = "professional";
+
+const entryTypes = {
+  experience: {
+    container: "experienceEntries",
+    fields: [
+      ["role", "Job Title", "e.g. Sales Executive"],
+      ["company", "Company Name", "Enter company name"],
+      ["date", "Duration", "e.g. Jan 2024 - Dec 2025"],
+      ["description", "Description", "Describe your work and responsibilities"]
+    ]
+  },
+  education: {
+    container: "educationEntries",
+    fields: [
+      ["degree", "Degree / Qualification", "e.g. Bachelor of Arts"],
+      ["school", "School / College", "Enter institution name"],
+      ["date", "Year / Duration", "e.g. 2022 - 2025"],
+      ["description", "Details", "Enter marks, subjects or achievements"]
+    ]
+  },
+  project: {
+    container: "projectEntries",
+    fields: [
+      ["name", "Project Name", "Enter project name"],
+      ["date", "Date", "Enter date or year"],
+      ["description", "Project Description", "Describe your project"]
+    ]
+  },
+  internship: {
+    container: "internshipEntries",
+    fields: [
+      ["role", "Internship Role", "Enter your role"],
+      ["company", "Organization", "Enter organization name"],
+      ["date", "Duration", "Enter duration"],
+      ["description", "Description", "Describe what you learned or did"]
+    ]
+  }
+};
+
+function escapeHTML(value) {
+  return String(value || "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function addEntry(type) {
+  const config = entryTypes[type];
+  if (!config) return;
+
+  const container = $(config.container);
+  const entry = document.createElement("div");
+  entry.className = "rm-entry";
+  entry.dataset.type = type;
+
+  const number = container.children.length + 1;
+
+  let html = `
+    <div class="rm-entry-head">
+      <strong>${type.charAt(0).toUpperCase() + type.slice(1)} ${number}</strong>
+      <button class="rm-btn danger" type="button" onclick="removeEntry(this)">Remove</button>
+    </div>
+  `;
+
+  config.fields.forEach(field => {
+    const [name, label, placeholder] = field;
+    const isDescription = name === "description";
+
+    html += `
+      <div class="rm-field">
+        <label>${label}</label>
+        ${
+          isDescription
+          ? `<textarea data-field="${name}" placeholder="${placeholder}"></textarea>`
+          : `<input data-field="${name}" placeholder="${placeholder}">`
+        }
+      </div>
+    `;
+  });
+
+  entry.innerHTML = html;
+  container.appendChild(entry);
+  updateResume();
+}
+
+function removeEntry(button) {
+  button.closest(".rm-entry").remove();
+  updateResume();
+}
+
+function getEntries(type) {
+  const container = $(entryTypes[type].container);
+
+  return [...container.querySelectorAll(".rm-entry")].map(entry => {
+    const result = {};
+    entry.querySelectorAll("[data-field]").forEach(input => {
+      result[input.dataset.field] = input.value.trim();
+    });
+    return result;
+  });
+}
+
+function renderEntries(type, targetId) {
+  const entries = getEntries(type);
+  const target = $(targetId);
+
+  const content = entries.map(item => {
+    const title = item.role || item.degree || item.name || "";
+    const subtitle = item.company || item.school || "";
+    const date = item.date || "";
+    const description = item.description || "";
+
+    if (!title && !subtitle && !date && !description) return "";
+
+    return `
+      <div class="resume-item">
+        <div class="resume-item-head">
+          <strong>${escapeHTML(title || subtitle || "Details")}</strong>
+          <small>${escapeHTML(date)}</small>
+        </div>
+        ${subtitle && title ? `<small>${escapeHTML(subtitle)}</small>` : ""}
+        ${description ? `<p>${escapeHTML(description)}</p>` : ""}
+      </div>
+    `;
+  }).join("");
+
+  target.innerHTML = content || '<p class="resume-empty">No information added yet.</p>';
+}
+
+function setText(id, value, placeholder) {
+  const element = $(id);
+  element.textContent = value || placeholder;
+  element.classList.toggle("resume-empty", !value);
+}
+
+function updateResume() {
+  const name = $("fullName").value.trim();
+  const role = $("jobTitle").value.trim();
+
+  setText("previewName", name, "Your Name");
+  setText("previewRole", role, "Professional Title");
+
+  const contactItems = [
+    $("email").value.trim(),
+    $("phone").value.trim(),
+    $("linkedin").value.trim(),
+    $("website").value.trim()
+  ].filter(Boolean);
+
+  $("previewContact").innerHTML = contactItems.map(item =>
+    `<div>${escapeHTML(item)}</div>`
+  ).join("");
+
+  const address = $("address").value.trim();
+  $("previewAddress").textContent = address;
+  $("previewAddress").style.display = address ? "block" : "none";
+
+  setText(
+    "previewSummary",
+    $("summary").value.trim(),
+    "Your professional summary will appear here."
+  );
+
+  setText(
+    "previewSkills",
+    $("skills").value.trim(),
+    "Your skills will appear here."
+  );
+
+  setText(
+    "previewLanguages",
+    $("languages").value.trim(),
+    "Your languages will appear here."
+  );
+
+  const customHeading = $("customHeading").value.trim();
+  const customText = $("customText").value.trim();
+
+  $("previewCustomHeading").textContent =
+    customHeading || "Additional Information";
+
+  setText(
+    "previewCustomText",
+    customText,
+    "Your custom content will appear here."
+  );
+
+  $("previewCustomBlock").style.display =
+    (customHeading || customText) ? "block" : "none";
+
+  renderEntries("experience", "previewExperience");
+  renderEntries("education", "previewEducation");
+  renderEntries("project", "previewProjects");
+  renderEntries("internship", "previewInternships");
+
+  $("previewExperienceBlock").style.display =
+    getEntries("experience").some(item => Object.values(item).some(Boolean)) ? "block" : "none";
+
+  $("previewEducationBlock").style.display =
+    getEntries("education").some(item => Object.values(item).some(Boolean)) ? "block" : "none";
+
+  $("previewProjectBlock").style.display =
+    getEntries("project").some(item => Object.values(item).some(Boolean)) ? "block" : "none";
+
+  $("previewInternshipBlock").style.display =
+    getEntries("internship").some(item => Object.values(item).some(Boolean)) ? "block" : "none";
+
+  $("previewPhoto").src = profilePhoto || "";
+  $("previewPhoto").style.display = profilePhoto ? "block" : "none";
+  $("photoThumb").src = profilePhoto || "";
+  $("photoThumb").style.display = profilePhoto ? "block" : "none";
+}
+
+function applyTemplate(template) {
+  currentTemplate = template;
+
+  const paper = $("resumePaper");
+  paper.classList.remove("modern", "minimal");
+
+  if (template === "modern") paper.classList.add("modern");
+  if (template === "minimal") paper.classList.add("minimal");
+
+  document.querySelectorAll(".template-option").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.template === template
+    );
+  });
+}
+
+document.querySelectorAll(".template-option").forEach(button => {
+  button.addEventListener("click", () => {
+    applyTemplate(button.dataset.template);
+  });
+});
+
+$("accentColor").addEventListener("input", event => {
+  $("resumePaper").style.setProperty(
+    "--resume-accent",
+    event.target.value
+  );
+});
+
+document.querySelectorAll(
+  ".rm-field input:not([type=file]), .rm-field textarea"
+).forEach(input => {
+  input.addEventListener("input", updateResume);
+});
+
+$("photoInput").addEventListener("change", event => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    $("status").textContent = "Please choose an image file.";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    profilePhoto = reader.result;
+    updateResume();
+    $("status").textContent = "Profile photo added.";
+  };
+
+  reader.readAsDataURL(file);
+});
+
+$("previewPhoto").addEventListener("click", () => {
+  $("photoInput").click();
+});
+
+$("resumePaper").addEventListener("click", event => {
+  const section = event.target.closest("[data-jump]");
+  if (!section) return;
+
+  const targetId = section.dataset.jump;
+  let target = $(targetId);
+
+  if (targetId === "personalSection") {
+    target = document.querySelector(".rm-section");
+  }
+
+  if (target) {
+    target.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }
+});
+
+$("clearBtn").addEventListener("click", () => {
+  if (!confirm("Are you sure you want to clear your resume?")) return;
+
+  document.querySelectorAll(
+    ".rm-field input:not([type=file]), .rm-field textarea"
+  ).forEach(input => input.value = "");
+
+  document.querySelectorAll(".rm-entry").forEach(entry => entry.remove());
+
+  $("photoInput").value = "";
+  profilePhoto = "";
+
+  $("accentColor").value = "#ffffff";
+  $("resumePaper").style.setProperty("--resume-accent", "#ffffff");
+
+  applyTemplate("professional");
+  updateResume();
+
+  $("status").textContent = "Resume cleared.";
+});
+
+$("downloadBtn").addEventListener("click", async () => {
+  const button = $("downloadBtn");
+  const status = $("status");
+  const paper = $("resumePaper");
+
+  if (!window.html2pdf) {
+    status.textContent = "PDF tool could not load. Check your internet connection and try again.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Preparing PDF...";
+  status.textContent = "Your PDF is being prepared...";
+
+  paper.classList.add("pdf-mode");
+
+  try {
+    const name = $("fullName").value.trim() || "My";
+    const filename = name.replace(/[^a-z0-9-_]/gi, "_") + "_Resume.pdf";
+
+    await html2pdf().set({
+      margin: [8, 8, 8, 8],
+      filename: filename,
+      image: {
+        type: "jpeg",
+        quality: 0.98
+      },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#f7f5ef",
+        scrollY: 0
+      },
+      jsPDF: {
+        unit: "mm",
+        format: "a4",
+        orientation: "portrait"
+      },
+      pagebreak: {
+        mode: ["css", "legacy"]
+      }
+    }).from(paper).save();
+
+    status.textContent = "Your resume PDF is ready.";
+  } catch (error) {
+    console.error(error);
+    status.textContent = "PDF download failed. Please try again.";
+  } finally {
+    paper.classList.remove("pdf-mode");
+    button.disabled = false;
+    button.textContent = "Download PDF";
+  }
+});
+
+updateResume();
+</script>
+
+<style>
+/* PDF uses standard A4 proportions */
+.resume-paper.pdf-mode{
+  width:794px!important;
+  max-width:none!important;
+  min-height:1123px;
+  padding:58px 64px;
+  margin:0;
+  border-radius:0;
+  box-shadow:none;
+}
+</style>
+
+</body>
+</html>
