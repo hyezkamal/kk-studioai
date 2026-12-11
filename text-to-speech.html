@@ -188,7 +188,7 @@ function impulse(ctx,sec){
 }
 
 /* voice server: your own Cloudflare Worker (see tts-worker.js) */
-var SERVER='';
+var SERVER='https://kk-tts.toolsandupgrade.workers.dev/';
 function srv(){return SERVER||localStorage.getItem('kk_tts_srv')||''}
 function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
 /* Easy way: connect straight from the browser (no setup) */
