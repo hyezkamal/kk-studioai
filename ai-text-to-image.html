@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090713">
+<title>AI Text to Image | KK Studio</title>
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+.ai-wrap{max-width:850px;margin:35px auto;padding:20px}
+.ai-panel{background:#130d27;border:1px solid #30204e;border-radius:18px;padding:22px}
+.ai-panel h1{margin-top:0}
+.ai-input{width:100%;min-height:120px;padding:15px;background:#090713;color:white;border:1px solid #49316d;border-radius:12px;font:inherit;resize:vertical}
+.ai-btn{margin-top:14px;padding:13px 20px;background:#8b5cf6;color:white;border:0;border-radius:10px;font-weight:700;cursor:pointer}
+.ai-btn:disabled{opacity:.5;cursor:not-allowed}
+.ai-status{margin-top:15px;color:#c4b5fd;overflow-wrap:anywhere}
+.ai-result{margin-top:20px;text-align:center}
+.ai-result img{max-width:100%;border-radius:14px;border:1px solid #49316d}
+.ai-result a{display:inline-block;margin-top:12px;color:#c4b5fd}
+.ai-note{color:#aaa;font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="/">KK Studio</a>
+  <a href="/" style="color:#c4b5fd;text-decoration:none">Home</a>
+</header>
+
+<main class="ai-wrap">
+  <section class="ai-panel">
+    <h1>AI Text to Image</h1>
+    <p>Describe your idea and turn your words into an image.</p>
+
+    <label for="prompt">Your image description</label>
+    <textarea id="prompt" class="ai-input" maxlength="1000"
+      placeholder="Example: A beautiful futuristic city at sunset, cinematic lighting..."></textarea>
+
+    <button id="generate" class="ai-btn">Generate Image</button>
+    <p class="ai-note">Please use your own original prompts. Image generation requires the KK Studio AI backend to be configured.</p>
+
+    <div id="status" class="ai-status" role="status"></div>
+    <div id="result" class="ai-result"></div>
+  </section>
+</main>
+
+<script>
+const promptBox = document.getElementById("prompt");
+const generateBtn = document.getElementById("generate");
+const statusBox = document.getElementById("status");
+const resultBox = document.getElementById("result");
+
+generateBtn.addEventListener("click", async () => {
+  const prompt = promptBox.value.trim();
+  resultBox.innerHTML = "";
+
+  if (!prompt) {
+    statusBox.textContent = "Please enter an image description.";
+    return;
+  }
+
+  generateBtn.disabled = true;
+  statusBox.textContent = "Connecting to image generator...";
+
+  try {
+    const response = await fetch("/api/ai-text-to-image", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      credentials: "include",
+      body: JSON.stringify({prompt})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Image generation is not available right now.");
+    }
+
+    const imageUrl = data.image_url || data.imageUrl;
+
+    if (!imageUrl) {
+      throw new Error("The server did not return an image.");
+    }
+
+    const img = document.createElement("img");
+    img.src = imageUrl;
+    img.alt = "AI generated image";
+
+    const link = document.createElement("a");
+    link.href = imageUrl;
+    link.download = "kk-studio-ai-image.png";
+    link.textContent = "Download Image";
+
+    resultBox.append(img, document.createElement("br"), link);
+    statusBox.textContent = "Image generated successfully.";
+  } catch (error) {
+    statusBox.textContent = error.message.includes("Failed to fetch")
+      ? "AI backend abhi connect nahi hai. Generation ke liye backend setup karna hoga."
+      : error.message;
+  } finally {
+    generateBtn.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
