@@ -55,7 +55,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica
 .primary-btn:disabled{opacity:.6;cursor:wait}
 .status-message{min-height:20px;margin-top:13px;color:#cbb9ff;font-size:13px;line-height:1.5}
 
-/* PREVIEW */
+/* FORM ABOVE, PREVIEW BELOW */
 .preview-panel{margin-top:0}
 .preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:17px}
 .preview-toolbar h2{font-size:23px;margin:0}
@@ -70,55 +70,84 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica
   border-radius:7px;overflow-wrap:anywhere;word-break:normal;
   box-shadow:0 12px 35px #0004;
 }
-.resume-header{display:flex;align-items:center;gap:23px;padding-bottom:22px;border-bottom:2px solid #e5e0d6}
-.resume-photo{
-  width:112px;height:112px;flex:0 0 112px;
-  object-fit:cover;object-position:center;
-  border:2px solid #e2ded5;border-radius:8px;
-  background:#eeeae2;display:none;cursor:pointer
+
+/* TOP HEADER: PHOTO + NAME LEFT, CONTACT DETAILS RIGHT */
+.resume-header{
+  display:grid;
+  grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
+  align-items:center;
+  gap:22px;
+  padding-bottom:20px;
+  border-bottom:2px solid #e5e0d6;
 }
-.resume-identity{min-width:0;flex:1}
-.resume-paper h1{font-size:32px;line-height:1.2;margin:0 0 8px;color:#211d28;overflow-wrap:anywhere}
-.resume-job{font-size:16px;color:#6c6475;margin:0}
+.resume-identity{
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+.resume-photo{
+  width:130px;height:130px;flex:0 0 130px;
+  object-fit:cover;object-position:center;
+  border:2px solid #e2ded5;border-radius:9px;
+  background:#eeeae2;display:none;cursor:pointer;
+}
+.resume-identity-text{min-width:0;flex:1}
+.resume-paper h1{
+  font-size:31px;line-height:1.2;margin:0 0 8px;
+  color:#211d28;overflow-wrap:anywhere;
+}
+.resume-job{font-size:15px;color:#6c6475;margin:0}
+
+/* CONTACT DETAILS: NO ROW DIVIDERS */
 .resume-contact-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:9px 20px;margin-top:18px;padding-top:14px;
-  border-top:1px solid #e5e0d6
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  min-width:0;
+  margin:0;
+  padding:4px 0 4px 20px;
+  border-left:2px solid #302a39;
 }
 .resume-contact-grid span{
-  font-size:13px;line-height:1.55;color:#625b67;
-  overflow-wrap:anywhere;min-width:0
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  font-size:12px;
+  line-height:1.5;
+  color:#37313d;
+  overflow-wrap:anywhere;
 }
-.resume-contact-grid strong{color:#37313d;font-weight:700}
+.contact-icon{
+  width:18px;flex:0 0 18px;
+  font-size:16px;text-align:center;
+  color:#211d28;
+}
+.contact-value{min-width:0;overflow-wrap:anywhere}
+
+/* ADDRESS BELOW HEADER */
 .resume-address{
-  font-size:13px;color:#625b67;line-height:1.65;
-  margin:11px 0 0;white-space:pre-wrap
+  font-size:12px;color:#37313d;line-height:1.7;
+  margin:0;padding:12px 0;
+  border-bottom:1px solid #d8d2c8;
+  white-space:pre-wrap;
 }
-.resume-address strong{color:#37313d}
-.resume-section{margin-top:22px;cursor:pointer;scroll-margin-top:15px;min-width:0}
+
+/* ALL RESUME SECTIONS REMAIN ONE BELOW ANOTHER */
+.resume-section{margin-top:24px;cursor:pointer;scroll-margin-top:15px}
 .resume-section h2{
-  font-size:15px;text-transform:uppercase;letter-spacing:1px;
+  font-size:18px;text-transform:uppercase;letter-spacing:.5px;
   border-bottom:1px solid var(--resume-accent);
-  padding-bottom:8px;margin:0 0 11px;color:#302a39
+  padding-bottom:8px;margin:0 0 11px;color:#302a39;
 }
-.resume-section p{
-  font-size:13px;line-height:1.65;margin:5px 0;
-  color:#514b58;white-space:pre-wrap
-}
-.resume-item{margin:12px 0;break-inside:avoid}
+.resume-section p{font-size:14px;line-height:1.7;margin:5px 0;color:#514b58;white-space:pre-wrap}
+.resume-item{margin:13px 0;break-inside:avoid}
 .resume-item strong{display:block;font-size:14px;color:#292431;line-height:1.5}
 .resume-item small{display:block;font-size:12px;color:#77717a;line-height:1.6}
-.resume-item p{margin:5px 0;font-size:13px}
+.resume-item p{margin:5px 0}
 .empty-text{color:#a09aa1!important;font-style:italic}
 
-/* TWO-COLUMN RESUME CONTENT */
-.resume-columns{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  column-gap:30px;
-  align-items:start;
-}
-.resume-columns .resume-section{min-width:0}
 .template-modern .resume-header{border-bottom:4px solid var(--resume-accent)}
 .template-modern .resume-section h2{border-bottom:2px solid var(--resume-accent)}
 .template-minimal .resume-header{border-bottom:1px solid #ddd}
@@ -136,32 +165,34 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica
   .field input,.field textarea{font-size:14px;padding:12px 10px}
   .field label{font-size:13px}
   .resume-paper{padding:30px 23px;min-height:950px}
-  .resume-paper h1{font-size:26px}
-  .resume-photo{width:92px;height:92px;flex-basis:92px}
-  .resume-header{gap:14px}
-  .resume-contact-grid{gap:7px 10px}
-  .resume-contact-grid span,.resume-address{font-size:11px}
-  .resume-columns{column-gap:16px}
-  .resume-section{margin-top:19px}
-  .resume-section h2{font-size:13px}
-  .resume-section p{font-size:11.5px;line-height:1.55}
+  .resume-header{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:10px}
+  .resume-identity{gap:10px}
+  .resume-photo{width:82px;height:82px;flex-basis:82px}
+  .resume-paper h1{font-size:22px}
+  .resume-job{font-size:12px}
+  .resume-contact-grid{padding-left:10px;gap:10px}
+  .resume-contact-grid span{font-size:10px;gap:6px}
+  .contact-icon{width:15px;flex-basis:15px;font-size:13px}
+  .resume-address{font-size:11px}
+  .resume-section{margin-top:20px}
+  .resume-section h2{font-size:16px}
+  .resume-section p{font-size:12px}
   .resume-item strong{font-size:12px}
-  .resume-item small{font-size:10.5px}
-  .resume-item p{font-size:11px}
+  .resume-item small{font-size:11px}
   .template-btn{font-size:12px}
 }
 @media(max-width:390px){
   .form-grid{grid-template-columns:1fr}
   .full-field{grid-column:auto}
-  .resume-paper{padding:25px 15px}
-  .resume-header{gap:10px}
-  .resume-photo{width:78px;height:78px;flex-basis:78px}
-  .resume-paper h1{font-size:22px}
-  .resume-columns{column-gap:12px}
-  .resume-section h2{font-size:12px;letter-spacing:.6px}
-  .resume-section p{font-size:10.5px}
-  .resume-item strong{font-size:11px}
-  .resume-item small,.resume-item p{font-size:10px}
+  .resume-paper{padding:25px 17px}
+  .resume-header{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:7px}
+  .resume-identity{gap:7px}
+  .resume-photo{width:65px;height:65px;flex-basis:65px}
+  .resume-paper h1{font-size:18px}
+  .resume-job{font-size:10px}
+  .resume-contact-grid{padding-left:7px;gap:8px}
+  .resume-contact-grid span{font-size:9px;gap:4px}
+  .contact-icon{width:13px;flex-basis:13px;font-size:12px}
 }
 @media print{
   body{background:#fff}
@@ -177,6 +208,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica
   <p>Create a professional resume, customize your design and download it as a PDF.</p>
 </header>
 
+<!-- FORM FIRST -->
 <section class="panel" id="resumeForm">
   <div class="panel-heading"><h2>Build Your Resume</h2></div>
 
@@ -243,6 +275,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica
   <div class="status-message" id="status" aria-live="polite"></div>
 </section>
 
+<!-- LIVE PREVIEW BELOW THE FORM -->
 <section class="panel preview-panel">
   <div class="preview-toolbar">
     <h2>Live Preview</h2>
@@ -251,54 +284,61 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica
 
   <div class="preview-stage">
     <div id="resumePreview" class="resume-paper template-professional">
-      <div class="resume-header" data-jump="personalSection">
-        <img id="previewPhoto" class="resume-photo" alt="Profile photo">
-        <div class="resume-identity">
-          <h1 id="previewName">Your Name</h1>
-          <p id="previewTitle" class="resume-job">Professional Title</p>
+
+      <div class="resume-header">
+        <div class="resume-identity" data-jump="personalSection">
+          <img id="previewPhoto" class="resume-photo" alt="Profile photo">
+          <div class="resume-identity-text">
+            <h1 id="previewName">Your Name</h1>
+            <p id="previewTitle" class="resume-job">Professional Title</p>
+          </div>
         </div>
+        <div id="previewContact" class="resume-contact-grid" data-jump="personalSection"></div>
       </div>
 
-      <div id="previewContact" class="resume-contact-grid" data-jump="personalSection"></div>
       <p id="previewAddress" class="resume-address" data-jump="personalSection" style="display:none"></p>
 
       <section class="resume-section" id="previewSummary" data-jump="summarySection">
-        <h2>Professional Summary</h2><p class="empty-text">Your professional summary will appear here.</p>
+        <h2>Professional Summary</h2>
+        <p class="empty-text">Your professional summary will appear here.</p>
       </section>
 
-      <div class="resume-columns">
-        <section class="resume-section" id="previewSkills" data-jump="skillsSection">
-          <h2>Skills</h2><p class="empty-text">Your skills will appear here.</p>
-        </section>
+      <section class="resume-section" id="previewCustom" data-jump="customSection" style="display:none">
+        <h2 id="previewCustomHeading">Additional Information</h2>
+        <p id="previewCustomText"></p>
+      </section>
 
-        <section class="resume-section" id="previewExperience" data-jump="experienceSection" style="display:none">
-          <h2>Work Experience</h2><div class="preview-items"></div>
-        </section>
+      <section class="resume-section" id="previewSkills" data-jump="skillsSection">
+        <h2>Skills</h2>
+        <p class="empty-text">Your skills will appear here.</p>
+      </section>
 
-        <section class="resume-section" id="previewEducation" data-jump="educationSection" style="display:none">
-          <h2>Education</h2><div class="preview-items"></div>
-        </section>
+      <section class="resume-section" id="previewExperience" data-jump="experienceSection" style="display:none">
+        <h2>Work Experience</h2><div class="preview-items"></div>
+      </section>
 
-        <section class="resume-section" id="previewProjects" data-jump="projectsSection" style="display:none">
-          <h2>Projects</h2><div class="preview-items"></div>
-        </section>
+      <section class="resume-section" id="previewEducation" data-jump="educationSection" style="display:none">
+        <h2>Education</h2><div class="preview-items"></div>
+      </section>
 
-        <section class="resume-section" id="previewCertificates" data-jump="certificatesSection">
-          <h2>Certifications & Courses</h2><p class="empty-text">Your certifications will appear here.</p>
-        </section>
+      <section class="resume-section" id="previewCertificates" data-jump="certificatesSection">
+        <h2>Certifications & Courses</h2>
+        <p class="empty-text">Your certifications will appear here.</p>
+      </section>
 
-        <section class="resume-section" id="previewInternships" data-jump="internshipsSection" style="display:none">
-          <h2>Internships</h2><div class="preview-items"></div>
-        </section>
+      <section class="resume-section" id="previewProjects" data-jump="projectsSection" style="display:none">
+        <h2>Projects</h2><div class="preview-items"></div>
+      </section>
 
-        <section class="resume-section" id="previewLanguages" data-jump="languagesSection">
-          <h2>Languages</h2><p class="empty-text">Your languages will appear here.</p>
-        </section>
+      <section class="resume-section" id="previewInternships" data-jump="internshipsSection" style="display:none">
+        <h2>Internships</h2><div class="preview-items"></div>
+      </section>
 
-        <section class="resume-section" id="previewCustom" data-jump="customSection" style="display:none">
-          <h2 id="previewCustomHeading">Additional Information</h2><p id="previewCustomText"></p>
-        </section>
-      </div>
+      <section class="resume-section" id="previewLanguages" data-jump="languagesSection">
+        <h2>Languages</h2>
+        <p class="empty-text">Your languages will appear here.</p>
+      </section>
+
     </div>
   </div>
 </section>
@@ -306,7 +346,6 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica
 <script>
 const $ = id => document.getElementById(id);
 let profilePhoto = "";
-let currentTemplate = "professional";
 
 const entryTypes = {
   experience:{
@@ -424,6 +463,7 @@ function getEntries(type){
 function renderEntries(type){
   const config = entryTypes[type];
   const section = $(config.preview);
+
   const entries = getEntries(type).filter(item =>
     Object.values(item).some(value => value)
   );
@@ -431,7 +471,9 @@ function renderEntries(type){
   section.style.display = entries.length ? "block" : "none";
 
   section.querySelector(".preview-items").innerHTML = entries.map(item => {
-    const title = item.role || item.degree || item.name || item.company || item.school || "";
+    const title =
+      item.role || item.degree || item.name || item.company || item.school || "";
+
     const subtitle = item.company || item.school || "";
     const date = item.date || "";
     const description = item.description || "";
@@ -463,19 +505,25 @@ function updateResume(){
     $("jobTitle").value.trim() || "Professional Title";
 
   const contactFields = [
-    ["Email:",$("email").value.trim()],
-    ["Phone No.:",$("phone").value.trim()],
-    ["LinkedIn:",$("linkedin").value.trim()],
-    ["Website:",$("website").value.trim()]
-  ].filter(item => item[1]);
+    ["✉","Email Address",$("email").value.trim()],
+    ["☎","Phone Number",$("phone").value.trim()],
+    ["in","LinkedIn Profile",$("linkedin").value.trim()],
+    ["◎","Website URL",$("website").value.trim()]
+  ];
 
-  $("previewContact").innerHTML = contactFields.map(([label,value]) =>
-    `<span><strong>${label}</strong> ${escapeHTML(value)}</span>`
-  ).join("");
+  $("previewContact").innerHTML = contactFields
+    .filter(item => item[2])
+    .map(([icon,label,value]) => `
+      <span>
+        <span class="contact-icon">${icon}</span>
+        <span class="contact-value">${escapeHTML(value)}</span>
+      </span>
+    `).join("");
 
   const address = $("address").value.trim();
+
   $("previewAddress").innerHTML = address
-    ? `<strong>Address:</strong> ${escapeHTML(address)}`
+    ? `<strong>📍 Address:</strong> ${escapeHTML(address)}`
     : "";
 
   $("previewAddress").style.display = address ? "block" : "none";
@@ -526,9 +574,8 @@ function updateResume(){
 }
 
 function applyTemplate(template){
-  currentTemplate = template;
-
   const paper = $("resumePreview");
+
   paper.classList.remove(
     "template-professional",
     "template-modern",
@@ -617,6 +664,7 @@ document.querySelector(".preview-stage").addEventListener("click",event => {
   if(!target) return;
 
   const section = $(target.dataset.jump);
+
   if(section){
     section.scrollIntoView({
       behavior:"smooth",
