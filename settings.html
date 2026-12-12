@@ -1,63 +1,432 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Settings | KK Studio</title>
-<link rel="stylesheet" href="/assets/app.css">
-</head>
-<body>
-<header class="topbar"><a class="brand" href="/">KK <b>Studio</b></a><a href="/profile.html" class="text-link">Profile</a></header>
-<main class="page">
-<h1>Account <span class="gradient">Settings</span></h1>
-<div class="panel">
-<p id="who" class="muted">Checking login...</p>
-<a class="btn" href="/auth.html">Login / Sign up</a>
-</div>
+<meta name="theme-color" content="#0b0818">
 
-<div class="danger">
-<h2>Delete Account</h2>
-<p class="muted">This permanently deletes your KK Studio account and account data stored in this database. This action cannot be undone. Some records may need to be retained where legally required.</p>
-<label class="label">Type DELETE to confirm
-<input id="confirmText" class="field" placeholder="DELETE" autocomplete="off">
-</label>
-<label class="label"><input type="checkbox" id="confirmCheck"> I understand this is permanent.</label>
-<button class="btn" id="deleteBtn">Permanently Delete Account</button>
-<p id="deleteMsg" class="status"></p>
-</div>
+<title>Account Settings | KK Studio</title>
+<meta name="description" content="Manage your KK Studio account information, security, privacy and account preferences.">
+<meta name="robots" content="noindex, follow">
+
+<link rel="stylesheet" href="/assets/app.css">
+
+<style>
+.settings-page{
+  width:min(100% - 32px,900px);
+  margin:38px auto 70px;
+}
+.settings-heading{margin-bottom:26px}
+.settings-heading h1{
+  font-size:clamp(30px,6vw,42px);
+  margin:0 0 9px;
+}
+.settings-heading p,.settings-muted{
+  color:#aaa2ba;line-height:1.7;
+}
+.settings-card{
+  background:#151024;
+  border:1px solid rgba(190,150,255,.17);
+  border-radius:21px;
+  padding:23px;
+  margin-bottom:19px;
+}
+.settings-card h2{
+  margin:0 0 9px;font-size:21px;
+}
+.settings-card p{
+  color:#aaa2ba;line-height:1.75;
+}
+.settings-account{
+  display:flex;align-items:center;gap:16px;
+  padding:20px;
+  background:linear-gradient(135deg,#211438,#151024);
+  border:1px solid rgba(190,150,255,.23);
+  border-radius:20px;
+  margin-bottom:20px;
+}
+.settings-avatar{
+  width:65px;height:65px;flex-shrink:0;
+  display:grid;place-items:center;
+  border-radius:19px;
+  color:white;font-size:26px;font-weight:900;
+  background:linear-gradient(135deg,#7438d6,#b15cff);
+}
+.settings-account h2{margin:0 0 6px;font-size:20px}
+.settings-account p{
+  margin:0;color:#c9b8df;
+  overflow-wrap:anywhere;
+}
+.settings-status{
+  display:inline-block;margin-top:8px;
+  font-size:12px;color:#d5b5ff;font-weight:700;
+}
+.settings-row{
+  display:flex;align-items:flex-start;
+  justify-content:space-between;gap:15px;
+  padding:15px 0;
+  border-top:1px solid rgba(255,255,255,.07);
+}
+.settings-row span{color:#aaa2ba}
+.settings-row strong{
+  text-align:right;overflow-wrap:anywhere;
+}
+.settings-feature{
+  display:flex;gap:13px;
+  margin:17px 0;align-items:flex-start;
+}
+.settings-icon{
+  width:39px;height:39px;flex-shrink:0;
+  display:grid;place-items:center;
+  border-radius:12px;
+  background:#a855f71c;color:#d5b5ff;
+  font-size:18px;
+}
+.settings-feature strong{
+  display:block;margin-bottom:4px;color:#fff;
+}
+.settings-feature p{margin:0;font-size:14px}
+.settings-button{
+  display:inline-flex;align-items:center;
+  justify-content:center;
+  padding:12px 19px;border:0;
+  border-radius:12px;
+  background:linear-gradient(100deg,#7839dc,#a64cf0);
+  color:#fff;text-decoration:none;
+  font-size:14px;font-weight:800;
+  cursor:pointer;
+}
+.settings-button:disabled{opacity:.5}
+.settings-note{
+  padding:14px;border-radius:13px;
+  background:rgba(145,90,220,.09);
+  border:1px solid rgba(190,150,255,.13);
+  color:#cbb9df;font-size:13px;line-height:1.7;
+}
+.danger{
+  background:linear-gradient(135deg,#25101c,#190d19);
+  border:1px solid rgba(255,100,130,.38);
+  border-radius:21px;
+  padding:25px;
+  margin-top:28px;
+}
+.danger h2{color:#ff9eae;margin:0 0 12px}
+.danger p{
+  color:#c4aab5;line-height:1.75;
+}
+.danger .label{
+  display:block;color:#e8cbd5;
+  margin:17px 0 10px;
+}
+.danger .field{
+  display:block;width:100%;
+  box-sizing:border-box;
+  margin-top:9px;padding:15px;
+  border:1px solid #61405a;
+  border-radius:12px;
+  background:#0b0818;color:white;
+  font-size:16px;outline:none;
+}
+.danger .field:focus{
+  border-color:#c05c9b;
+  box-shadow:0 0 0 3px rgba(192,92,155,.12);
+}
+.danger .confirm-check{
+  display:flex;gap:10px;align-items:center;
+  color:#e8cbd5;line-height:1.5;
+  margin:17px 0;
+}
+.danger .confirm-check input{
+  width:19px;height:19px;accent-color:#c02d58;
+}
+.delete-button{
+  border:0;border-radius:12px;
+  padding:14px 19px;
+  color:#fff;background:#a52d50;
+  font-size:15px;font-weight:800;
+  cursor:pointer;
+}
+.delete-button:disabled{opacity:.45}
+.status{font-size:14px;overflow-wrap:anywhere}
+.settings-footer{
+  text-align:center;color:#817990;
+  font-size:13px;line-height:1.7;
+  margin-top:28px;
+}
+[hidden]{display:none!important}
+@media(max-width:520px){
+  .settings-page{margin-top:27px}
+  .settings-card{padding:19px}
+  .settings-account{padding:17px;gap:13px}
+  .settings-avatar{width:57px;height:57px}
+  .danger{padding:20px}
+  .settings-row{gap:10px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <a class="brand" href="/">KK <b>Studio</b></a>
+  <a href="/profile.html" class="text-link">Profile</a>
+</header>
+
+<main class="settings-page">
+
+  <section class="settings-heading">
+    <h1>Account <span class="gradient">Settings</span></h1>
+    <p>Manage your account information, security and preferences in one place.</p>
+  </section>
+
+  <section class="settings-account">
+    <div class="settings-avatar" id="settingsAvatar">K</div>
+    <div>
+      <h2 id="settingsName">KK Studio Member</h2>
+      <p id="settingsEmail">Loading account...</p>
+      <span class="settings-status" id="settingsStatus">Checking account</span>
+    </div>
+  </section>
+
+  <div class="settings-note" id="guestNotice" hidden>
+    You are not currently signed in. Public KK Studio tools may still be available, but account management requires an active login.
+  </div>
+
+  <section class="settings-card">
+    <h2>Account Information</h2>
+    <p>Basic information connected to your KK Studio account.</p>
+
+    <div class="settings-row">
+      <span>Account name</span>
+      <strong id="detailName">Loading...</strong>
+    </div>
+
+    <div class="settings-row">
+      <span>Email address</span>
+      <strong id="detailEmail">Loading...</strong>
+    </div>
+
+    <div class="settings-row">
+      <span>Account status</span>
+      <strong id="detailStatus">Checking...</strong>
+    </div>
+
+    <div class="settings-row">
+      <span>Platform</span>
+      <strong>KK Studio</strong>
+    </div>
+
+    <p class="settings-muted">
+      Your registered email is used to identify your account. Profile details shown here are based on the account information currently available.
+    </p>
+
+    <a class="settings-button" href="/profile.html">View Profile</a>
+  </section>
+
+  <section class="settings-card">
+    <h2>Security & Login</h2>
+
+    <div class="settings-feature">
+      <div class="settings-icon">🔐</div>
+      <div>
+        <strong>Keep your account secure</strong>
+        <p>Never share your password or private login information with anyone. Use a secure password for your account.</p>
+      </div>
+    </div>
+
+    <div class="settings-feature">
+      <div class="settings-icon">🚪</div>
+      <div>
+        <strong>Sign out from your account</strong>
+        <p>Use the button below to end your current KK Studio session on this browser.</p>
+      </div>
+    </div>
+
+    <button class="settings-button" id="logoutBtn" type="button" hidden>
+      Logout
+    </button>
+
+    <p class="settings-muted" id="securityMessage">
+      Account security information will appear here.
+    </p>
+  </section>
+
+  <section class="settings-card">
+    <h2>Privacy & Data</h2>
+
+    <div class="settings-feature">
+      <div class="settings-icon">🛡️</div>
+      <div>
+        <strong>Your privacy matters</strong>
+        <p>Check the KK Studio Privacy Policy to understand what account information and data may be collected and how it is handled.</p>
+      </div>
+    </div>
+
+    <div class="settings-feature">
+      <div class="settings-icon">📁</div>
+      <div>
+        <strong>Files and tool processing</strong>
+        <p>Some tools process files in your browser, while features that use external services may send data to those services. Check each tool and the Privacy Policy for details.</p>
+      </div>
+    </div>
+
+    <a class="settings-button" href="/privacy.html">Read Privacy Policy</a>
+  </section>
+
+  <section class="settings-card">
+    <h2>Preferences & Support</h2>
+
+    <div class="settings-feature">
+      <div class="settings-icon">🎨</div>
+      <div>
+        <strong>Website experience</strong>
+        <p>KK Studio provides a dark creative workspace designed for convenient use across mobile and desktop screens.</p>
+      </div>
+    </div>
+
+    <div class="settings-feature">
+      <div class="settings-icon">💬</div>
+      <div>
+        <strong>Help and feedback</strong>
+        <p>For questions, suggestions or issues, use the Contact Us and Feedback pages available from the main website menu.</p>
+      </div>
+    </div>
+
+    <a class="settings-button" href="/">Explore KK Studio</a>
+  </section>
+
+  <!-- ACCOUNT DELETION: KEEP THIS SECTION AT THE BOTTOM -->
+
+  <section class="danger" id="deleteSection" hidden>
+    <h2>Delete Account</h2>
+
+    <p>
+      This permanently deletes your KK Studio account and account data stored in this database. This action cannot be undone. Some records may need to be retained where legally required.
+    </p>
+
+    <label class="label" for="confirmText">
+      Type DELETE to confirm
+      <input
+        id="confirmText"
+        class="field"
+        placeholder="Type DELETE here"
+        autocomplete="off"
+        spellcheck="false"
+      >
+    </label>
+
+    <label class="confirm-check">
+      <input type="checkbox" id="confirmCheck">
+      <span>I understand this is permanent.</span>
+    </label>
+
+    <button class="delete-button" id="deleteBtn" type="button">
+      Permanently Delete Account
+    </button>
+
+    <p id="deleteMsg" class="status" aria-live="polite"></p>
+  </section>
+
+  <div class="settings-footer">
+    KK Studio · Account Management<br>
+    Manage your account carefully and keep your login details private.
+  </div>
+
 </main>
+
 <script src="/assets/app.js"></script>
+
 <script>
-fetch("/api/me",{credentials:"include"})
-.then(r=>r.json())
-.then(d=>{
-  document.querySelector("#who").textContent=d.user
-    ?"Signed in: "+d.user.email
-    :"You must be logged in to delete an account.";
+let signedInUser=null;
+
+document.addEventListener("kk-account-loaded",event=>{
+  const user=event.detail?.user;
+
+  if(user){
+    signedInUser=user;
+
+    const email=user.email || "Email unavailable";
+    const initial=email.charAt(0).toUpperCase();
+
+    document.querySelector("#settingsAvatar").textContent=initial;
+    document.querySelector("#settingsName").textContent="KK Studio Member";
+    document.querySelector("#settingsEmail").textContent=email;
+    document.querySelector("#settingsStatus").textContent="● ACTIVE ACCOUNT";
+
+    document.querySelector("#detailName").textContent="KK Studio Member";
+    document.querySelector("#detailEmail").textContent=email;
+    document.querySelector("#detailStatus").textContent="Logged in";
+
+    document.querySelector("#securityMessage").textContent=
+      "You are currently signed in to KK Studio.";
+
+    document.querySelector("#deleteSection").hidden=false;
+    document.querySelector("#guestNotice").hidden=true;
+  }else{
+    signedInUser=null;
+
+    document.querySelector("#settingsAvatar").textContent="?";
+    document.querySelector("#settingsName").textContent="Guest User";
+    document.querySelector("#settingsEmail").textContent="Not signed in";
+    document.querySelector("#settingsStatus").textContent="GUEST";
+
+    document.querySelector("#detailName").textContent="Guest";
+    document.querySelector("#detailEmail").textContent="Not available";
+    document.querySelector("#detailStatus").textContent="Not logged in";
+
+    document.querySelector("#securityMessage").textContent=
+      "Sign in is required to manage account security.";
+
+    document.querySelector("#deleteSection").hidden=true;
+    document.querySelector("#guestNotice").hidden=false;
+  }
 });
 
-document.querySelector("#deleteBtn").onclick=async()=>{
-  const m=document.querySelector("#deleteMsg");
-  if(document.querySelector("#confirmText").value!=="DELETE" ||
-     !document.querySelector("#confirmCheck").checked){
-    m.textContent='Type DELETE and tick the confirmation box.';
+/* DELETE ACCOUNT - EXISTING BACKEND API */
+
+document.querySelector("#deleteBtn").addEventListener("click",async()=>{
+  const message=document.querySelector("#deleteMsg");
+  const button=document.querySelector("#deleteBtn");
+
+  if(!signedInUser){
+    message.textContent="You must be logged in to delete an account.";
     return;
   }
 
-  if(!confirm("Permanently delete your account?"))return;
+  if(document.querySelector("#confirmText").value!=="DELETE" ||
+     !document.querySelector("#confirmCheck").checked){
+    message.textContent="Type DELETE and tick the confirmation box.";
+    return;
+  }
+
+  if(!confirm("Permanently delete your account? This action cannot be undone.")){
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="Deleting account...";
+  message.textContent="";
 
   try{
-    const r=await fetch("/api/delete-account",{
+    const response=await fetch("/api/delete-account",{
       method:"POST",
       credentials:"include"
     });
-    const d=await r.json();
-    if(!r.ok)throw Error(d.error||"Delete failed");
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || "Account deletion failed.");
+    }
+
     location.href="/";
-  }catch(e){
-    m.textContent=e.message;
+  }catch(error){
+    message.textContent=error.message;
+    button.disabled=false;
+    button.textContent="Permanently Delete Account";
   }
-};
+});
 </script>
+
 </body>
 </html>
