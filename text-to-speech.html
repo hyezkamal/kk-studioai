@@ -271,4 +271,106 @@ async function getTTS(voice,txt,rate,pitch){
   if(!base)return direct(voice,txt,rate,pitch);
   var r=await fetch(base+(base.indexOf('?')<0?'?':'&')+'voice='+encodeURIComponent(voice)+'&rate='+encodeURIComponent(rate)+'&pitch='+encodeURIComponent(pitch)+'&text='+encodeURIComponent(txt));
   if(!r.ok)throw new Error('server '+r.status+' '+(await r.text()).slice(0,220));
-  var b
+  var b=await r.arrayBuffer();
+  if(b.byteLength<500)throw new Error('empty audio');
+  return b;
+}
+$('gen').onclick=async function(){
+  var s=text.value.trim();if(!s){say('Write some text first.',1);text.focus();return}
+  var btn=this,voice=voiceSel.value,gap=+S.gap.value;
+  var rateStr=(Math.round(Math.max(-50,Math.min(100,(+S.rate.value-1)*100)))>=0?'+':'')+Math.round(Math.max(-50,Math.min(100,(+S.rate.value-1)*100)))+'%';
+  var pv=Math.round(Math.max(-50,Math.min(100,(+S.pitch.value-1)*100))),pitchStr=(pv>=0?'+':'')+pv+'Hz';btn.disabled=true;$('result').hidden=true;
+  var AC=window.AudioContext||window.webkitAudioContext,ac=new AC();
+  try{
+    var parts=chunk(s,300,gap>0),raw=[],bufs=[],total=0,gapN=0;
+    for(var i=0;i<parts.length;i++){
+      say('Making audio '+(i+1)+' of '+parts.length+'…');
+      var ab=await getTTS(voice,parts[i],rateStr,pitchStr);raw.push(ab);
+      var b=await ac.decodeAudioData(ab.slice(0));bufs.push(b);
+    }
+    var sr=bufs[0].sampleRate;gapN=Math.round(gap*sr);
+    bufs.forEach(function(b,i){total+=b.length+(i<bufs.length-1?gapN:0)});
+    var all=ac.createBuffer(1,total,sr),off=0;
+    bufs.forEach(function(b){all.copyToChannel(b.getChannelData(0),0,off);off+=b.length+gapN});
+    var rt=1,vl=+S.vol.value,bs=+S.bass.value,tr=+S.treble.value,rv=+S.reverb.value,cl=$('clarity').checked,nm=$('norm').checked;
+    var plain=vl===1&&!bs&&!tr&&!rv&&!cl&&!nm&&!gap,blob,ext;
+    if(plain){blob=new Blob(raw,{type:'audio/mpeg'});ext='mp3'}
+    else{
+      say('Making your voice sound better…');
+      var len=Math.ceil(total/rt)+(rv>0?Math.ceil(sr*1.6):0);
+      var oc=new OfflineAudioContext(1,Math.max(1,len),sr),src=oc.createBufferSource();
+      src.buffer=all;src.playbackRate.value=rt;
+      var low=oc.createBiquadFilter();low.type='lowshelf';low.frequency.value=220;low.gain.value=bs;
+      var hi=oc.createBiquadFilter();hi.type='highshelf';hi.frequency.value=4500;hi.gain.value=tr;
+      src.connect(low);low.connect(hi);var node=hi;
+      if(cl){
+        var pk=oc.createBiquadFilter();pk.type='peaking';pk.frequency.value=3000;pk.Q.value=.9;pk.gain.value=3;
+        var cp=oc.createDynamicsCompressor();cp.threshold.value=-26;cp.ratio.value=3.5;cp.knee.value=20;
+        node.connect(pk);pk.connect(cp);node=cp;
+      }
+      var mix=oc.createGain();mix.gain.value=vl;
+      var dry=oc.createGain();dry.gain.value=1-rv*.35;node.connect(dry);dry.connect(mix);
+      if(rv>0){
+        var cv=oc.createConvolver();cv.buffer=impulse(oc,1.5);var wet=oc.createGain();wet.gain.value=rv*.9;
+        node.connect(cv);cv.connect(wet);wet.connect(mix);
+      }
+      mix.connect(oc.destination);src.start();
+      var out=await oc.startRendering();
+      if(nm){
+        var d=out.getChannelData(0),pkv=0,k;for(k=0;k<d.length;k++){var a=Math.abs(d[k]);if(a>pkv)pkv=a}
+        if(pkv>0){var f=.95/pkv;for(k=0;k<d.length;k++)d[k]*=f}
+      }
+      blob=wav(out);ext='wav';
+    }
+    if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(blob);
+    var name=($('fname').value||'').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-')||'KK-Studio-Audio';
+    $('player').src=lastUrl;$('dl').href=lastUrl;$('dl').setAttribute('download',name+'.'+ext);
+    $('result').hidden=false;say('Audio is ready. Press play or download it.');
+  }catch(e){
+    console.error(e);if(!srv())$('setup').hidden=false;say('This voice did not respond ('+(e&&e.message?e.message:'error')+'). Try another voice or try again.',1);
+  }finally{btn.disabled=false;ac.close()}
+};
+
+function chk(){if(srv())$('setup').hidden=true}
+$('srvSave').onclick=function(){var v=$('srvIn').value.trim();if(!/^https:\/\//.test(v)){say('Paste the full link starting with https://',1);return}localStorage.setItem('kk_tts_srv',v);chk();say('Saved. Now press Create audio.')};
+chk();
+/* ---------- voice samples ---------- */
+var PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',STOP='<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>';
+var sAudio=new Audio(),sCur=null,sCache={};
+function resetCard(c){if(!c)return;c.classList.remove('load');c.querySelector('.play').innerHTML=PLAY}
+sAudio.onended=function(){resetCard(sCur);sCur=null};
+function card(v,g,native){
+  var d=document.createElement('div');d.className='vcard';
+  var name=v[1].split(' · ')[0],txt=SAMPLE[native?g[1]:'en'];
+  d.innerHTML='<div class="top"><button class="play" type="button" aria-label="Play sample">'+PLAY+'</button><div><b></b><small></small></div></div><small class="msg"></small><button class="use" type="button">Use this voice</button>';
+  d.querySelector('b').textContent=name;
+  d.querySelectorAll('small')[0].textContent=g[2]+' · '+g[0].replace(/ \(.*\)/,'');
+  d.querySelector('.use').onclick=function(){voiceSel.value=v[0];window.scrollTo({top:0,behavior:'smooth'});say(name+' selected. Write your text and press Create audio.')};
+  d.querySelector('.play').onclick=async function(){
+    var msg=d.querySelector('.msg');
+    if(sCur===d){sAudio.pause();resetCard(d);sCur=null;return}
+    sAudio.pause();resetCard(sCur);sCur=d;msg.textContent='';
+    var key=v[0]+(native?'|n':'|e');
+    try{
+      d.classList.add('load');
+      if(!sCache[key]){var ab=await getTTS(v[0],txt,'+0%','+0Hz');sCache[key]=URL.createObjectURL(new Blob([ab],{type:'audio/mpeg'}))}
+      if(sCur!==d)return;
+      sAudio.src=sCache[key];await sAudio.play();
+      d.classList.remove('load');d.querySelector('.play').innerHTML=STOP;d.classList.remove('bad');
+    }catch(e){
+      console.error(e);d.classList.remove('load');d.classList.add('bad');d.querySelector('.play').innerHTML=PLAY;
+      msg.textContent='Not available right now';if(sCur===d)sCur=null;
+    }
+  };
+  return d;
+}
+HD.forEach(function(g){g[3].forEach(function(v){$('rowEn').appendChild(card(v,g,false));$('rowNat').appendChild(card(v,g,true))})});
+
+function upd(){$('count').textContent=text.value.length.toLocaleString()+' characters'}
+text.oninput=upd;upd();
+$('clear').onclick=function(){text.value='';upd();$('result').hidden=true;text.focus()};
+})();
+</script>
+</body>
+</html>
+
