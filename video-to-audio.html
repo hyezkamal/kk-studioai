@@ -177,10 +177,6 @@
 </div>
 </section>
 </main>
-
-<script src="/assets/app.js"></script>
-<script src="/assets/ffmpeg.js"></script>
-
 <script>
 (()=>{
 "use strict";
@@ -210,6 +206,11 @@ let loaded=false;
 let outputURL=null;
 let inputURL=null;
 let dragging=null;
+let lastKey="";
+
+window.addEventListener("error",e=>{
+status.textContent="Page error: "+(e.message||"unknown");
+});
 
 function setStatus(message){
 status.textContent=message;
@@ -302,14 +303,19 @@ updateTimeline();
 });
 });
 
-fileInput.addEventListener("change",()=>{
+function onFile(){
 const chosen=fileInput.files&&fileInput.files[0];
 if(!chosen)return;
 
-if(!chosen.type.startsWith("video/")){
+const key=chosen.name+"|"+chosen.size+"|"+chosen.lastModified;
+if(key===lastKey)return;
+
+const looksVideo=chosen.type.startsWith("video/")||/\.(mp4|m4v|mov|webm|mkv|3gp|avi)$/i.test(chosen.name);
+if(!looksVideo){
 setStatus("Please choose a supported video file.");
 return;
 }
+lastKey=key;
 
 file=chosen;
 duration=0;
@@ -333,7 +339,11 @@ download.classList.add("vta-hidden");
 progress.classList.add("vta-hidden");
 
 setStatus("Loading video preview...");
-});
+}
+
+fileInput.addEventListener("change",onFile);
+fileInput.addEventListener("input",onFile);
+if(fileInput.files&&fileInput.files[0])onFile();
 
 video.addEventListener("loadedmetadata",()=>{
 duration=video.duration;
@@ -374,12 +384,27 @@ const blob=await response.blob();
 return URL.createObjectURL(new Blob([blob],{type:mimeType}));
 }
 
+function loadScript(src){
+return new Promise((resolve,reject)=>{
+if(window.FFmpegWASM&&window.FFmpegWASM.FFmpeg)return resolve();
+const tag=document.createElement("script");
+tag.src=src;
+tag.onload=()=>resolve();
+tag.onerror=()=>reject(new Error("Could not load "+src));
+document.head.appendChild(tag);
+});
+}
+
 function loadFFmpeg(){
 if(loaded)return Promise.resolve(ffmpeg);
 if(loadPromise)return loadPromise;
 
+loadPromise=(async()=>{
+setStatus("Loading engine files...");
+await loadScript("/assets/ffmpeg.js");
+
 if(!window.FFmpegWASM||!window.FFmpegWASM.FFmpeg){
-return Promise.reject(new Error("FFmpeg library not found. Check /assets/ffmpeg.js"));
+throw new Error("FFmpeg library not found. Check /assets/ffmpeg.js");
 }
 
 ffmpeg=new window.FFmpegWASM.FFmpeg();
@@ -394,7 +419,6 @@ progress.value=Math.max(0,Math.min(100,p*100));
 }
 });
 
-loadPromise=(async()=>{
 // ESM core, because the worker loads it with import()
 const coreBase="https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm";
 
@@ -539,6 +563,6 @@ if(outputURL)URL.revokeObjectURL(outputURL);
 
 })();
 </script>
+<script src="/assets/app.js"></script>
 </body>
 </html>
-
