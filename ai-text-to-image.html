@@ -1,107 +1,166 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090713">
-<title>AI Text to Image | KK Studio</title>
-<link rel="stylesheet" href="/assets/app.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0818">
+<title>Text to Image | KK Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-.ai-wrap{max-width:850px;margin:35px auto;padding:20px}
-.ai-panel{background:#130d27;border:1px solid #30204e;border-radius:18px;padding:22px}
-.ai-panel h1{margin-top:0}
-.ai-input{width:100%;min-height:120px;padding:15px;background:#090713;color:white;border:1px solid #49316d;border-radius:12px;font:inherit;resize:vertical}
-.ai-btn{margin-top:14px;padding:13px 20px;background:#8b5cf6;color:white;border:0;border-radius:10px;font-weight:700;cursor:pointer}
-.ai-btn:disabled{opacity:.5;cursor:not-allowed}
-.ai-status{margin-top:15px;color:#c4b5fd;overflow-wrap:anywhere}
-.ai-result{margin-top:20px;text-align:center}
-.ai-result img{max-width:100%;border-radius:14px;border:1px solid #49316d}
-.ai-result a{display:inline-block;margin-top:12px;color:#c4b5fd}
-.ai-note{color:#aaa;font-size:13px;line-height:1.6}
+:root{--bg:#0b0818;--panel:#130d27;--p2:#1a1233;--line:#2d2150;--text:#f5f0ff;--muted:#a79fc4;--v1:#7438db;--v2:#a05afd;--lilac:#ca9efd;--red:#ff7a90}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Roboto',system-ui,sans-serif;color:var(--text);background:var(--bg) radial-gradient(60% 40% at 50% 0%,rgba(124,58,237,.28),transparent 70%) no-repeat;min-height:100vh;line-height:1.5}
+a{color:inherit;text-decoration:none}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(11,8,24,.85);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:21px}
+.brand img{width:44px;height:44px;border-radius:12px}
+.brand b{background:linear-gradient(90deg,#ab72fc,#ca9efd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.back{font-size:14px;color:var(--muted);padding:9px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+main{max-width:760px;margin:0 auto;padding:34px 18px 80px}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.08;font-weight:900;letter-spacing:-.02em;background:linear-gradient(90deg,#ab72fc,#ca9efd 55%,#8d8ffc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin-top:10px;color:var(--muted);font-size:17px}
+.panel{margin-top:24px;padding:18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(124,58,237,.10),rgba(19,13,39,.9));box-shadow:0 0 50px rgba(124,58,237,.14)}
+textarea,select,input[type=text]{width:100%;padding:14px;font:inherit;font-size:16px;color:var(--text);background:var(--p2);border:1px solid var(--line);border-radius:14px;outline:none}
+textarea{min-height:130px;resize:vertical;line-height:1.55}
+select,input[type=text]{height:50px;padding:0 12px;margin-top:7px}
+textarea::placeholder{color:#6f6892}
+textarea:focus,select:focus,input:focus{border-color:var(--v2);box-shadow:0 0 0 3px rgba(160,90,253,.22)}
+.count{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--muted)}
+.count button{background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer}
+label,.h{display:block;font-size:14px;color:var(--muted);margin-top:16px}
+.h{font-weight:700;color:var(--text);font-size:16px;margin-top:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--p2);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.chip.on{border-color:var(--lilac);background:rgba(124,58,237,.3);box-shadow:0 0 20px rgba(160,90,253,.25)}
+.btn{width:100%;height:58px;margin-top:20px;border:0;border-radius:15px;font:inherit;font-weight:700;font-size:18px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--v1),var(--v2));box-shadow:0 10px 34px rgba(124,58,237,.45);display:flex;align-items:center;justify-content:center;transition:box-shadow .2s,opacity .2s}
+.btn:hover:not(:disabled){box-shadow:0 12px 46px rgba(160,90,253,.62)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sec{background:var(--p2);border:1px solid #6a4bd0;box-shadow:none;height:50px;font-size:16px;margin-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.status{margin-top:14px;text-align:center;font-size:14px;color:var(--muted);min-height:20px;overflow-wrap:anywhere}
+.status.err{color:var(--red)}
+.hint{font-size:13px;color:#7f77a0;margin-top:9px}
+#result{margin-top:18px}
+#result img{display:block;width:100%;border-radius:18px;border:1px solid var(--line);background:var(--p2);aspect-ratio:1/1;object-fit:cover}
+.gal{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:6px}
+.gal img{flex:0 0 74px;height:74px;border-radius:12px;object-fit:cover;border:2px solid transparent;cursor:pointer}
+.gal img.on{border-color:var(--lilac)}
+.setup{margin-top:18px;padding:14px;border:1px dashed #6a4bd0;border-radius:16px;background:rgba(124,58,237,.08)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
 </style>
 </head>
 <body>
-
-<header class="topbar">
-  <a class="brand" href="/">KK Studio</a>
-  <a href="/" style="color:#c4b5fd;text-decoration:none">Home</a>
+<header class="nav">
+  <a class="brand" href="/"><img src="/logo.png" alt="" onerror="this.style.display='none'">KK <b>Studio</b></a>
+  <a class="back" href="/tools.html">All Tools</a>
 </header>
 
-<main class="ai-wrap">
-  <section class="ai-panel">
-    <h1>AI Text to Image</h1>
-    <p>Describe your idea and turn your words into an image.</p>
+<main>
+  <h1>Text to Image</h1>
+  <p class="lead">Describe a picture and AI will draw it for you. Free, no login.</p>
 
-    <label for="prompt">Your image description</label>
-    <textarea id="prompt" class="ai-input" maxlength="1000"
-      placeholder="Example: A beautiful futuristic city at sunset, cinematic lighting..."></textarea>
+  <div class="panel">
+    <textarea id="prompt" maxlength="600" placeholder="Example: a small cozy cafe on a rainy street at night, warm lights"></textarea>
+    <div class="count"><span id="count">0 / 600</span><span><button id="idea" type="button">Give me an idea</button> · <button id="clear" type="button">Clear</button></span></div>
+    <p class="hint">Write in English for the best result.</p>
 
-    <button id="generate" class="ai-btn">Generate Image</button>
-    <p class="ai-note">Please use your own original prompts. Image generation requires the KK Studio AI backend to be configured.</p>
+    <div class="h">Style</div>
+    <div class="chips" id="styles"></div>
 
-    <div id="status" class="ai-status" role="status"></div>
-    <div id="result" class="ai-result"></div>
-  </section>
+    <label for="quality">Quality
+      <select id="quality">
+        <option value="4">Fast</option>
+        <option value="6">Better</option>
+        <option value="8">Best (slower)</option>
+      </select>
+    </label>
+
+    <div class="setup" id="setup" hidden>
+      <b>One-time setup</b>
+      <p class="hint">Paste your image server link (the workers.dev link of the kk-ai Worker).</p>
+      <input id="srvIn" type="text" placeholder="https://kk-ai.yourname.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn" id="srvSave" type="button" style="height:48px;font-size:16px;margin-top:10px">Save link</button>
+    </div>
+
+    <button class="btn" id="gen" type="button">Create image</button>
+    <div class="status" id="status">Describe your picture and press Create image.</div>
+
+    <div id="result" hidden>
+      <img id="out" alt="Generated image">
+      <div class="two">
+        <a class="btn sec" id="dl">Download</a>
+        <button class="btn sec" id="again" type="button">Make another</button>
+      </div>
+      <div class="gal" id="gal"></div>
+    </div>
+  </div>
 </main>
 
 <script>
-const promptBox = document.getElementById("prompt");
-const generateBtn = document.getElementById("generate");
-const statusBox = document.getElementById("status");
-const resultBox = document.getElementById("result");
+(function(){
+var $=function(i){return document.getElementById(i)};
+var SERVER='';
+function srv(){return SERVER||localStorage.getItem('kk_img_srv')||''}
 
-generateBtn.addEventListener("click", async () => {
-  const prompt = promptBox.value.trim();
-  resultBox.innerHTML = "";
+var STYLES=[
+['Auto',''],
+['Photo',', ultra realistic photo, natural lighting, sharp focus'],
+['Cinematic',', cinematic still, dramatic lighting, shallow depth of field, film grain'],
+['Anime',', anime style illustration, vibrant colors, clean line art'],
+['3D',', 3D render, soft studio lighting, highly detailed'],
+['Digital art',', digital painting, concept art, highly detailed'],
+['Logo',', minimal vector logo, flat design, clean plain background']
+];
+var IDEAS=['a lion wearing a crown, golden sunset, cinematic','a floating island with waterfalls, fantasy, soft clouds','a small cozy cafe on a rainy street at night, warm lights','an astronaut riding a horse on the moon, detailed','a futuristic city with flying cars, neon lights, rain','a cute robot painting a picture in a garden','a peaceful village in the mountains at sunrise, mist','a bowl of colorful fruit on a wooden table, soft light'];
+var style=0,items=[],busy=false;
 
-  if (!prompt) {
-    statusBox.textContent = "Please enter an image description.";
-    return;
-  }
+$('styles').innerHTML=STYLES.map(function(s,i){return '<button type="button" class="chip'+(i===0?' on':'')+'" data-i="'+i+'">'+s[0]+'</button>'}).join('');
+$('styles').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;style=+b.dataset.i;document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on')});b.classList.add('on')};
 
-  generateBtn.disabled = true;
-  statusBox.textContent = "Connecting to image generator...";
+function say(m,e){$('status').textContent=m;$('status').className='status'+(e?' err':'')}
+function upd(){$('count').textContent=$('prompt').value.length+' / 600'}
+$('prompt').oninput=upd;upd();
+$('clear').onclick=function(){$('prompt').value='';upd();$('prompt').focus()};
+$('idea').onclick=function(){$('prompt').value=IDEAS[Math.floor(Math.random()*IDEAS.length)];upd()};
 
-  try {
-    const response = await fetch("/api/ai-text-to-image", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      credentials: "include",
-      body: JSON.stringify({prompt})
-    });
+function chk(){if(srv())$('setup').hidden=true}
+$('srvSave').onclick=function(){var v=$('srvIn').value.trim();if(!/^https:\/\//.test(v)){say('Paste the full link starting with https://',1);return}localStorage.setItem('kk_img_srv',v);chk();say('Saved. Now press Create image.')};
+chk();
 
-    const data = await response.json();
+function show(i){
+  var it=items[i];$('out').src=it.url;$('dl').href=it.url;$('dl').setAttribute('download','KK-Studio-Image-'+(i+1)+'.jpg');
+  document.querySelectorAll('.gal img').forEach(function(g,k){g.classList.toggle('on',k===i)});
+}
+function renderGal(){
+  $('gal').innerHTML='';
+  items.forEach(function(it,i){var im=document.createElement('img');im.src=it.url;im.alt='Image '+(i+1);im.onclick=function(){show(i)};$('gal').appendChild(im)});
+}
 
-    if (!response.ok) {
-      throw new Error(data.error || "Image generation is not available right now.");
-    }
-
-    const imageUrl = data.image_url || data.imageUrl;
-
-    if (!imageUrl) {
-      throw new Error("The server did not return an image.");
-    }
-
-    const img = document.createElement("img");
-    img.src = imageUrl;
-    img.alt = "AI generated image";
-
-    const link = document.createElement("a");
-    link.href = imageUrl;
-    link.download = "kk-studio-ai-image.png";
-    link.textContent = "Download Image";
-
-    resultBox.append(img, document.createElement("br"), link);
-    statusBox.textContent = "Image generated successfully.";
-  } catch (error) {
-    statusBox.textContent = error.message.includes("Failed to fetch")
-      ? "AI backend abhi connect nahi hai. Generation ke liye backend setup karna hoga."
-      : error.message;
-  } finally {
-    generateBtn.disabled = false;
-  }
-});
+async function make(){
+  var p=$('prompt').value.trim();
+  if(!p){say('Write what you want to see first.',1);$('prompt').focus();return}
+  var base=srv();
+  if(!base){$('setup').hidden=false;say('Paste your image server link first.',1);return}
+  if(busy)return;busy=true;$('gen').disabled=true;$('again').disabled=true;
+  say('Creating your image… this takes about 5 to 15 seconds.');
+  try{
+    var full=p+STYLES[style][1],seed=Math.floor(Math.random()*1000000);
+    var r=await fetch(base+(base.indexOf('?')<0?'?':'&')+'prompt='+encodeURIComponent(full)+'&steps='+$('quality').value+'&seed='+seed);
+    if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,200));
+    var b=await r.blob();
+    if(!/image/.test(b.type)||b.size<2000)throw new Error('empty image');
+    items.push({url:URL.createObjectURL(b)});
+    if(items.length>8){URL.revokeObjectURL(items.shift().url)}
+    renderGal();show(items.length-1);$('result').hidden=false;
+    say('Done. Download it or make another one.');
+  }catch(e){
+    console.error(e);if(!srv())$('setup').hidden=false;
+    say('Could not create the image ('+(e&&e.message?e.message:'error')+'). Try again in a moment.',1);
+  }finally{busy=false;$('gen').disabled=false;$('again').disabled=false}
+}
+$('gen').onclick=make;$('again').onclick=make;
+})();
 </script>
-
 </body>
 </html>
