@@ -12,7 +12,20 @@ const TOOL_IDS = [
   "audio-converter",
   "audio-cutter",
   "any-file-to-pdf",
-  "text-to-speech"
+  "text-to-speech",
+  "ai-text-to-image",
+  "resume-maker"
+];
+
+const NEW_TOOLS = [
+  {
+    id: "ai-text-to-image",
+    name: "AI Text to Image"
+  },
+  {
+    id: "resume-maker",
+    name: "Resume Maker"
+  }
 ];
 
 const json = (data, status = 200, headers = {}) =>
@@ -95,6 +108,21 @@ function validEmail(email) {
 
 function validId(id) {
   return /^[a-f0-9]{32}$/i.test(String(id || ""));
+}
+
+// Ensure the two newly added tools exist in D1.
+async function ensureNewTools(env) {
+  for (const tool of NEW_TOOLS) {
+    await env.DB.prepare(`
+      INSERT OR IGNORE INTO site_tools
+      (id, name, enabled, maintenance, updated_at)
+      VALUES (?, ?, 1, 0, ?)
+    `).bind(
+      tool.id,
+      tool.name,
+      Math.floor(Date.now() / 1000)
+    ).run();
+  }
 }
 
 async function currentUser(request, env) {
@@ -353,6 +381,8 @@ async function adminRoute(request, env, path, method) {
   }
 
   if (path === "/api/admin/tools" && method === "GET") {
+    await ensureNewTools(env);
+
     const result = await env.DB.prepare(
       "SELECT id,name,enabled,maintenance,updated_at FROM site_tools ORDER BY name"
     ).all();
@@ -520,8 +550,8 @@ async function adminRoute(request, env, path, method) {
   }
 
   return json({ error: "Admin API route not found." }, 404);
-}
-
+      }
+      
 async function signupOrLogin(request, env, mode) {
   if (!env.DB) {
     return json({ error: "D1 database is not configured." }, 503);
@@ -599,6 +629,8 @@ async function route(request, env) {
 
   if (path === "/api/tools" && method === "GET") {
     if (!env.DB) return json({ error: "Database unavailable." }, 503);
+
+    await ensureNewTools(env);
 
     const tools = await env.DB.prepare(
       "SELECT id,name,enabled,maintenance FROM site_tools ORDER BY name"
@@ -680,6 +712,7 @@ async function route(request, env) {
     );
   }
 
+  // FEEDBACK API - EMAIL IS OPTIONAL
   if (path === "/api/feedback" && method === "POST") {
     if (!env.DB) {
       return json({ error: "Database is not configured." }, 503);
@@ -693,11 +726,34 @@ async function route(request, env) {
     }
 
     const user = await currentUser(request, env);
+
+    const submittedEmail = String(data.email || "")
+      .trim()
+      .toLowerCase();
+
+    // Support the existing feedback page format:
+    // Category: ...
+    // Email: ...
+    // Feedback: ...
+    const emailMatch = message.match(
+      /(?:^|\n)Email:\s*([^\r\n]*)/i
+    );
+
+    const embeddedEmail = emailMatch
+      ? emailMatch[1].trim().toLowerCase()
+      : "";
+
     const email = user
       ? user.email
-      : String(data.email || "").trim().toLowerCase();
+      : submittedEmail || (
+          embeddedEmail &&
+          embeddedEmail !== "not provided"
+            ? embeddedEmail
+            : ""
+        );
 
-    if (!validEmail(email)) {
+    // Email is optional. Validate only when one is provided.
+    if (email && !validEmail(email)) {
       return json({ error: "Enter a valid email address." }, 400);
     }
 
@@ -706,7 +762,7 @@ async function route(request, env) {
     ).bind(
       random(16),
       message,
-      email,
+      email || "",
       Math.floor(Date.now() / 1000)
     ).run();
 
@@ -746,4 +802,3 @@ export default {
     }
   }
 };
-    
