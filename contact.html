@@ -1,17 +1,458 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Contact | KK Studio</title>
+<meta name="theme-color" content="#0b0818">
+
+<title>Contact Us | KK Studio - Support & Feedback</title>
+
+<meta name="description" content="Contact KK Studio for website support, technical issues, feedback, suggestions, privacy questions and general enquiries about our online creative and productivity tools.">
+
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://kk-studioai.toolsandupgrade.workers.dev/contact.html">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Contact Us | KK Studio">
+<meta property="og:description" content="Have a question, suggestion or technical issue? Get in touch with KK Studio through our feedback and support options.">
+<meta property="og:url" content="https://kk-studioai.toolsandupgrade.workers.dev/contact.html">
+<meta property="og:site_name" content="KK Studio">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Contact KK Studio">
+<meta name="twitter:description" content="Questions, feedback and support enquiries for KK Studio.">
+
 <link rel="stylesheet" href="/assets/app.css">
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"ContactPage",
+  "name":"Contact KK Studio",
+  "url":"https://kk-studioai.toolsandupgrade.workers.dev/contact.html",
+  "description":"Contact page for KK Studio support, feedback and general enquiries",
+  "mainEntity":{
+    "@type":"Organization",
+    "name":"KK Studio",
+    "url":"https://kk-studioai.toolsandupgrade.workers.dev/"
+  }
+}
+</script>
+
+<style>
+.contact-page{
+  width:min(100% - 32px,1000px);
+  margin:42px auto 75px;
+}
+.contact-hero{
+  position:relative;
+  overflow:hidden;
+  padding:43px 30px;
+  border:1px solid rgba(190,150,255,.22);
+  border-radius:25px;
+  background:
+    radial-gradient(ellipse at 90% 5%,rgba(155,75,255,.24),transparent 43%),
+    linear-gradient(135deg,#211438,#120d20 75%);
+  margin-bottom:25px;
+}
+.contact-label{
+  display:inline-block;
+  padding:7px 13px;
+  border-radius:30px;
+  background:rgba(168,85,247,.13);
+  border:1px solid rgba(190,150,255,.23);
+  color:#d5b5ff;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+.contact-hero h1{
+  font-size:clamp(34px,7vw,51px);
+  line-height:1.15;
+  margin:20px 0 15px;
+}
+.contact-hero p{
+  max-width:720px;
+  color:#c1b5d2;
+  line-height:1.85;
+  font-size:16px;
+  margin:0;
+}
+.contact-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:25px;
+}
+.contact-primary,.contact-secondary{
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  padding:13px 19px;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:800;
+}
+.contact-primary{
+  color:#fff!important;
+  background:linear-gradient(100deg,#7839dc,#a64cf0);
+}
+.contact-secondary{
+  color:#d9c5f3!important;
+  border:1px solid rgba(190,150,255,.3);
+  background:rgba(255,255,255,.04);
+}
+.contact-section{
+  padding:26px;
+  margin:20px 0;
+  border-radius:21px;
+  border:1px solid rgba(190,150,255,.16);
+  background:#151024;
+}
+.contact-section h2{
+  margin:0 0 12px;
+  font-size:24px;
+}
+.contact-section>p{
+  color:#aaa2ba;
+  line-height:1.85;
+}
+.contact-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+  margin-top:20px;
+}
+.contact-card{
+  padding:20px;
+  border:1px solid rgba(190,150,255,.14);
+  border-radius:17px;
+  background:rgba(255,255,255,.025);
+}
+.contact-icon{
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  background:rgba(168,85,247,.15);
+  font-size:20px;
+  margin-bottom:13px;
+}
+.contact-card h3{
+  margin:0 0 8px;
+  font-size:17px;
+}
+.contact-card p{
+  margin:0;
+  color:#aaa2ba;
+  font-size:14px;
+  line-height:1.75;
+}
+.contact-card a{
+  display:inline-block;
+  margin-top:12px;
+  color:#d4adff;
+  font-size:14px;
+  font-weight:700;
+  text-decoration:none;
+}
+.contact-list{
+  padding-left:22px;
+  color:#aaa2ba;
+  line-height:2;
+}
+.contact-note{
+  margin-top:18px;
+  padding:16px;
+  border-radius:14px;
+  background:rgba(168,85,247,.09);
+  border:1px solid rgba(190,150,255,.15);
+  color:#d4c3e8;
+  line-height:1.8;
+  font-size:14px;
+}
+.contact-faq{
+  padding:17px 0;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.contact-faq h3{
+  font-size:16px;
+  margin:0 0 8px;
+}
+.contact-faq p{
+  font-size:14px;
+  color:#aaa2ba;
+  line-height:1.75;
+  margin:0;
+}
+.contact-footer{
+  text-align:center;
+  color:#898097;
+  font-size:13px;
+  line-height:1.8;
+  margin-top:32px;
+}
+@media(max-width:600px){
+  .contact-page{margin-top:25px}
+  .contact-hero{padding:30px 21px}
+  .contact-section{padding:21px}
+  .contact-grid{grid-template-columns:1fr}
+  .contact-hero p{font-size:15px}
+}
+</style>
 </head>
+
 <body>
-<header class="topbar"><a class="brand" href="/">KK <b>Studio</b></a></header>
-<main class="page">
-<h1>Contact <span class="gradient">Us</span></h1>
-<p class="muted">For support or questions, use the Feedback page. A public support email address has not been configured yet.</p>
-<a class="btn" href="/feedback.html">Send Feedback</a>
+
+<header class="topbar">
+  <a class="brand" href="/">KK <b>Studio</b></a>
+  <a href="/tools.html" class="text-link">All Tools</a>
+</header>
+
+<main class="contact-page">
+
+  <!-- HERO -->
+
+  <section class="contact-hero">
+    <span class="contact-label">WE'RE HERE TO LISTEN</span>
+
+    <h1>Contact <span class="gradient">Us.</span></h1>
+
+    <p>
+      Have a question about KK Studio? Found a technical issue,
+      want to share an idea or have a suggestion for improving
+      our tools? We welcome useful feedback and enquiries.
+      Choose the appropriate option below to get in touch.
+    </p>
+
+    <div class="contact-actions">
+      <a href="/feedback.html" class="contact-primary">
+        Send Feedback →
+      </a>
+
+      <a href="/about.html" class="contact-secondary">
+        About KK Studio
+      </a>
+    </div>
+  </section>
+
+  <!-- INTRODUCTION -->
+
+  <section class="contact-section">
+    <h2>How Can We <span class="gradient">Help?</span></h2>
+
+    <p>
+      KK Studio brings together online creative and productivity
+      tools for image generation, media editing, audio processing,
+      document conversion and other everyday digital tasks.
+    </p>
+
+    <p>
+      We want visitors to have a clear and convenient experience.
+      Your questions and suggestions help us identify problems,
+      understand user needs and improve the platform.
+    </p>
+
+    <p>
+      Whether you are using a tool, exploring the website or
+      experiencing a technical problem, you can use our feedback
+      page to share the details with us.
+    </p>
+  </section>
+
+  <!-- CONTACT CATEGORIES -->
+
+  <section class="contact-section">
+    <h2>Choose Your <span class="gradient">Enquiry Type</span></h2>
+
+    <p>
+      Select the category that best describes your question or
+      message. Providing clear information helps us understand
+      the issue more easily.
+    </p>
+
+    <div class="contact-grid">
+
+      <article class="contact-card">
+        <div class="contact-icon">🛠️</div>
+        <h3>Technical Support</h3>
+        <p>
+          Report broken features, loading problems, errors,
+          download issues or unexpected tool behaviour.
+        </p>
+        <a href="/feedback.html">Report an Issue →</a>
+      </article>
+
+      <article class="contact-card">
+        <div class="contact-icon">💡</div>
+        <h3>Suggestions & Ideas</h3>
+        <p>
+          Share new tool ideas, feature requests, improvements
+          or suggestions for making the website easier to use.
+        </p>
+        <a href="/feedback.html">Share an Idea →</a>
+      </article>
+
+      <article class="contact-card">
+        <div class="contact-icon">📋</div>
+        <h3>General Enquiries</h3>
+        <p>
+          Ask general questions about KK Studio, its website,
+          available features and how to use its tools.
+        </p>
+        <a href="/feedback.html">Send Enquiry →</a>
+      </article>
+
+      <article class="contact-card">
+        <div class="contact-icon">🔒</div>
+        <h3>Privacy Questions</h3>
+        <p>
+          For questions about account information, data handling,
+          file processing or privacy practices.
+        </p>
+        <a href="/privacy.html">View Privacy Policy →</a>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- BEFORE CONTACTING -->
+
+  <section class="contact-section">
+    <h2>Before Sending a <span class="gradient">Message</span></h2>
+
+    <p>
+      To help us understand your message, consider including
+      the following details when reporting a problem:
+    </p>
+
+    <ul class="contact-list">
+      <li>The name of the tool or website page you were using.</li>
+      <li>A short explanation of what happened.</li>
+      <li>The device and browser you were using.</li>
+      <li>The error message, if one appeared.</li>
+      <li>The steps that led to the problem.</li>
+    </ul>
+
+    <div class="contact-note">
+      Please avoid sharing passwords, verification codes,
+      payment information or other sensitive personal details
+      in feedback messages.
+    </div>
+  </section>
+
+  <!-- RESPONSE INFORMATION -->
+
+  <section class="contact-section">
+    <h2>Messages & <span class="gradient">Responses</span></h2>
+
+    <p>
+      Messages submitted through the Feedback page can help
+      us understand technical problems, user suggestions and
+      general questions.
+    </p>
+
+    <p>
+      We aim to review submitted feedback when possible.
+      However, we cannot guarantee an individual response
+      or a specific response time.
+    </p>
+
+    <p>
+      Some suggestions may be considered for future updates.
+      Not every requested feature can be implemented, and
+      availability may depend on technical requirements.
+    </p>
+  </section>
+
+  <!-- FAQ -->
+
+  <section class="contact-section">
+    <h2>Contact <span class="gradient">FAQs</span></h2>
+
+    <div class="contact-faq">
+      <h3>How can I contact KK Studio?</h3>
+      <p>
+        Use the Feedback page to submit your question, suggestion,
+        technical issue or general enquiry.
+      </p>
+    </div>
+
+    <div class="contact-faq">
+      <h3>Where can I report a tool that is not working?</h3>
+      <p>
+        Visit the Feedback page and explain which tool is not
+        working and what happened when you tried to use it.
+      </p>
+    </div>
+
+    <div class="contact-faq">
+      <h3>Can I request a new feature?</h3>
+      <p>
+        Yes. You can share ideas and feature requests through
+        the Feedback page. Suggestions may be considered
+        for future development.
+      </p>
+    </div>
+
+    <div class="contact-faq">
+      <h3>Does KK Studio provide phone support?</h3>
+      <p>
+        A public phone support service has not been listed
+        on this page. Please use the available online
+        feedback option.
+      </p>
+    </div>
+
+    <div class="contact-faq">
+      <h3>How can I ask about privacy or personal data?</h3>
+      <p>
+        First review the Privacy Policy. You can also submit
+        a related question through the Feedback page.
+      </p>
+    </div>
+
+    <div class="contact-faq">
+      <h3>Will every suggestion be implemented?</h3>
+      <p>
+        We appreciate suggestions, but implementation depends
+        on usefulness, technical feasibility and development
+        priorities.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- FINAL CTA -->
+
+  <section class="contact-section">
+    <h2>We Value Your <span class="gradient">Feedback</span></h2>
+
+    <p>
+      Every useful report, suggestion and question helps us
+      understand how people use KK Studio. Thank you for
+      taking the time to share your experience.
+    </p>
+
+    <div class="contact-actions">
+      <a href="/feedback.html" class="contact-primary">
+        Go to Feedback Page →
+      </a>
+
+      <a href="/" class="contact-secondary">
+        Back to Home
+      </a>
+    </div>
+  </section>
+
+  <div class="contact-footer">
+    <strong>KK Studio</strong><br>
+    Free Online Creative & Productivity Tools<br>
+    Questions, suggestions and feedback are welcome.
+  </div>
+
 </main>
+
 </body>
 </html>
