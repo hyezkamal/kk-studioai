@@ -479,4 +479,66 @@ if(mode==="part"){
 args.push("-ss",String(start),"-t",String(end-start));
 }
 
-args.push("-vn","-map","0:a:0
+args.push("-vn","-map","0:a:0","-c:a",
+format==="mp3"?"libmp3lame":"pcm_s16le");
+
+if(format==="mp3"){
+args.push("-b:a","192k");
+}
+
+args.push("-y",outputName);
+
+setStatus("Extracting audio...");
+
+const result=await engine.exec(args);
+
+if(result!==0){
+throw new Error("Extraction failed. Check whether the video contains an audio track.");
+}
+
+const data=await engine.readFile(outputName);
+
+if(!data||!data.length){
+throw new Error("No audio was produced.");
+}
+
+const blob=new Blob([data],{
+type:format==="mp3"?"audio/mpeg":"audio/wav"
+});
+
+outputURL=URL.createObjectURL(blob);
+
+audio.src=outputURL;
+audio.classList.remove("vta-hidden");
+
+download.href=outputURL;
+download.download="kk-studio-audio."+format;
+download.textContent="Download "+format.toUpperCase();
+download.classList.remove("vta-hidden");
+
+progress.value=100;
+setStatus("Audio extraction complete!");
+
+}catch(error){
+console.error(error);
+setStatus("Error: "+(error&&error.message?error.message:String(error)));
+
+}finally{
+if(ffmpeg&&loaded){
+if(inputName)await ffmpeg.deleteFile(inputName).catch(()=>{});
+if(outputName)await ffmpeg.deleteFile(outputName).catch(()=>{});
+}
+extractButton.disabled=false;
+}
+});
+
+window.addEventListener("beforeunload",()=>{
+if(inputURL)URL.revokeObjectURL(inputURL);
+if(outputURL)URL.revokeObjectURL(outputURL);
+});
+
+})();
+</script>
+</body>
+</html>
+
