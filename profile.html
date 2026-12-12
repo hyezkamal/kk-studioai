@@ -1,38 +1,364 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Profile | KK Studio</title>
+<meta name="theme-color" content="#0b0818">
+<title>My Profile | KK Studio</title>
+<meta name="description" content="View your KK Studio account profile, account information and account management guidance.">
 <link rel="stylesheet" href="/assets/app.css">
+
+<style>
+:root{
+  --profile-bg:#0b0818;
+  --profile-card:#151024;
+  --profile-border:rgba(190,150,255,.17);
+  --profile-muted:#aaa2ba;
+  --profile-purple:#a855f7;
+}
+body{
+  background:var(--profile-bg);
+}
+.profile-page{
+  width:min(100% - 32px,900px);
+  margin:42px auto 70px;
+}
+.profile-heading{
+  margin-bottom:26px;
+}
+.profile-heading h1{
+  font-size:clamp(30px,6vw,42px);
+  margin:0 0 10px;
+}
+.profile-heading p{
+  color:var(--profile-muted);
+  line-height:1.7;
+  margin:0;
+}
+.profile-hero{
+  background:linear-gradient(135deg,#211438,#151024 65%,#1c1230);
+  border:1px solid var(--profile-border);
+  border-radius:23px;
+  padding:26px;
+  display:flex;
+  align-items:center;
+  gap:20px;
+  margin-bottom:22px;
+  box-shadow:0 15px 45px rgba(0,0,0,.18);
+}
+.profile-avatar{
+  width:76px;
+  height:76px;
+  flex-shrink:0;
+  border-radius:22px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#7138d8,#b45bff);
+  color:white;
+  font-size:29px;
+  font-weight:900;
+  box-shadow:0 8px 25px #8b42e744;
+}
+.profile-hero h2{
+  margin:0 0 7px;
+  font-size:23px;
+}
+.profile-hero p{
+  margin:0;
+  color:var(--profile-muted);
+  overflow-wrap:anywhere;
+}
+.profile-tag{
+  display:inline-block;
+  margin-top:11px;
+  padding:6px 11px;
+  border:1px solid #a855f744;
+  border-radius:30px;
+  color:#d5aaff;
+  font-size:12px;
+}
+.profile-card{
+  background:var(--profile-card);
+  border:1px solid var(--profile-border);
+  border-radius:20px;
+  padding:23px;
+  margin-bottom:18px;
+}
+.profile-card h3{
+  margin:0 0 10px;
+  font-size:20px;
+}
+.profile-card .intro{
+  color:var(--profile-muted);
+  line-height:1.7;
+  margin:0 0 19px;
+}
+.info-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  padding:15px 0;
+  border-top:1px solid rgba(255,255,255,.07);
+}
+.info-row span:first-child{
+  color:var(--profile-muted);
+}
+.info-row strong{
+  text-align:right;
+  overflow-wrap:anywhere;
+}
+.feature-list{
+  display:grid;
+  gap:13px;
+}
+.feature-item{
+  display:flex;
+  gap:13px;
+  align-items:flex-start;
+  line-height:1.6;
+}
+.feature-icon{
+  width:35px;
+  height:35px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  background:#a855f71c;
+  color:#d2a2ff;
+  font-size:17px;
+}
+.feature-item p{
+  margin:0;
+  color:var(--profile-muted);
+}
+.feature-item strong{
+  color:#fff;
+  display:block;
+  margin-bottom:3px;
+}
+.delete-card{
+  border-color:rgba(255,100,120,.25);
+  background:linear-gradient(135deg,#21101d,#151024);
+}
+.delete-card h3{
+  color:#ff9da9;
+}
+.delete-steps{
+  color:var(--profile-muted);
+  line-height:1.9;
+  padding-left:22px;
+}
+.delete-warning{
+  padding:14px;
+  border-radius:13px;
+  background:rgba(255,100,120,.08);
+  color:#ffb5bd;
+  line-height:1.6;
+  font-size:14px;
+  margin-top:15px;
+}
+.profile-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px 19px;
+  border-radius:12px;
+  background:linear-gradient(100deg,#7839dc,#a64cf0);
+  color:white!important;
+  text-decoration:none;
+  font-weight:700;
+  margin-top:10px;
+}
+.profile-footer{
+  text-align:center;
+  color:#817990;
+  font-size:13px;
+  line-height:1.7;
+  padding:15px 5px;
+}
+@media(max-width:520px){
+  .profile-page{margin-top:30px}
+  .profile-hero{padding:20px;gap:15px}
+  .profile-avatar{width:62px;height:62px;border-radius:18px}
+  .profile-hero h2{font-size:19px}
+  .profile-card{padding:19px}
+  .info-row{align-items:flex-start}
+}
+</style>
 </head>
+
 <body>
-<header class="topbar"><a class="brand" href="/">KK <b>Studio</b></a><a href="/settings.html" class="text-link">Settings</a></header>
-<main class="page">
-<h1>Your <span class="gradient">Profile</span></h1>
-<div class="panel">
-<p id="profile" class="muted">Loading account...</p>
-<a class="btn" href="/settings.html">Account Settings</a>
-</div>
+
+<header class="topbar">
+  <a class="brand" href="/">KK <b>Studio</b></a>
+  <a href="/settings.html" class="text-link">Settings</a>
+</header>
+
+<main class="profile-page">
+
+  <section class="profile-heading">
+    <h1>Your <span class="gradient">Profile</span></h1>
+    <p>Welcome to your KK Studio account. Manage your account information and learn about your profile.</p>
+  </section>
+
+  <section class="profile-hero">
+    <div class="profile-avatar" id="avatar">K</div>
+    <div>
+      <h2 id="profileName">KK Studio Member</h2>
+      <p id="profileEmail">Loading account information...</p>
+      <span class="profile-tag" id="accountStatus">Checking account</span>
+    </div>
+  </section>
+
+  <section class="profile-card">
+    <h3>Account Overview</h3>
+    <p class="intro">Here is the basic information connected to your KK Studio account.</p>
+
+    <div class="info-row">
+      <span>Account name</span>
+      <strong id="accountName">KK Studio Member</strong>
+    </div>
+
+    <div class="info-row">
+      <span>Email address</span>
+      <strong id="accountEmail">Loading...</strong>
+    </div>
+
+    <div class="info-row">
+      <span>Account status</span>
+      <strong id="accountStatusText">Checking...</strong>
+    </div>
+
+    <div class="info-row">
+      <span>Website</span>
+      <strong>KK Studio</strong>
+    </div>
+  </section>
+
+  <section class="profile-card">
+    <h3>About Your Profile</h3>
+    <p class="intro">
+      Your profile is connected to your KK Studio account. It helps identify your account when you sign in.
+    </p>
+
+    <div class="feature-list">
+
+      <div class="feature-item">
+        <div class="feature-icon">👤</div>
+        <div>
+          <strong>Your Account</strong>
+          <p>Your registered email address is displayed in your profile.</p>
+        </div>
+      </div>
+
+      <div class="feature-item">
+        <div class="feature-icon">🔐</div>
+        <div>
+          <strong>Account Security</strong>
+          <p>Keep your login details private. Never share your password with anyone.</p>
+        </div>
+      </div>
+
+      <div class="feature-item">
+        <div class="feature-icon">⚙️</div>
+        <div>
+          <strong>Account Management</strong>
+          <p>Visit Settings to access the account options available on KK Studio.</p>
+        </div>
+      </div>
+
+      <div class="feature-item">
+        <div class="feature-icon">🛠️</div>
+        <div>
+          <strong>Creative Tools</strong>
+          <p>Explore the available KK Studio tools for your creative and everyday tasks.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="profile-card">
+    <h3>Need to Update Something?</h3>
+    <p class="intro">
+      To manage your account, visit the Settings page. You can check the available account options there.
+    </p>
+    <a class="profile-link" href="/settings.html">Open Settings</a>
+  </section>
+
+  <section class="profile-card delete-card">
+    <h3>Delete Your Account</h3>
+    <p class="intro">
+      If you no longer want to use your KK Studio account, you can find the account deletion option in Settings.
+    </p>
+
+    <ol class="delete-steps">
+      <li>Open the Settings page.</li>
+      <li>Scroll down to the bottom of the page.</li>
+      <li>Find the Delete Account section.</li>
+      <li>Type <strong>DELETE</strong> in the confirmation field.</li>
+      <li>Read the confirmation carefully before proceeding.</li>
+    </ol>
+
+    <div class="delete-warning">
+      <strong>Important:</strong> Account deletion may permanently remove your account and associated account data. Make sure you understand the consequences before confirming.
+    </div>
+
+    <a class="profile-link" href="/settings.html">Go to Settings</a>
+  </section>
+
+  <div class="profile-footer">
+    KK Studio · Your creative space<br>
+    Thank you for being a part of KK Studio.
+  </div>
+
 </main>
+
 <script src="/assets/app.js"></script>
 <script>
 fetch("/api/me",{credentials:"include"})
-.then(r=>r.json())
-.then(d=>{
-  document.querySelector("#profile").textContent=d.user
-    ?"Email: "+d.user.email
-    :"You are not logged in. Public tools are still available.";
-  if(!d.user){
-    document.querySelector(".panel").insertAdjacentHTML(
-      "beforeend",
-      ' <p><a class="text-link" href="/auth.html">Login / Sign up</a></p>'
-    );
+.then(response=>{
+  if(!response.ok) throw new Error("Account request failed");
+  return response.json();
+})
+.then(data=>{
+  const user=data.user;
+
+  if(user){
+    const email=user.email || "Email unavailable";
+    const initial=email.charAt(0).toUpperCase();
+
+    document.querySelector("#avatar").textContent=initial;
+    document.querySelector("#profileName").textContent="KK Studio Member";
+    document.querySelector("#profileEmail").textContent=email;
+    document.querySelector("#accountName").textContent="KK Studio Member";
+    document.querySelector("#accountEmail").textContent=email;
+    document.querySelector("#accountStatus").textContent="Active Account";
+    document.querySelector("#accountStatusText").textContent="Logged in";
+  }else{
+    document.querySelector("#avatar").textContent="?";
+    document.querySelector("#profileName").textContent="Guest User";
+    document.querySelector("#profileEmail").textContent="You are not logged in.";
+    document.querySelector("#accountName").textContent="Guest";
+    document.querySelector("#accountEmail").textContent="Not available";
+    document.querySelector("#accountStatus").textContent="Guest";
+    document.querySelector("#accountStatusText").textContent="Not logged in";
+
+    const notice=document.createElement("p");
+    notice.className="intro";
+    notice.innerHTML='You can still explore public tools. <a class="text-link" href="/auth.html">Login / Sign up</a>';
+    document.querySelector(".profile-card").appendChild(notice);
   }
 })
 .catch(()=>{
-  document.querySelector("#profile").textContent="Could not load profile.";
+  document.querySelector("#profileEmail").textContent="Could not load account information.";
+  document.querySelector("#accountEmail").textContent="Unavailable";
+  document.querySelector("#accountStatus").textContent="Unable to verify";
+  document.querySelector("#accountStatusText").textContent="Unknown";
 });
 </script>
+
 </body>
 </html>
