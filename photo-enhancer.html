@@ -5,1049 +5,820 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090711">
 
-<title>Free Photo Enhancer Online | Improve Photo Quality - KK Studio</title>
-<meta name="description" content="Enhance photos online for free with KK Studio. Adjust brightness, contrast, saturation, warmth, sharpness, vibrance, highlights and shadows. Preview and download your edited photo.">
-<meta name="keywords" content="free photo enhancer, online photo editor, enhance photo online, photo brightness editor, image contrast adjustment, photo sharpness, image saturation, photo editing tool">
+<title>Free Online Photo Enhancer – Edit & Improve Images | KK Studio</title>
+<meta name="description" content="Enhance photos online for free with KK Studio. Adjust brightness, contrast, saturation, warmth, sharpness, vibrance, highlights and shadows. Preview and download enhanced photos in JPG, PNG and WebP.">
+<meta name="keywords" content="free photo enhancer, online photo editor, enhance images online, photo brightness editor, image sharpness tool, photo colour adjustment, free image enhancer">
 <meta name="robots" content="index, follow">
-<meta name="author" content="KK Studio">
-
-<link rel="canonical" href="https://kk-studioai.toolsandupgrade.workers.dev/photo-enhancer.html">
-
 <meta property="og:type" content="website">
-<meta property="og:title" content="Free Photo Enhancer Online | KK Studio">
-<meta property="og:description" content="Improve your photos with easy online editing controls. Adjust brightness, contrast, colours and more with KK Studio.">
-<meta property="og:url" content="https://kk-studioai.toolsandupgrade.workers.dev/photo-enhancer.html">
+<meta property="og:title" content="Free Online Photo Enhancer | KK Studio">
+<meta property="og:description" content="Improve your photos with free online editing controls and download enhanced images.">
 <meta property="og:site_name" content="KK Studio">
 
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Free Photo Enhancer Online | KK Studio">
-<meta name="twitter:description" content="Enhance your photos with free and easy online editing tools.">
-
+<link rel="canonical" href="https://kk-studioai.toolsandupgrade.workers.dev/photo-enhancer.html">
 <link rel="stylesheet" href="/assets/app.css">
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "KK Studio Photo Enhancer",
-  "url": "https://kk-studioai.toolsandupgrade.workers.dev/photo-enhancer.html",
-  "applicationCategory": "MultimediaApplication",
-  "operatingSystem": "Any",
-  "description": "A free online photo enhancement tool for adjusting brightness, contrast, saturation, warmth, sharpness, vibrance, highlights and shadows.",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "INR"
-  },
-  "browserRequirements": "Requires a modern web browser with JavaScript enabled."
-}
-</script>
-
 <style>
-:root{
-  --pe-bg:#090711;
-  --pe-panel:#100d1c;
-  --pe-panel2:#151024;
-  --pe-border:rgba(168,85,247,.24);
-  --pe-purple:#a855f7;
-  --pe-light:#c084fc;
-  --pe-muted:#aaa2b9;
-}
-
 *{box-sizing:border-box}
 
-html{
-  width:100%;
-  overflow-x:hidden;
-  scroll-behavior:smooth;
-}
-
 body{
-  width:100%;
-  max-width:100%;
-  overflow-x:hidden;
-  background:var(--pe-bg);
+ overflow-x:hidden;
 }
 
-.page{
-  width:100%;
-  max-width:1100px;
-  margin:0 auto;
-  padding:20px;
-  min-width:0;
+.photo-page{
+ width:100%;
+ max-width:1500px;
+ margin:0 auto;
+ padding:18px 22px 50px;
 }
 
-.pe-container{
-  width:100%;
-  max-width:100%;
-  min-width:0;
-  overflow:hidden;
+.photo-heading{
+ text-align:center;
+ max-width:850px;
+ margin:15px auto 28px;
 }
 
-.pe-hero{
-  text-align:center;
-  padding:25px 12px 20px;
+.photo-heading h1{
+ font-size:clamp(26px,4vw,38px);
+ margin:10px 0;
 }
 
-.pe-eyebrow{
-  color:#c084fc;
-  font-size:12px;
-  font-weight:800;
-  letter-spacing:2px;
-  margin:0 0 12px;
+.photo-heading h1 span{
+ background:linear-gradient(90deg,#c084fc,#e879f9);
+ -webkit-background-clip:text;
+ background-clip:text;
+ color:transparent;
 }
 
-.pe-hero h1{
-  font-size:clamp(28px,5vw,42px);
-  line-height:1.15;
-  margin:0 0 12px;
-  overflow-wrap:anywhere;
+.photo-heading p{
+ color:#aaa2b9;
+ line-height:1.8;
+ font-size:14px;
 }
 
-.pe-gradient{
-  background:linear-gradient(90deg,#c084fc,#8b5cf6,#ec4899);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
+.enhancer-shell{
+ width:100%;
+ background:linear-gradient(145deg,#151023,#0d0a17);
+ border:1px solid rgba(168,85,247,.28);
+ border-radius:20px;
+ padding:20px;
+ box-shadow:0 15px 50px rgba(0,0,0,.25);
 }
 
-.pe-hero p{
-  max-width:680px;
-  margin:0 auto;
-  line-height:1.8;
+.upload-area{
+ position:relative;
+ width:100%;
+ min-height:115px;
+ border:1.5px dashed rgba(192,132,252,.65);
+ background:rgba(168,85,247,.055);
+ border-radius:15px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:20px;
+ margin-bottom:18px;
+ cursor:pointer;
+ transition:border-color .2s,background .2s;
 }
 
-.pe-panel{
-  background:linear-gradient(145deg,#151024,#0e0b18);
-  border:1px solid var(--pe-border);
-  border-radius:20px;
-  padding:22px;
-  width:100%;
-  min-width:0;
-  box-shadow:0 12px 40px rgba(0,0,0,.22);
+.upload-area:active,
+.upload-area:hover{
+ border-color:#d8a4ff;
+ background:rgba(168,85,247,.12);
 }
 
-.pe-upload{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  width:100%;
-  min-height:175px;
-  padding:24px 15px;
-  border:2px dashed rgba(168,85,247,.55);
-  border-radius:17px;
-  background:rgba(168,85,247,.07);
-  cursor:pointer;
-  transition:.2s ease;
+.upload-area input{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ opacity:0;
+ cursor:pointer;
 }
 
-.pe-upload:hover{
-  background:rgba(168,85,247,.13);
-  border-color:#c084fc;
-  transform:translateY(-2px);
+.upload-content strong{
+ display:block;
+ color:#fff;
+ font-size:15px;
+ margin:7px 0;
 }
 
-.pe-upload-icon{
-  font-size:38px;
-  margin-bottom:10px;
+.upload-content span{
+ display:block;
+ color:#a69bb5;
+ font-size:12px;
+ line-height:1.6;
 }
 
-.pe-upload strong{
-  font-size:17px;
-  color:#fff;
-}
-
-.pe-upload span{
-  font-size:13px;
-  color:var(--pe-muted);
-  margin-top:7px;
-  line-height:1.6;
-}
-
-#photoFile{
-  position:absolute;
-  width:1px;
-  height:1px;
-  opacity:0;
-  overflow:hidden;
-}
-
-#photoFile:focus-visible + .pe-upload{
-  outline:2px solid #c084fc;
-  outline-offset:4px;
-}
-
-.pe-small-note{
-  font-size:12px;
-  color:var(--pe-muted);
-  text-align:center;
-  line-height:1.6;
-  margin:12px 0 0;
+.upload-icon{
+ font-size:27px;
 }
 
 .enhance-layout{
-  display:grid;
-  grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
-  gap:18px;
-  margin-top:22px;
-  align-items:start;
-  width:100%;
-  min-width:0;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ gap:18px;
+ align-items:stretch;
+ width:100%;
 }
 
 .preview-panel,
 .edit-panel{
-  background:var(--pe-panel);
-  border:1px solid var(--pe-border);
-  border-radius:16px;
-  padding:17px;
-  min-width:0;
-  width:100%;
+ min-width:0;
+ background:#0b0913;
+ border:1px solid rgba(168,85,247,.2);
+ border-radius:16px;
+ padding:16px;
 }
 
-.preview-panel{background:#080710}
+.preview-panel{
+ display:flex;
+ flex-direction:column;
+}
 
 .section-title{
-  font-size:17px;
-  margin:0 0 15px;
-  color:#fff;
+ font-size:17px;
+ font-weight:700;
+ margin:0 0 15px;
+ color:#fff;
 }
 
 .preview-stage{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:100%;
-  min-height:260px;
-  max-height:480px;
-  padding:10px;
-  border-radius:13px;
-  background:
-    linear-gradient(45deg,#151222 25%,transparent 25%),
-    linear-gradient(-45deg,#151222 25%,transparent 25%),
-    linear-gradient(45deg,transparent 75%,#151222 75%),
-    linear-gradient(-45deg,transparent 75%,#151222 75%);
-  background-size:20px 20px;
-  background-position:0 0,0 10px,10px -10px,-10px 0;
-  overflow:hidden;
+ flex:1;
+ min-height:300px;
+ max-height:550px;
+ width:100%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:
+ linear-gradient(45deg,#171322 25%,transparent 25%),
+ linear-gradient(-45deg,#171322 25%,transparent 25%),
+ linear-gradient(45deg,transparent 75%,#171322 75%),
+ linear-gradient(-45deg,transparent 75%,#171322 75%);
+ background-size:22px 22px;
+ background-position:0 0,0 11px,11px -11px,-11px 0;
+ border-radius:12px;
+ overflow:hidden;
 }
 
 .enhancer-preview{
-  width:100%;
-  max-width:100%;
-  max-height:450px;
-  height:auto;
-  object-fit:contain;
-  display:block;
-  border-radius:10px;
+ display:block;
+ width:100%;
+ height:100%;
+ max-height:530px;
+ object-fit:contain;
+ border-radius:10px;
 }
 
-.pe-preview-note{
-  color:var(--pe-muted);
-  font-size:13px;
-  text-align:center;
-  line-height:1.7;
-  padding:20px 8px;
+.preview-placeholder{
+ color:#91869f;
+ text-align:center;
+ padding:25px;
+ font-size:13px;
+ line-height:1.8;
 }
 
-.field-label{
-  display:block;
-  font-size:13px;
-  font-weight:700;
-  color:#e9ddf8;
-  margin:17px 0 8px;
+.preview-placeholder strong{
+ display:block;
+ color:#e5d5f5;
+ font-size:15px;
+ margin-bottom:5px;
+}
+
+.preview-note{
+ color:#8f849d;
+ font-size:11px;
+ text-align:center;
+ margin-top:12px;
+}
+
+.edit-panel{
+ display:flex;
+ flex-direction:column;
+}
+
+.preset-label{
+ display:block;
+ font-size:12px;
+ color:#cfc3dc;
+ margin-bottom:7px;
 }
 
 .tool-select{
-  display:block;
-  width:100%;
-  max-width:100%;
-  min-width:0;
-  padding:13px 12px;
-  border-radius:11px;
-  background:var(--pe-panel2);
-  color:#fff;
-  border:1px solid #49365f;
-  margin:8px 0 14px;
-  font-size:14px;
+ width:100%;
+ min-width:0;
+ padding:12px 13px;
+ border-radius:10px;
+ background:#171223;
+ color:#fff;
+ border:1px solid #49365f;
+ margin:0 0 15px;
+ outline:none;
+ font-size:13px;
+}
+
+.tool-select:focus{
+ border-color:#b56aff;
+ box-shadow:0 0 0 3px rgba(168,85,247,.12);
 }
 
 .adjustment{
-  margin:19px 0;
-  width:100%;
-  min-width:0;
+ background:#151120;
+ border:1px solid rgba(255,255,255,.035);
+ border-radius:11px;
+ padding:12px 13px;
+ margin:0 0 10px;
 }
 
 .adjustment label{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  font-size:13px;
-  color:#eee7f7;
-  margin-bottom:11px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ font-size:12px;
+ color:#e5ddec;
+ margin-bottom:11px;
 }
 
 .adjustment output{
-  color:var(--pe-light);
-  font-weight:800;
-  white-space:nowrap;
-  font-variant-numeric:tabular-nums;
+ color:#c084fc;
+ font-weight:700;
+ white-space:nowrap;
+ font-variant-numeric:tabular-nums;
 }
 
 .adjustment input[type="range"]{
-  display:block;
-  width:100%;
-  max-width:100%;
-  height:8px;
-  margin:12px 0;
-  accent-color:var(--pe-purple);
-  cursor:pointer;
-  touch-action:pan-y;
+ display:block;
+ width:100%;
+ height:24px;
+ margin:0;
+ padding:0;
+ cursor:pointer;
+ accent-color:#ad55f5;
+ background:transparent;
+ touch-action:pan-y;
+}
+
+.adjustment input[type="range"]::-webkit-slider-runnable-track{
+ height:6px;
+ border-radius:20px;
+ background:linear-gradient(90deg,#8b3cf0,#d18aff);
+}
+
+.adjustment input[type="range"]::-webkit-slider-thumb{
+ -webkit-appearance:none;
+ appearance:none;
+ width:17px;
+ height:17px;
+ margin-top:-5.5px;
+ border-radius:50%;
+ background:#d5a1ff;
+ border:2px solid #fff;
+ box-shadow:0 0 9px rgba(192,132,252,.65);
+}
+
+.adjustment input[type="range"]::-moz-range-track{
+ height:6px;
+ border-radius:20px;
+ background:linear-gradient(90deg,#8b3cf0,#d18aff);
+}
+
+.adjustment input[type="range"]::-moz-range-thumb{
+ width:15px;
+ height:15px;
+ border-radius:50%;
+ background:#d5a1ff;
+ border:2px solid #fff;
+ box-shadow:0 0 9px rgba(192,132,252,.65);
 }
 
 .bottom-actions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  margin-top:19px;
-  width:100%;
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;
+ margin-top:18px;
 }
 
-.bottom-actions>*{
-  flex:1 1 140px;
-  min-width:0;
+.bottom-actions button{
+ min-width:0;
+ width:100%;
 }
 
-.pe-panel button,
-.pe-panel a{max-width:100%}
-
-.pe-panel .full-width{
-  display:block;
-  width:100%;
-  text-align:center;
-  margin-top:12px;
+.photo-format-area{
+ margin-top:17px;
 }
 
-.status{
-  min-height:24px;
-  margin-top:16px;
-  font-size:13px;
-  line-height:1.6;
-  overflow-wrap:anywhere;
+.photo-format-area label{
+ display:block;
+ font-size:12px;
+ margin-bottom:8px;
+ color:#d4c9df;
 }
 
-.pe-content{
-  margin-top:26px;
-  display:grid;
-  gap:18px;
+.photo-save{
+ margin-top:10px;
 }
 
-.pe-info-card{
-  background:var(--pe-panel);
-  border:1px solid var(--pe-border);
-  border-radius:17px;
-  padding:22px;
-  min-width:0;
+.photo-download{
+ display:block;
+ text-align:center;
+ margin-top:10px;
 }
 
-.pe-info-card h2{
-  font-size:21px;
-  line-height:1.35;
-  margin:0 0 13px;
-  color:#fff;
+.photo-status{
+ color:#c4a4e5;
+ font-size:12px;
+ margin-top:15px;
+ min-height:20px;
+ line-height:1.6;
 }
 
-.pe-info-card h3{
-  font-size:16px;
-  line-height:1.4;
-  color:#e9d5ff;
-  margin:19px 0 8px;
+[hidden]{
+ display:none!important;
 }
 
-.pe-info-card p{
-  font-size:14px;
-  line-height:1.85;
-  color:#c3bacf;
-  margin:9px 0;
-  overflow-wrap:anywhere;
+/* INFORMATION SECTIONS */
+
+.photo-info{
+ margin-top:22px;
+ padding:22px;
+ border:1px solid rgba(168,85,247,.17);
+ border-radius:16px;
+ background:#100d1b;
 }
 
-.pe-info-card ul,
-.pe-info-card ol{
-  padding-left:21px;
-  margin:12px 0;
-  color:#c3bacf;
+.photo-info h2{
+ font-size:21px;
+ margin:0 0 13px;
+ color:#fff;
 }
 
-.pe-info-card li{
-  font-size:14px;
-  line-height:1.8;
-  margin:7px 0;
+.photo-info h3{
+ font-size:16px;
+ margin:19px 0 8px;
+ color:#e5d5f5;
 }
 
-.pe-feature-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-  margin-top:15px;
+.photo-info p,
+.photo-info li{
+ font-size:13px;
+ line-height:1.9;
+ color:#b8afc3;
 }
 
-.pe-feature{
-  background:rgba(168,85,247,.07);
-  border:1px solid rgba(168,85,247,.16);
-  border-radius:13px;
-  padding:14px;
-  min-width:0;
+.photo-info ul{
+ padding-left:20px;
 }
 
-.pe-feature strong{
-  display:block;
-  color:#e9d5ff;
-  font-size:14px;
-  margin-bottom:6px;
+.photo-info li{
+ margin:5px 0;
 }
 
-.pe-feature p{
-  font-size:13px;
-  margin:0;
-  line-height:1.7;
+.info-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;
+ margin-top:15px;
 }
 
-.pe-faq{
-  padding:14px 0;
-  border-bottom:1px solid rgba(168,85,247,.15);
+.info-card{
+ background:#171223;
+ border:1px solid rgba(168,85,247,.15);
+ border-radius:12px;
+ padding:15px;
+ min-width:0;
 }
 
-.pe-faq:last-child{
-  border-bottom:0;
-  padding-bottom:0;
+.info-card h3{
+ margin:0 0 7px;
+ font-size:14px;
 }
 
-.pe-faq h3{
-  margin:0 0 7px;
-  font-size:15px;
+.info-card p{
+ margin:0;
+ font-size:12px;
 }
 
-.pe-faq p{margin:0}
-
-.pe-related-links{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  margin-top:14px;
-}
-
-.pe-related-links a{
-  display:inline-block;
-  padding:10px 13px;
-  border:1px solid var(--pe-border);
-  border-radius:10px;
-  color:#d8b4fe;
-  text-decoration:none;
-  font-size:13px;
-}
-
-.pe-related-links a:hover{
-  background:rgba(168,85,247,.12);
-}
-
-.pe-bottom-note{
-  text-align:center;
-  color:var(--pe-muted);
-  font-size:12px;
-  line-height:1.7;
-  padding:15px 5px;
+.photo-disclaimer{
+ border-left:3px solid #a855f7;
+ padding:10px 14px;
+ background:rgba(168,85,247,.06);
+ border-radius:5px;
 }
 
 @media(max-width:700px){
-  .page{padding:13px}
-  .pe-hero{padding:20px 5px 17px}
-  .pe-panel{padding:15px;border-radius:16px}
+ .photo-page{
+  padding:12px 10px 35px;
+ }
 
-  .enhance-layout{
-    grid-template-columns:minmax(0,1fr);
-    gap:13px;
-  }
+ .photo-heading{
+  margin:12px auto 20px;
+ }
 
-  .preview-panel,
-  .edit-panel{padding:13px}
+ .photo-heading p{
+  font-size:12px;
+ }
 
-  .preview-stage{
-    min-height:210px;
-    max-height:380px;
-  }
+ .enhancer-shell{
+  padding:12px;
+  border-radius:15px;
+ }
 
-  .enhancer-preview{max-height:350px}
-  .section-title{font-size:16px}
-  .adjustment{margin:18px 0}
-  .adjustment label{font-size:13px}
+ .enhance-layout{
+  grid-template-columns:minmax(0,0.95fr) minmax(0,1.05fr);
+  gap:9px;
+  align-items:stretch;
+ }
 
-  .adjustment input[type="range"]{
-    height:10px;
-    margin:15px 0;
-  }
+ .preview-panel,
+ .edit-panel{
+  padding:10px;
+  border-radius:12px;
+ }
 
-  .bottom-actions{
-    display:grid;
-    grid-template-columns:1fr;
-  }
+ .section-title{
+  font-size:13px;
+  margin-bottom:11px;
+ }
 
-  .bottom-actions>*{
-    width:100%;
-    min-width:0;
-  }
+ .preview-stage{
+  min-height:230px;
+  max-height:420px;
+ }
 
-  .pe-info-card{padding:17px}
-  .pe-info-card h2{font-size:19px}
+ .enhancer-preview{
+  max-height:410px;
+ }
+
+ .adjustment{
+  padding:9px 8px;
+  margin-bottom:8px;
+ }
+
+ .adjustment label{
+  font-size:10px;
+  margin-bottom:8px;
+ }
+
+ .adjustment input[type="range"]{
+  height:25px;
+ }
+
+ .tool-select{
+  padding:10px 7px;
+  font-size:11px;
+ }
+
+ .bottom-actions{
+  gap:7px;
+ }
+
+ .bottom-actions button{
+  font-size:11px;
+  padding:10px 5px;
+ }
+
+ .upload-area{
+  min-height:100px;
+  padding:13px;
+ }
+
+ .info-grid{
+  grid-template-columns:1fr;
+ }
+
+ .photo-info{
+  padding:16px;
+ }
 }
 
-@media(max-width:380px){
-  .page{padding:10px}
-  .pe-panel{padding:12px}
-  .pe-feature-grid{grid-template-columns:1fr}
-  .pe-upload{min-height:155px;padding:18px 10px}
-  .pe-hero h1{font-size:28px}
+@media(max-width:360px){
+ .photo-page{
+  padding-left:6px;
+  padding-right:6px;
+ }
+
+ .enhancer-shell{
+  padding:8px;
+ }
+
+ .enhance-layout{
+  gap:6px;
+ }
+
+ .preview-panel,
+ .edit-panel{
+  padding:7px;
+ }
+
+ .adjustment{
+  padding:8px 6px;
+ }
+
+ .adjustment label{
+  font-size:9px;
+ }
 }
 </style>
 </head>
 
 <body>
 
-<main class="page pe-container">
+<main class="photo-page">
 
 <a class="back-link" href="/index.html">← Back to Home</a>
 
-<section class="pe-hero">
-  <p class="pe-eyebrow">KK STUDIO · FREE ONLINE TOOL</p>
-  <h1>Free Online <span class="pe-gradient">Photo Enhancer</span></h1>
-  <p class="muted">
-    Improve the appearance of your photos with simple editing controls.
-    Adjust lighting, colours, contrast and sharpness, preview your changes
-    and prepare an enhanced image for download.
-  </p>
-</section>
-
-<section class="panel pe-panel">
-
-  <div id="photoEditor" hidden>
-
-    <div class="enhance-layout">
-
-      <div class="preview-panel">
-        <h2 class="section-title">Photo Preview</h2>
-
-        <div class="preview-stage">
-          <canvas
-            id="photoPreview"
-            class="enhancer-preview"
-            hidden
-            aria-label="Enhanced photo preview">
-          </canvas>
-
-          <p class="pe-preview-note" id="pePreviewNote">
-            Your selected photo preview will appear here.
-          </p>
-        </div>
-
-        <p class="pe-small-note">
-          Preview your adjustments before preparing the final download.
-        </p>
-      </div>
-
-      <div class="edit-panel">
-        <h2 class="section-title">Editing Tools</h2>
-
-        <label class="field-label" for="photoPreset">Choose a Preset</label>
-
-        <select id="photoPreset" class="tool-select">
-          <option value="custom">Custom</option>
-          <option value="auto">Auto Improve</option>
-          <option value="natural">Natural</option>
-          <option value="vivid">Vivid Colours</option>
-          <option value="portrait">Portrait</option>
-          <option value="bright">Bright Photo</option>
-          <option value="warm">Warm Look</option>
-        </select>
-
-        <div class="adjustment">
-          <label for="photoBrightness">
-            <span>Brightness</span>
-            <output id="photoBrightnessValue">100%</output>
-          </label>
-          <input id="photoBrightness" type="range" min="40" max="180" value="100">
-        </div>
-
-        <div class="adjustment">
-          <label for="photoContrast">
-            <span>Contrast</span>
-            <output id="photoContrastValue">100%</output>
-          </label>
-          <input id="photoContrast" type="range" min="40" max="180" value="100">
-        </div>
-
-        <div class="adjustment">
-          <label for="photoSaturation">
-            <span>Saturation</span>
-            <output id="photoSaturationValue">100%</output>
-          </label>
-          <input id="photoSaturation" type="range" min="0" max="200" value="100">
-        </div>
-
-        <div class="adjustment">
-          <label for="photoWarmth">
-            <span>Warmth</span>
-            <output id="photoWarmthValue">0</output>
-          </label>
-          <input id="photoWarmth" type="range" min="-50" max="50" value="0">
-        </div>
-
-        <div class="adjustment">
-          <label for="photoSharpness">
-            <span>Sharpness</span>
-            <output id="photoSharpnessValue">0</output>
-          </label>
-          <input id="photoSharpness" type="range" min="0" max="100" value="0">
-        </div>
-
-        <div class="adjustment">
-          <label for="photoVibrance">
-            <span>Vibrance</span>
-            <output id="photoVibranceValue">0</output>
-          </label>
-          <input id="photoVibrance" type="range" min="-100" max="100" value="0">
-        </div>
-
-        <div class="adjustment">
-          <label for="photoHighlights">
-            <span>Highlights</span>
-            <output id="photoHighlightsValue">0</output>
-          </label>
-          <input id="photoHighlights" type="range" min="-100" max="100" value="0">
-        </div>
-
-        <div class="adjustment">
-          <label for="photoShadows">
-            <span>Shadows</span>
-            <output id="photoShadowsValue">0</output>
-          </label>
-          <input id="photoShadows" type="range" min="-100" max="100" value="0">
-        </div>
-      </div>
-
-    </div>
-
-    <div class="bottom-actions">
-      <button class="button" id="photoAuto" type="button">Auto Improve</button>
-      <button class="button secondary" id="photoBefore" type="button">Show Original</button>
-      <button class="button secondary" id="photoReset" type="button">Reset</button>
-    </div>
-
-    <label class="field-label" for="photoFormat">Download Format</label>
-
-    <select id="photoFormat" class="tool-select">
-      <option value="image/jpeg">JPG</option>
-      <option value="image/png">PNG</option>
-      <option value="image/webp">WebP</option>
-    </select>
-
-    <button class="button primary full-width" id="photoSave" type="button">
-      Apply &amp; Prepare Download
-    </button>
-
-    <a class="button download-button full-width" id="photoDownload" hidden>
-      Download Enhanced Photo
-    </a>
-
-  </div>
-
-  <div id="peUploadArea">
-    <input
-      id="photoFile"
-      type="file"
-      accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/*">
-
-    <label class="pe-upload" for="photoFile">
-      <span class="pe-upload-icon">📷</span>
-      <strong>Choose a Photo to Enhance</strong>
-      <span>Tap here to browse and select an image from your device.</span>
-      <span>Supported formats depend on your browser.</span>
-    </label>
-
-    <p class="pe-small-note">
-      Select an image to open the editing workspace.
-    </p>
-  </div>
-
-  <p class="status" id="photoStatus" aria-live="polite">
-    Choose a photo to begin.
-  </p>
-
-</section>
-
-<section class="pe-content">
-
-  <article class="pe-info-card">
-    <h2>Enhance Your Photos Online with KK Studio</h2>
-
-    <p>
-      A photo can sometimes look darker, flatter or less colourful than
-      expected. Lighting conditions, camera settings and the environment
-      can all affect the final appearance of an image. KK Studio's Photo
-      Enhancer gives you simple controls to make adjustments and improve
-      how your photos look.
-    </p>
-
-    <p>
-      You can change brightness, contrast, saturation, warmth, sharpness,
-      vibrance, highlights and shadows. The preview helps you review your
-      changes before preparing the edited image for download.
-    </p>
-
-    <p>
-      The tool is designed for everyday photo adjustments and is suitable
-      for personal pictures, social media images, product photos and other
-      general image-editing tasks.
-    </p>
-  </article>
-
-  <article class="pe-info-card">
-    <h2>Photo Enhancer Features</h2>
-
-    <div class="pe-feature-grid">
-
-      <div class="pe-feature">
-        <strong>☀️ Brightness</strong>
-        <p>Adjust the overall lightness or darkness of your photo.</p>
-      </div>
-
-      <div class="pe-feature">
-        <strong>◐ Contrast</strong>
-        <p>Change the difference between lighter and darker areas.</p>
-      </div>
-
-      <div class="pe-feature">
-        <strong>🎨 Saturation</strong>
-        <p>Make colours appear more vivid or more subtle.</p>
-      </div>
-
-      <div class="pe-feature">
-        <strong>🌅 Warmth</strong>
-        <p>Adjust the warm or cool colour appearance of an image.</p>
-      </div>
-
-      <div class="pe-feature">
-        <strong>✨ Sharpness</strong>
-        <p>Adjust the appearance of image edges and fine details.</p>
-      </div>
-
-      <div class="pe-feature">
-        <strong>🌈 Vibrance</strong>
-        <p>Adjust colour intensity for a different overall look.</p>
-      </div>
-
-      <div class="pe-feature">
-        <strong>☁️ Highlights</strong>
-        <p>Adjust the brighter areas of your photo.</p>
-      </div>
-
-      <div class="pe-feature">
-        <strong>🌑 Shadows</strong>
-        <p>Adjust the darker areas to change the image's appearance.</p>
-      </div>
-
-    </div>
-  </article>
-
-  <article class="pe-info-card">
-    <h2>How to Use the Photo Enhancer</h2>
-
-    <p>Follow these simple steps to edit a photo using KK Studio:</p>
-
-    <ol>
-      <li>
-        <strong>Choose your photo:</strong>
-        Tap the upload area and select an image from your device.
-      </li>
-      <li>
-        <strong>Open the editing workspace:</strong>
-        Your selected image will appear in the preview area.
-      </li>
-      <li>
-        <strong>Select a preset:</strong>
-        Try Natural, Vivid Colours, Portrait or Warm Look as a starting point.
-      </li>
-      <li>
-        <strong>Adjust the image:</strong>
-        Use the sliders to change brightness, contrast, saturation,
-        warmth and other available settings.
-      </li>
-      <li>
-        <strong>Compare your changes:</strong>
-        Use Show Original to compare the original image with your edits.
-      </li>
-      <li>
-        <strong>Reset if needed:</strong>
-        Use Reset to return the editing controls to their default values.
-      </li>
-      <li>
-        <strong>Choose a format:</strong>
-        Select JPG, PNG or WebP from the download format menu.
-      </li>
-      <li>
-        <strong>Prepare and download:</strong>
-        Tap Apply &amp; Prepare Download and then use the download link
-        when it becomes available.
-      </li>
-    </ol>
-  </article>
-
-  <article class="pe-info-card">
-    <h2>Understanding Photo Editing Adjustments</h2>
-
-    <h3>Brightness and Contrast</h3>
-    <p>
-      Brightness changes the overall light level of an image. Contrast
-      changes how strongly light and dark areas stand apart. If a photo
-      looks too dark, try a small brightness adjustment first. Then
-      fine-tune contrast if the image needs more definition.
-    </p>
-
-    <h3>Saturation and Vibrance</h3>
-    <p>
-      Saturation affects the intensity of colours across the image.
-      Vibrance is another colour adjustment that can help change the
-      overall colour appearance. Small changes often produce a more
-      balanced result than extreme settings.
-    </p>
-
-    <h3>Warmth</h3>
-    <p>
-      Warmth changes the colour temperature appearance. A warmer look
-      can give an image a golden tone, while a cooler adjustment can
-      create a different atmosphere.
-    </p>
-
-    <h3>Sharpness</h3>
-    <p>
-      Sharpness changes how defined edges and details appear. It does
-      not guarantee recovery of details that were never captured in
-      the original image.
-    </p>
-
-    <h3>Highlights and Shadows</h3>
-    <p>
-      Highlights refer to the brighter areas of an image, while shadows
-      refer to its darker areas. Adjusting them can help change the
-      balance between bright and dark parts of a photograph.
-    </p>
-  </article>
-
-  <article class="pe-info-card">
-    <h2>Tips for Better Photo Editing Results</h2>
-
-    <ul>
-      <li>Start with small adjustments instead of moving every slider to its maximum.</li>
-      <li>Check the complete image after changing brightness or contrast.</li>
-      <li>Avoid excessive saturation if you want natural-looking colours.</li>
-      <li>Use warmth carefully so that skin tones and other colours remain balanced.</li>
-      <li>Compare your edited image with the original before downloading.</li>
-      <li>Keep a copy of your original image in case you want to edit it again.</li>
-      <li>Use a high-quality original image when possible.</li>
-      <li>Choose the output format according to how you plan to use the image.</li>
-    </ul>
-  </article>
-
-  <article class="pe-info-card">
-    <h2>Which Image Format Should You Choose?</h2>
-
-    <h3>JPG / JPEG</h3>
-    <p>
-      JPG is commonly used for photographs and everyday image sharing.
-      It can produce smaller files, although it uses lossy compression.
-    </p>
-
-    <h3>PNG</h3>
-    <p>
-      PNG is useful when you want lossless image compression. It can
-      produce larger files than JPG, depending on the image.
-    </p>
-
-    <h3>WebP</h3>
-    <p>
-      WebP is a modern image format designed to provide efficient image
-      compression. It is useful for many websites and modern browsers.
-    </p>
-
-    <p>
-      The final file size and image quality depend on the original image,
-      selected format and browser encoding support.
-    </p>
-  </article>
-
-  <article class="pe-info-card">
-    <h2>Who Can Use This Photo Editing Tool?</h2>
-
-    <p>
-      The Photo Enhancer can be useful for people who want to make basic
-      adjustments without learning complicated editing software.
-    </p>
-
-    <ul>
-      <li>Students editing images for presentations and projects.</li>
-      <li>Creators preparing images for social media posts.</li>
-      <li>Small businesses adjusting general product photographs.</li>
-      <li>People improving the brightness or colour appearance of personal photos.</li>
-      <li>Anyone who wants simple photo adjustments in a web browser.</li>
-    </ul>
-  </article>
-
-  <article class="pe-info-card">
-    <h2>Important Information and Limitations</h2>
-
-    <p>
-      This tool provides image adjustment controls. It should not be
-      considered a professional restoration service or a replacement
-      for specialised AI image reconstruction software.
-    </p>
-
-    <p>
-      Adjusting sharpness may change the appearance of edges, but it
-      cannot guarantee the recovery of missing details in a blurry image.
-      Results also depend on the original image, its resolution and
-      browser capabilities.
-    </p>
-
-    <p>
-      Large images may take longer to preview or prepare for download,
-      depending on your device and browser. If an image does not load,
-      try a different supported image format or a smaller file.
-    </p>
-
-    <p>
-      Before editing private or sensitive images, review how the tool
-      processes files and avoid using confidential images if you are
-      unsure about the processing method.
-    </p>
-  </article>
-
-  <article class="pe-info-card">
-    <h2>Frequently Asked Questions</h2>
-
-    <div class="pe-faq">
-      <h3>1. Is KK Studio Photo Enhancer free?</h3>
-      <p>
-        The Photo Enhancer is offered as a free online tool. Any future
-        changes to features or usage limits will be shown on the website.
-      </p>
-    </div>
-
-    <div class="pe-faq">
-      <h3>2. Do I need to install an application?</h3>
-      <p>
-        No separate application installation is required. You can open
-        the tool in a supported web browser.
-      </p>
-    </div>
-
-    <div class="pe-faq">
-      <h3>3. Which adjustments are available?</h3>
-      <p>
-        The editing workspace includes brightness, contrast, saturation,
-        warmth, sharpness, vibrance, highlights and shadows.
-      </p>
-    </div>
-
-    <div class="pe-faq">
-      <h3>4. Can I compare the original and edited photo?</h3>
-      <p>
-        Yes. Use the Show Original button to compare the original image
-        with your current editing result.
-      </p>
-    </div>
-
-    <div class="pe-faq">
-      <h3>5. Can I download my enhanced photo?</h3>
-      <p>
-        Yes. Choose an available output format, prepare the download and
-        use the download link when it appears.
-      </p>
-    </div>
-
-    <div class="pe-faq">
-      <h3>6. Can I use this tool on a mobile phone?</h3>
-      <p>
-        Yes. The page is designed to fit mobile screens as well as larger
-        displays. A modern browser is recommended.
-      </p>
-    </div>
-
-    <div class="pe-faq">
-      <h3>7. Does sharpness remove blur completely?</h3>
-      <p>
-        No. Sharpness changes the appearance of edges and details, but
-        it cannot guarantee complete blur removal or restore missing
-        image information.
-      </p>
-    </div>
-
-    <div class="pe-faq">
-      <h3>8. Why is my image taking time to load?</h3>
-      <p>
-        Large image dimensions and file sizes can require more processing.
-        Try a smaller image or a supported format if loading takes too long.
-      </p>
-    </div>
-
-    <div class="pe-faq">
-      <h3>9. Which format is best for downloading?</h3>
-      <p>
-        JPG is commonly used for photographs, PNG is useful for lossless
-        compression, and WebP is a modern option for web images. Choose
-        the format that suits your needs.
-      </p>
-    </div>
-
-    <div class="pe-faq">
-      <h3>10. Will my edited image look exactly the same on every screen?</h3>
-      <p>
-        Not always. Display brightness, screen calibration, browser
-        rendering and image compression can affect how an image appears.
-      </p>
-    </div>
-
-  </article>
-
-  <article class="pe-info-card">
-    <h2>Explore More Free Tools</h2>
-
-    <p>
-      KK Studio provides additional online tools for image editing,
-      creative work and everyday productivity. Explore these related
-      tools to find the features you need.
-    </p>
-
-    <div class="pe-related-links">
-      <a href="/tools.html">All Tools</a>
-      <a href="/image-size-converter.html">Image Converter</a>
-      <a href="/image-resizer.html">Image Resizer</a>
-      <a href="/image-to-base64.html">Image to Base64</a>
-      <a href="/ai-text-to-image.html">AI Text to Image</a>
-      <a href="/about.html">About KK Studio</a>
-      <a href="/contact.html">Contact Us</a>
-      <a href="/privacy.html">Privacy Policy</a>
-    </div>
-  </article>
-
-</section>
-
-<p class="pe-bottom-note">
-  KK Studio provides simple online creative and productivity tools.
-  Tool availability and results may depend on your browser, device
-  and selected file.
+<header class="photo-heading">
+<p class="eyebrow">KK STUDIO · FREE ONLINE TOOL</p>
+<h1>Free Online <span>Photo Enhancer</span></h1>
+<p>
+Improve the appearance of your photos with simple editing controls.
+Adjust lighting, colours, contrast and sharpness, preview your changes
+and prepare an enhanced image for download.
 </p>
+</header>
+
+<section class="enhancer-shell">
+
+<label class="upload-area" for="photoFile">
+<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/*">
+
+<span class="upload-content">
+<span class="upload-icon">▧</span>
+<strong>Choose a Photo to Enhance</strong>
+<span>Tap here to browse and select an image from your device.</span>
+<span>Supported formats depend on your browser.</span>
+</span>
+</label>
+
+<div id="photoEditor" hidden>
+
+<div class="enhance-layout">
+
+<div class="preview-panel">
+<h3 class="section-title">Photo Preview</h3>
+
+<div class="preview-stage">
+<canvas id="photoPreview" class="enhancer-preview" hidden></canvas>
+
+<div class="preview-placeholder" id="photoPlaceholder">
+<strong>Your Photo Preview</strong>
+Select a photo to see your image here.
+</div>
+</div>
+
+<p class="preview-note">
+Preview your adjustments before preparing the final download.
+</p>
+</div>
+
+<div class="edit-panel">
+<h3 class="section-title">Editing Tools</h3>
+
+<label class="preset-label" for="photoPreset">Choose a Preset</label>
+
+<select id="photoPreset" class="tool-select">
+<option value="custom">Custom</option>
+<option value="auto">Auto Improve</option>
+<option value="natural">Natural</option>
+<option value="vivid">Vivid Colours</option>
+<option value="portrait">Portrait</option>
+<option value="bright">Bright Photo</option>
+<option value="warm">Warm Look</option>
+</select>
+
+<div class="adjustment">
+<label for="photoBrightness">
+Brightness
+<output id="photoBrightnessValue">100%</output>
+</label>
+<input id="photoBrightness" type="range" min="40" max="180" value="100" step="1">
+</div>
+
+<div class="adjustment">
+<label for="photoContrast">
+Contrast
+<output id="photoContrastValue">100%</output>
+</label>
+<input id="photoContrast" type="range" min="40" max="180" value="100" step="1">
+</div>
+
+<div class="adjustment">
+<label for="photoSaturation">
+Saturation
+<output id="photoSaturationValue">100%</output>
+</label>
+<input id="photoSaturation" type="range" min="0" max="200" value="100" step="1">
+</div>
+
+<div class="adjustment">
+<label for="photoWarmth">
+Warmth
+<output id="photoWarmthValue">0</output>
+</label>
+<input id="photoWarmth" type="range" min="-50" max="50" value="0" step="1">
+</div>
+
+<div class="adjustment">
+<label for="photoSharpness">
+Sharpness
+<output id="photoSharpnessValue">0</output>
+</label>
+<input id="photoSharpness" type="range" min="0" max="100" value="0" step="1">
+</div>
+
+<div class="adjustment">
+<label for="photoVibrance">
+Vibrance
+<output id="photoVibranceValue">0</output>
+</label>
+<input id="photoVibrance" type="range" min="-100" max="100" value="0" step="1">
+</div>
+
+<div class="adjustment">
+<label for="photoHighlights">
+Highlights
+<output id="photoHighlightsValue">0</output>
+</label>
+<input id="photoHighlights" type="range" min="-100" max="100" value="0" step="1">
+</div>
+
+<div class="adjustment">
+<label for="photoShadows">
+Shadows
+<output id="photoShadowsValue">0</output>
+</label>
+<input id="photoShadows" type="range" min="-100" max="100" value="0" step="1">
+</div>
+
+</div>
+</div>
+
+<div class="bottom-actions">
+<button class="button" id="photoAuto" type="button">Auto Improve</button>
+<button class="button secondary" id="photoBefore" type="button">Show Original</button>
+<button class="button secondary" id="photoReset" type="button">Reset</button>
+</div>
+
+<div class="photo-format-area">
+<label for="photoFormat">Download Format</label>
+<select id="photoFormat" class="tool-select">
+<option value="image/jpeg">JPG</option>
+<option value="image/png">PNG</option>
+<option value="image/webp">WebP</option>
+</select>
+</div>
+
+<button class="button primary full-width photo-save" id="photoSave" type="button">
+Apply & Prepare Download
+</button>
+
+<a class="button download-button full-width photo-download" id="photoDownload" hidden>
+Download Enhanced Photo
+</a>
+
+</div>
+
+<p class="photo-status" id="photoStatus" aria-live="polite">
+Choose a photo to begin.
+</p>
+
+</section>
+  <section class="photo-info">
+
+<h2>Enhance Your Photos Online with KK Studio</h2>
+
+<p>
+A photo can sometimes look darker, flatter or less colourful than expected.
+Lighting conditions, camera settings and the environment can all affect
+the final appearance of an image. KK Studio's Photo Enhancer gives you
+simple controls to make adjustments and improve how your photos look.
+</p>
+
+<p>
+You can change brightness, contrast, saturation, warmth, sharpness,
+vibrance, highlights and shadows. The preview helps you review your
+adjustments before preparing your final image.
+</p>
+
+<h3>How to Use the Free Photo Enhancer</h3>
+
+<ol>
+<li>Open the Photo Enhancer on KK Studio.</li>
+<li>Tap Choose a Photo to select an image from your device.</li>
+<li>Wait for your photo to appear in the preview area.</li>
+<li>Select a preset or manually adjust the editing sliders.</li>
+<li>Use Show Original to compare the original image with your edits.</li>
+<li>Use Reset to return to the default settings.</li>
+<li>Select JPG, PNG or WebP as your preferred download format.</li>
+<li>Tap Apply & Prepare Download and download your enhanced image.</li>
+</ol>
+
+<h3>Photo Editing Features</h3>
+
+<div class="info-grid">
+
+<div class="info-card">
+<h3>Brightness Adjustment</h3>
+<p>Make darker images brighter or reduce excessive brightness to achieve a more balanced appearance.</p>
+</div>
+
+<div class="info-card">
+<h3>Contrast Control</h3>
+<p>Adjust the difference between light and dark areas to change the overall appearance of your photo.</p>
+</div>
+
+<div class="info-card">
+<h3>Colour Saturation</h3>
+<p>Increase or decrease colour intensity to create a more colourful or subtle image.</p>
+</div>
+
+<div class="info-card">
+<h3>Warmth Adjustment</h3>
+<p>Change the colour temperature appearance with warmer or cooler tones.</p>
+</div>
+
+<div class="info-card">
+<h3>Sharpness Control</h3>
+<p>Adjust edge definition to give supported images a sharper appearance.</p>
+</div>
+
+<div class="info-card">
+<h3>Vibrance</h3>
+<p>Adjust colour intensity with additional consideration for less saturated colours.</p>
+</div>
+
+<div class="info-card">
+<h3>Highlights</h3>
+<p>Control brighter portions of an image to adjust its overall tonal appearance.</p>
+</div>
+
+<div class="info-card">
+<h3>Shadows</h3>
+<p>Adjust darker portions of an image to bring more balance to the photo.</p>
+</div>
+
+</div>
+
+<h3>Available Photo Presets</h3>
+
+<p>
+KK Studio includes several presets to help you get started quickly.
+Choose Natural for subtle adjustments, Vivid Colours for stronger colour,
+Portrait for a gentle look, Bright Photo for lighter images, or Warm Look
+for warmer tones. You can also choose Auto Improve or customise every
+setting manually.
+</p>
+
+<h3>Supported Download Formats</h3>
+
+<ul>
+<li><strong>JPG:</strong> A widely supported image format suitable for everyday photographs.</li>
+<li><strong>PNG:</strong> A lossless image format useful when image quality preservation is important.</li>
+<li><strong>WebP:</strong> A modern image format supported by many current browsers and applications.</li>
+</ul>
+
+<h3>Is KK Studio Photo Enhancer Free?</h3>
+
+<p>
+KK Studio provides this photo editing tool for free. You can use the
+available manual adjustments and presets without creating an account
+specifically for photo editing. Feature availability may depend on your
+browser and device.
+</p>
+
+<h3>Does KK Studio Store Your Photos?</h3>
+
+<p>
+Photo editing is performed locally in your browser using your device's
+image processing capabilities. The selected image is not intentionally
+uploaded to a KK Studio image-processing server by this tool. Temporary
+browser resources may be used while editing. Closing or refreshing the
+page may end your current editing session.
+</p>
+
+<h3>Tips for Better Photo Results</h3>
+
+<ul>
+<li>Make small adjustments instead of increasing every setting to its maximum.</li>
+<li>Use brightness and contrast together to balance lighting.</li>
+<li>Avoid excessive saturation when you want natural-looking colours.</li>
+<li>Compare your changes with the original image.</li>
+<li>Keep an original copy of important photographs.</li>
+<li>Choose a suitable download format for your intended use.</li>
+</ul>
+
+<h3>Important Information</h3>
+
+<p class="photo-disclaimer">
+This tool provides basic image adjustments and is not a replacement
+for professional photo restoration software. Results depend on the
+original image, browser capabilities and device performance.
+The tool does not guarantee recovery of missing image details.
+</p>
+
+</section>
 
 </main>
 
