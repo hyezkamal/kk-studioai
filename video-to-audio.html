@@ -3,27 +3,86 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Video to Audio | KK Studio</title>
+<meta name="theme-color" content="#0b0818">
+<title>Video to Audio Converter: Extract MP3 or WAV Free Online | KK Studio</title>
+<meta name="description" content="Extract audio from any video for free. Convert video to MP3 or WAV, cut the exact part you need, no login. Works in your browser on phone and desktop.">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KK Studio">
+<meta property="og:title" content="Video to Audio Converter: Extract MP3 or WAV Free Online">
+<meta property="og:description" content="Extract audio from your video in your browser. Download as MP3 or WAV. Free, no login.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Video to Audio Converter | KK Studio">
+<meta name="twitter:description" content="Extract MP3 or WAV audio from any video, free and private, right in your browser.">
 <link rel="stylesheet" href="/assets/app.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Video to Audio Converter","alternateName":"KK Studio Video to Audio","applicationCategory":"MultimediaApplication","operatingSystem":"Any device with a modern web browser","description":"Free online tool to extract audio from a video file and download it as MP3 or WAV. You can also select only a part of the video. Processing happens in your browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"KK Studio"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is this video to audio converter free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is free to use and needs no account or login."}},
+{"@type":"Question","name":"Is my video uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The audio is extracted inside your own browser, so your video stays on your device."}},
+{"@type":"Question","name":"Which audio formats can I download?","acceptedAnswer":{"@type":"Answer","text":"You can download the extracted audio as MP3 (192 kbps) or as lossless WAV."}},
+{"@type":"Question","name":"Can I extract only a part of the video?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose Selected Part and drag the start and end handles on the timeline to pick the exact section."}},
+{"@type":"Question","name":"Why do I get an error or no audio?","acceptedAnswer":{"@type":"Answer","text":"The video may not contain an audio track, or it may be too large for your device memory. Try a shorter video or a different file."}}
+]}
+</script>
 <style>
 .vta-wrap{max-width:760px;margin:auto}
-.vta-panel{background:#151322;border:1px solid #39304e;border-radius:18px;padding:18px;margin-top:18px}
-.vta-video{width:100%;max-height:300px;background:#08070d;border-radius:12px;margin-top:15px}
-.vta-label{display:block;margin:16px 0 8px;font-weight:600}
-.vta-select,.vta-file{width:100%;padding:12px;border-radius:10px;background:#211d30;color:white;border:1px solid #51446d}
-.vta-options{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0}
-.vta-options label{display:flex;align-items:center;gap:7px}
+.vta-wrap h1{font-size:clamp(34px,8vw,52px);line-height:1.08;font-weight:900;letter-spacing:-.02em;background:linear-gradient(90deg,#ab72fc,#ca9efd 55%,#8d8ffc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vta-wrap .muted{font-size:17px}
+
+.vta-panel{background:linear-gradient(180deg,rgba(124,58,237,.10),rgba(19,13,39,.95));border:1px solid #2d2150;border-radius:22px;padding:18px;margin-top:22px;box-shadow:0 0 50px rgba(124,58,237,.14)}
+.vta-video{width:100%;max-height:300px;background:#08070d;border-radius:16px;margin-top:15px;border:1px solid #2d2150}
+.vta-label{display:block;margin:18px 0 8px;font-weight:700;color:#f5f0ff}
+.vta-select,.vta-file{width:100%;padding:12px;border-radius:14px;background:#1a1233;color:#f5f0ff;border:1px solid #2d2150;font:inherit;font-size:16px;outline:none}
+.vta-select{height:50px;padding:0 12px}
+.vta-select:focus,.vta-file:focus-visible{border-color:#a05afd;box-shadow:0 0 0 3px rgba(160,90,253,.22)}
+.vta-file{padding:16px;border:1.5px dashed #6a4bd0;background:rgba(124,58,237,.08);cursor:pointer}
+.vta-file:hover{border-color:#ca9efd;box-shadow:0 0 36px rgba(160,90,253,.2)}
+.vta-file::file-selector-button{margin-right:14px;padding:10px 16px;border:0;border-radius:12px;font:inherit;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,#7438db,#a05afd)}
+
+.vta-options{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.vta-options label{display:flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid #2d2150;border-radius:999px;background:#1a1233;cursor:pointer}
+.vta-options label:has(input:checked){border-color:#ca9efd;background:rgba(124,58,237,.3);box-shadow:0 0 20px rgba(160,90,253,.22)}
+.vta-options input{accent-color:#a05afd}
+
 .vta-timeline{position:relative;height:54px;margin:18px 10px 5px;touch-action:none}
-.vta-track{position:absolute;top:22px;left:0;right:0;height:9px;border-radius:20px;background:#494254}
-.vta-selected{position:absolute;top:22px;height:9px;border-radius:20px;background:#a855f7}
-.vta-handle{position:absolute;top:12px;width:25px;height:29px;border-radius:9px;background:#d8b4fe;border:2px solid #fff;transform:translateX(-50%);touch-action:none;z-index:2}
+.vta-track{position:absolute;top:22px;left:0;right:0;height:9px;border-radius:20px;background:#2d2150}
+.vta-selected{position:absolute;top:22px;height:9px;border-radius:20px;background:linear-gradient(90deg,#7438db,#ca9efd);box-shadow:0 0 16px rgba(160,90,253,.55)}
+.vta-handle{position:absolute;top:10px;width:26px;height:32px;border-radius:10px;background:linear-gradient(180deg,#f0e0ff,#ca9efd);border:2px solid #fff;transform:translateX(-50%);touch-action:none;z-index:2;box-shadow:0 4px 16px rgba(124,58,237,.6)}
 .vta-times{display:flex;justify-content:space-between;font-size:13px;color:#c8bddb}
-.vta-btn{width:100%;margin-top:14px}
-.vta-status{margin-top:14px;color:#cdbde8;overflow-wrap:anywhere}
+.vta-times b{color:#f5f0ff}
+
+.vta-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:14px;border-radius:15px;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer}
+#vtaExtract{color:#fff;border:0;background:linear-gradient(135deg,#7438db,#a05afd);box-shadow:0 10px 34px rgba(124,58,237,.45)}
+#vtaExtract:hover:not(:disabled){box-shadow:0 12px 46px rgba(160,90,253,.62)}
+#vtaExtract:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+#vtaReset{color:#f5f0ff;background:#1a1233;border:1px solid #6a4bd0}
+#vtaDownload{color:#fff;border:0;background:linear-gradient(135deg,#a05afd,#8d8ffc);box-shadow:0 10px 34px rgba(141,143,252,.35)}
+.vta-status{margin-top:16px;text-align:center;color:#cdbde8;overflow-wrap:anywhere}
 .vta-progress{width:100%;height:9px;margin-top:12px;accent-color:#a855f7}
 .vta-audio{width:100%;margin-top:15px}
 .vta-hidden{display:none!important}
-.vta-hint{font-size:13px;color:#aaa0b9;margin-top:8px}
+.vta-hint{font-size:13px;color:#948bad;margin-top:10px;line-height:1.6}
+
+/* helpful text section */
+.vta-info{margin-top:44px}
+.vta-info h2{font-size:clamp(24px,5.5vw,32px);line-height:1.2;margin:34px 0 12px;color:#f5f0ff}
+.vta-info p{color:#c9bfe0;line-height:1.75;margin-top:10px}
+.vta-steps{list-style:none;counter-reset:s;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.vta-steps li{counter-increment:s;position:relative;padding:14px 14px 14px 62px;border:1px solid #2d2150;border-radius:16px;background:#130d27;color:#e6def7;line-height:1.6;min-height:58px}
+.vta-steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#7438db,#a05afd)}
+.vta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.vta-card{padding:16px;border:1px solid #2d2150;border-radius:18px;background:linear-gradient(180deg,rgba(124,58,237,.10),#130d27)}
+.vta-card b{display:block;color:#f5f0ff;margin-bottom:6px}
+.vta-card span{color:#c9bfe0;font-size:15px;line-height:1.6}
+.vta-faq details{border:1px solid #2d2150;border-radius:16px;background:#130d27;margin-top:10px;padding:0 16px}
+.vta-faq summary{cursor:pointer;padding:15px 0;font-weight:700;color:#f5f0ff;list-style:none}
+.vta-faq summary::-webkit-details-marker{display:none}
+.vta-faq summary::after{content:"+";float:right;color:#ca9efd;font-size:20px}
+.vta-faq details[open] summary::after{content:"\2212"}
+.vta-faq details p{margin:0 0 15px}
 </style>
 </head>
 <body>
@@ -84,6 +143,39 @@
 </div>
 
 <p class="vta-hint">Processing runs in your browser. First load downloads the processing engine. Keep this page open while processing. Large videos may require more memory.</p>
+
+<section class="vta-info">
+<h2>Free online video to audio converter</h2>
+<p>KK Studio Video to Audio lets you pull the sound out of any video and save it as an MP3 or WAV file. It is useful for saving a song from a music video, keeping a lecture or interview as audio, making a ringtone, or reusing the background sound of your own clip. There is nothing to install and no account to create. Everything runs inside your browser, so your video never leaves your phone or computer.</p>
+
+<h2>How to extract audio from a video</h2>
+<ol class="vta-steps">
+<li>Tap <b>Choose Video</b> and pick a video from your device.</li>
+<li>Select <b>Full Audio</b> to convert everything, or <b>Selected Part</b> and drag the two handles on the timeline to pick only the section you need.</li>
+<li>Choose the output format: <b>MP3</b> for small files or <b>WAV</b> for the best quality.</li>
+<li>Press <b>Extract Audio</b>, wait for the progress bar to finish, then play the result and tap <b>Download</b>.</li>
+</ol>
+
+<h2>Why use this tool</h2>
+<div class="vta-grid">
+<div class="vta-card"><b>Free and no login</b><span>Use it as many times as you like without signing up.</span></div>
+<div class="vta-card"><b>Private by design</b><span>Your video is processed on your own device and is not uploaded to our server.</span></div>
+<div class="vta-card"><b>Cut the exact part</b><span>Select a start and end time down to the millisecond instead of converting the whole file.</span></div>
+<div class="vta-card"><b>MP3 or WAV</b><span>MP3 at 192 kbps for easy sharing, or lossless WAV for editing.</span></div>
+<div class="vta-card"><b>Works on mobile</b><span>Designed for phones with touch handles, and works on desktop too.</span></div>
+<div class="vta-card"><b>Preview before download</b><span>Listen to the extracted audio first, then save it only if it sounds right.</span></div>
+</div>
+
+<h2>Frequently asked questions</h2>
+<div class="vta-faq">
+<details><summary>Is this video to audio converter free?</summary><p>Yes. It is free to use and needs no account or login.</p></details>
+<details><summary>Is my video uploaded to a server?</summary><p>No. The audio is extracted inside your own browser, so your video stays on your device. The first time you use the tool, the browser downloads the small processing engine it needs.</p></details>
+<details><summary>Which audio formats can I download?</summary><p>You can download the extracted audio as MP3 (192 kbps) or as lossless WAV. WAV files are larger but keep the original sound quality.</p></details>
+<details><summary>Can I extract only a part of the video?</summary><p>Yes. Choose Selected Part, then drag the start and end handles on the timeline to pick the exact section. Press Reset Selection to go back to the full length.</p></details>
+<details><summary>Why do I get an error or no audio?</summary><p>The video may not contain an audio track, or it may be too large for your device memory. Try a shorter video, close other tabs, or use a different file.</p></details>
+<details><summary>Which video files are supported?</summary><p>Common formats such as MP4, WebM and MOV usually work. Your browser must be able to open the video for the preview, so very rare formats may not load.</p></details>
+</div>
+</section>
 </main>
 
 <script src="/assets/app.js"></script>
@@ -387,65 +479,4 @@ if(mode==="part"){
 args.push("-ss",String(start),"-t",String(end-start));
 }
 
-args.push("-vn","-map","0:a:0","-c:a",
-format==="mp3"?"libmp3lame":"pcm_s16le");
-
-if(format==="mp3"){
-args.push("-b:a","192k");
-}
-
-args.push("-y",outputName);
-
-setStatus("Extracting audio...");
-
-const result=await engine.exec(args);
-
-if(result!==0){
-throw new Error("Extraction failed. Check whether the video contains an audio track.");
-}
-
-const data=await engine.readFile(outputName);
-
-if(!data||!data.length){
-throw new Error("No audio was produced.");
-}
-
-const blob=new Blob([data],{
-type:format==="mp3"?"audio/mpeg":"audio/wav"
-});
-
-outputURL=URL.createObjectURL(blob);
-
-audio.src=outputURL;
-audio.classList.remove("vta-hidden");
-
-download.href=outputURL;
-download.download="kk-studio-audio."+format;
-download.textContent="Download "+format.toUpperCase();
-download.classList.remove("vta-hidden");
-
-progress.value=100;
-setStatus("Audio extraction complete!");
-
-}catch(error){
-console.error(error);
-setStatus("Error: "+(error&&error.message?error.message:String(error)));
-
-}finally{
-if(ffmpeg&&loaded){
-if(inputName)await ffmpeg.deleteFile(inputName).catch(()=>{});
-if(outputName)await ffmpeg.deleteFile(outputName).catch(()=>{});
-}
-extractButton.disabled=false;
-}
-});
-
-window.addEventListener("beforeunload",()=>{
-if(inputURL)URL.revokeObjectURL(inputURL);
-if(outputURL)URL.revokeObjectURL(outputURL);
-});
-
-})();
-</script>
-</body>
-</html>
+args.push("-vn","-map","0:a:0
