@@ -1,17 +1,525 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>About | KK Studio</title>
+<meta name="theme-color" content="#0b0818">
+
+<title>About KK Studio | Free Online Creative & Productivity Tools</title>
+
+<meta name="description" content="Discover KK Studio, a collection of free online creative and productivity tools for AI image generation, photo and video enhancement, audio editing, PDF conversion, resume creation and more.">
+
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://kk-studioai.toolsandupgrade.workers.dev/about.html">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="About KK Studio | Free Online Creative Tools">
+<meta property="og:description" content="Learn about KK Studio and explore free online tools for creativity, productivity, images, audio, video, PDFs and more.">
+<meta property="og:url" content="https://kk-studioai.toolsandupgrade.workers.dev/about.html">
+<meta property="og:site_name" content="KK Studio">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="About KK Studio">
+<meta name="twitter:description" content="Explore the purpose, features and tools of KK Studio.">
+
 <link rel="stylesheet" href="/assets/app.css">
+
+<style>
+.about-page{
+  width:min(100% - 32px,1000px);
+  margin:42px auto 75px;
+}
+.about-hero{
+  position:relative;
+  overflow:hidden;
+  padding:42px 30px;
+  border:1px solid rgba(190,150,255,.22);
+  border-radius:25px;
+  background:
+    radial-gradient(ellipse at 85% 10%,rgba(155,75,255,.23),transparent 42%),
+    linear-gradient(135deg,#211438,#120d20 75%);
+  margin-bottom:25px;
+}
+.about-label{
+  display:inline-block;
+  padding:7px 13px;
+  border-radius:30px;
+  background:rgba(168,85,247,.13);
+  border:1px solid rgba(190,150,255,.23);
+  color:#d5b5ff;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+.about-hero h1{
+  font-size:clamp(34px,7vw,52px);
+  line-height:1.13;
+  margin:20px 0 15px;
+}
+.about-hero p{
+  max-width:730px;
+  color:#c1b5d2;
+  line-height:1.85;
+  font-size:16px;
+  margin:0;
+}
+.about-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:25px;
+}
+.about-primary,.about-secondary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:13px 19px;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:800;
+}
+.about-primary{
+  color:white!important;
+  background:linear-gradient(100deg,#7839dc,#a64cf0);
+}
+.about-secondary{
+  color:#d9c5f3!important;
+  border:1px solid rgba(190,150,255,.3);
+  background:rgba(255,255,255,.04);
+}
+.about-section{
+  padding:26px;
+  margin:20px 0;
+  border-radius:21px;
+  border:1px solid rgba(190,150,255,.16);
+  background:#151024;
+}
+.about-section h2{
+  margin:0 0 13px;
+  font-size:24px;
+}
+.about-section p{
+  color:#aaa2ba;
+  line-height:1.85;
+  margin:10px 0;
+}
+.about-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+  margin-top:20px;
+}
+.about-item{
+  padding:19px;
+  border:1px solid rgba(190,150,255,.14);
+  border-radius:16px;
+  background:rgba(255,255,255,.025);
+}
+.about-icon{
+  width:43px;
+  height:43px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  background:rgba(168,85,247,.15);
+  font-size:20px;
+  margin-bottom:13px;
+}
+.about-item h3{
+  margin:0 0 8px;
+  font-size:17px;
+}
+.about-item p{
+  font-size:14px;
+  line-height:1.7;
+  margin:0;
+}
+.about-list{
+  padding-left:22px;
+  color:#aaa2ba;
+  line-height:2;
+}
+.about-list li{padding-left:4px}
+.about-highlight{
+  margin-top:17px;
+  padding:17px;
+  border-radius:14px;
+  background:rgba(168,85,247,.09);
+  border:1px solid rgba(190,150,255,.15);
+  color:#d4c3e8;
+  line-height:1.8;
+}
+.about-faq{
+  padding:17px 0;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.about-faq h3{
+  font-size:16px;
+  margin:0 0 8px;
+}
+.about-faq p{
+  font-size:14px;
+  margin:0;
+}
+.about-footer{
+  text-align:center;
+  color:#898097;
+  font-size:13px;
+  line-height:1.8;
+  margin-top:32px;
+}
+@media(max-width:600px){
+  .about-page{margin-top:25px}
+  .about-hero{padding:30px 21px}
+  .about-section{padding:21px}
+  .about-grid{grid-template-columns:1fr}
+  .about-hero p{font-size:15px}
+}
+</style>
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"AboutPage",
+  "name":"About KK Studio",
+  "url":"https://kk-studioai.toolsandupgrade.workers.dev/about.html",
+  "description":"Learn about KK Studio, its online creative tools and productivity features.",
+  "mainEntity":{
+    "@type":"Organization",
+    "name":"KK Studio",
+    "url":"https://kk-studioai.toolsandupgrade.workers.dev/",
+    "description":"An online collection of creative and productivity tools."
+  }
+}
+</script>
 </head>
+
 <body>
-<header class="topbar"><a class="brand" href="/">KK <b>Studio</b></a></header>
-<main class="page">
-<h1>About <span class="gradient">KK Studio</span></h1>
-<p class="muted">KK Studio is a growing collection of practical online tools. Our aim is to make common creative and productivity tasks easier to access. Public tools can be used without an account. Features are added gradually, and each tool's page explains its current capabilities and limitations.</p>
-<a class="btn" href="/tools.html">Explore Tools</a>
+
+<header class="topbar">
+  <a class="brand" href="/">KK <b>Studio</b></a>
+  <a href="/tools.html" class="text-link">All Tools</a>
+</header>
+
+<main class="about-page">
+
+  <section class="about-hero">
+    <span class="about-label">WELCOME TO KK STUDIO</span>
+
+    <h1>Creativity Made <span class="gradient">Easier.</span></h1>
+
+    <p>
+      KK Studio is an online platform bringing together creative,
+      media and productivity tools in one convenient place.
+      Our goal is to make everyday digital tasks easier to access
+      through simple, practical and easy-to-use online experiences.
+    </p>
+
+    <div class="about-actions">
+      <a href="/tools.html" class="about-primary">Explore All Tools →</a>
+      <a href="/contact.html" class="about-secondary">Contact Us</a>
+    </div>
+  </section>
+
+  <section class="about-section">
+    <h2>About <span class="gradient">KK Studio</span></h2>
+
+    <p>
+      KK Studio is designed as a growing collection of online tools
+      for people who want to create, edit, convert and organize
+      digital content without needing complicated software for
+      every small task.
+    </p>
+
+    <p>
+      From image creation and media enhancement to audio tools,
+      document conversion and resume building, the platform brings
+      different types of useful features together under one website.
+    </p>
+
+    <p>
+      We focus on keeping the experience straightforward, accessible
+      and convenient across mobile phones, tablets and desktop devices.
+      Public tools can be accessed without creating an account.
+    </p>
+  </section>
+
+  <section class="about-section">
+    <h2>Our <span class="gradient">Purpose</span></h2>
+
+    <p>
+      Our purpose is to make useful digital tools easier to discover
+      and use. We want visitors to spend less time navigating
+      complicated software and more time completing their creative
+      and everyday tasks.
+    </p>
+
+    <div class="about-grid">
+
+      <article class="about-item">
+        <div class="about-icon">✨</div>
+        <h3>Simple Experience</h3>
+        <p>
+          Clear interfaces and practical features designed to make
+          common tasks easier to understand.
+        </p>
+      </article>
+
+      <article class="about-item">
+        <div class="about-icon">📱</div>
+        <h3>Mobile Friendly</h3>
+        <p>
+          A responsive website experience for visitors using
+          smartphones, tablets and computers.
+        </p>
+      </article>
+
+      <article class="about-item">
+        <div class="about-icon">🧰</div>
+        <h3>Useful Tools</h3>
+        <p>
+          Different creative and productivity utilities gathered
+          in one convenient online destination.
+        </p>
+      </article>
+
+      <article class="about-item">
+        <div class="about-icon">🚀</div>
+        <h3>Continuous Improvement</h3>
+        <p>
+          We aim to improve existing tools, fix issues and introduce
+          useful features as the platform develops.
+        </p>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="about-section">
+    <h2>Explore Our <span class="gradient">Tools</span></h2>
+
+    <p>
+      KK Studio includes different categories of tools for
+      everyday creative and productivity needs.
+    </p>
+
+    <div class="about-grid">
+
+      <article class="about-item">
+        <div class="about-icon">🎨</div>
+        <h3>AI Image Generation</h3>
+        <p>
+          Create images from written prompts using the available
+          AI image generation feature.
+        </p>
+      </article>
+
+      <article class="about-item">
+        <div class="about-icon">🖼️</div>
+        <h3>Image Tools</h3>
+        <p>
+          Work with images using available photo enhancement,
+          resizing, conversion and image utility features.
+        </p>
+      </article>
+
+      <article class="about-item">
+        <div class="about-icon">🎬</div>
+        <h3>Video Tools</h3>
+        <p>
+          Use available video enhancement controls and
+          video-to-audio conversion features.
+        </p>
+      </article>
+
+      <article class="about-item">
+        <div class="about-icon">🎧</div>
+        <h3>Audio Tools</h3>
+        <p>
+          Explore audio enhancement, conversion, cutting
+          and text-to-speech features.
+        </p>
+      </article>
+
+      <article class="about-item">
+        <div class="about-icon">📄</div>
+        <h3>PDF & Document Tools</h3>
+        <p>
+          Convert supported files into PDF documents and
+          manage common document tasks.
+        </p>
+      </article>
+
+      <article class="about-item">
+        <div class="about-icon">💼</div>
+        <h3>Resume Maker</h3>
+        <p>
+          Create a resume using editable information,
+          available templates and PDF export.
+        </p>
+      </article>
+
+    </div>
+
+    <div class="about-highlight">
+      Tool features and supported formats may vary.
+      Please check each individual tool page for its current
+      functionality and instructions.
+    </div>
+
+    <div class="about-actions">
+      <a href="/tools.html" class="about-primary">Browse All Tools →</a>
+    </div>
+  </section>
+
+  <section class="about-section">
+    <h2>How KK Studio <span class="gradient">Works</span></h2>
+
+    <p>
+      Visitors can select a tool, follow the instructions on its page
+      and use the features currently provided by that tool.
+      Some tools work directly in the browser, while other features
+      may use connected online services.
+    </p>
+
+    <ul class="about-list">
+      <li>Choose a tool from the All Tools page.</li>
+      <li>Read its instructions and supported formats.</li>
+      <li>Upload or enter content when required.</li>
+      <li>Use the available controls or processing features.</li>
+      <li>Preview and download the result when supported.</li>
+    </ul>
+
+    <p>
+      An account is not required for public tools. Certain account
+      features are available to registered users.
+    </p>
+  </section>
+
+  <section class="about-section">
+    <h2>Our Approach to <span class="gradient">Privacy</span></h2>
+
+    <p>
+      We believe visitors should be able to understand how a website
+      handles their information. The way files are processed depends
+      on the individual tool and the technology it uses.
+    </p>
+
+    <p>
+      Some browser-based tools process files locally on your device.
+      Features that rely on external services may transmit the
+      information needed to provide that feature.
+    </p>
+
+    <p>
+      Please review our Privacy Policy before using features that
+      process personal information or upload files.
+    </p>
+
+    <a href="/privacy.html" class="about-secondary">Read Privacy Policy →</a>
+  </section>
+
+  <section class="about-section">
+    <h2>Quality, Accuracy & <span class="gradient">Limitations</span></h2>
+
+    <p>
+      We aim to provide useful and understandable tools, but results
+      can depend on the input file, browser, device, file format,
+      network connection and available processing service.
+    </p>
+
+    <p>
+      AI-generated or enhanced results may not always be perfect.
+      Visitors should review their results before using or sharing them.
+    </p>
+
+    <p>
+      KK Studio features may be updated, changed or temporarily
+      unavailable while improvements and maintenance are carried out.
+      Each tool page should be treated as the current source of
+      information about that feature.
+    </p>
+  </section>
+
+  <section class="about-section">
+    <h2>Frequently Asked <span class="gradient">Questions</span></h2>
+
+    <div class="about-faq">
+      <h3>What is KK Studio?</h3>
+      <p>
+        KK Studio is an online collection of creative, media and
+        productivity tools designed for everyday digital tasks.
+      </p>
+    </div>
+
+    <div class="about-faq">
+      <h3>Can I use tools without an account?</h3>
+      <p>
+        Yes. Public tools can be accessed without registering.
+        Some account-related features require a registered account.
+      </p>
+    </div>
+
+    <div class="about-faq">
+      <h3>Is KK Studio mobile friendly?</h3>
+      <p>
+        The website is designed to work across mobile phones,
+        tablets and desktop devices. Actual performance can vary
+        by device and browser.
+      </p>
+    </div>
+
+    <div class="about-faq">
+      <h3>Are all tools completely free?</h3>
+      <p>
+        Tool availability and any usage restrictions are explained
+        on the relevant tool pages. Please check those pages for
+        current details.
+      </p>
+    </div>
+
+    <div class="about-faq">
+      <h3>Are uploaded files stored?</h3>
+      <p>
+        File handling depends on the tool. Browser-local processing
+        does not itself upload files to our server, but features using
+        external services may transmit files or data. See the Privacy
+        Policy for further information.
+      </p>
+    </div>
+
+    <div class="about-faq">
+      <h3>How can I report a problem?</h3>
+      <p>
+        You can use the Contact Us or Feedback pages to share
+        questions, suggestions and reports about website issues.
+      </p>
+    </div>
+
+  </section>
+
+  <section class="about-section">
+    <h2>Get in Touch</h2>
+
+    <p>
+      Your feedback helps us understand what works well and what
+      could be improved. If you have a question, suggestion or
+      experience an issue while using KK Studio, please contact us.
+    </p>
+
+    <div class="about-actions">
+      <a href="/contact.html" class="about-primary">Contact Us</a>
+      <a href="/feedback.html" class="about-secondary">Send Feedback</a>
+    </div>
+  </section>
+
+  <div class="about-footer">
+    <strong>KK Studio</strong><br>
+    Free Online Creative & Productivity Tools<br>
+    Making everyday digital tasks easier.
+  </div>
+
 </main>
+
 </body>
 </html>
