@@ -1,42 +1,283 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Feedback | KK Studio</title>
-<link rel="stylesheet" href="/assets/app.css">
-</head>
-<body>
-<header class="topbar"><a class="brand" href="/">KK <b>Studio</b></a></header>
-<main class="page">
-<h1>Send <span class="gradient">Feedback</span></h1>
-<div class="panel">
-<label class="label">Your feedback
-<textarea id="feedback" class="field" rows="6" maxlength="2000" placeholder="Tell us what can be improved..."></textarea>
-</label>
-<button id="send" class="btn">Submit Feedback</button>
-<p id="msg" class="status"></p>
-</div>
-</main>
-<script>
-document.querySelector("#send").onclick=async()=>{
-  const v=document.querySelector("#feedback").value.trim();
-  const m=document.querySelector("#msg");
-  if(!v){m.textContent="Write feedback first.";return;}
-  try{
-    const r=await fetch("/api/feedback",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({message:v})
-    });
-    const d=await r.json();
-    if(!r.ok)throw Error(d.error||"Could not submit");
-    m.textContent="Thanks. Feedback submitted.";
-    document.querySelector("#feedback").value="";
-  }catch(e){
-    m.textContent=e.message;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0818">
+
+<title>Feedback | Share Your Ideas & Improve KK Studio</title>
+<meta name="description" content="Help make KK Studio better. Share your suggestions, report a problem, request a feature or tell us about your experience with our free online creative tools.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://kk-studioai.toolsandupgrade.workers.dev/feedback.html">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Share Your Feedback | KK Studio">
+<meta property="og:description" content="Your ideas help us improve KK Studio. Send suggestions, feature requests and feedback.">
+<meta property="og:url" content="https://kk-studioai.toolsandupgrade.workers.dev/feedback.html">
+<meta property="og:site_name" content="KK Studio">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Feedback | KK Studio">
+<meta name="twitter:description" content="Tell us what you would like to improve at KK Studio.">
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebPage",
+  "name":"Feedback | KK Studio",
+  "description":"Share suggestions, feature requests and feedback with KK Studio.",
+  "url":"https://kk-studioai.toolsandupgrade.workers.dev/feedback.html",
+  "isPartOf":{
+    "@type":"WebSite",
+    "name":"KK Studio",
+    "url":"https://kk-studioai.toolsandupgrade.workers.dev/"
   }
-};
+}
+</script>
+
+<link rel="stylesheet" href="/assets/app.css">
+
+<style>
+.feedback-wrap{max-width:850px;margin:45px auto 80px;padding:0 18px}
+.feedback-hero{text-align:center;margin-bottom:30px}
+.feedback-hero .eyebrow{display:inline-block;padding:8px 15px;border:1px solid #7545bd66;background:#8b5cf61a;border-radius:30px;color:#c6a5ff;font-size:12px;font-weight:700;letter-spacing:1px}
+.feedback-hero h1{font-size:clamp(32px,6vw,49px);line-height:1.15;margin:20px 0 12px}
+.feedback-hero p{max-width:620px;margin:auto;color:#aaa2bb;line-height:1.8}
+.feedback-card{background:linear-gradient(145deg,#19132a,#100c1c);border:1px solid #ffffff13;border-radius:23px;padding:clamp(20px,5vw,36px);box-shadow:0 20px 65px #0005}
+.feedback-card h2{font-size:23px;margin:0 0 8px}
+.feedback-sub{color:#aaa2bb;font-size:14px;line-height:1.7;margin:0 0 26px}
+.f-group{margin-bottom:23px}
+.f-label{display:block;font-weight:700;font-size:14px;margin-bottom:10px;color:#eee8fa}
+.f-input,.f-select,.f-textarea{width:100%;box-sizing:border-box;background:#0c0917;border:1px solid #ffffff20;border-radius:13px;color:#fff;padding:15px 16px;font:inherit;outline:none;transition:.2s}
+.f-input:focus,.f-select:focus,.f-textarea:focus{border-color:#a477ff;box-shadow:0 0 0 3px #8b5cf622}
+.f-select{appearance:auto}
+.f-select option{background:#171126;color:#fff}
+.f-textarea{min-height:190px;resize:vertical;line-height:1.7}
+.f-input::placeholder,.f-textarea::placeholder{color:#777184}
+.f-hint{font-size:12px;color:#888197;margin-top:8px;line-height:1.6}
+.f-counter{text-align:right;font-size:12px;color:#898197;margin-top:7px}
+.f-submit{width:100%;border:0;border-radius:13px;padding:16px 20px;color:white;font-weight:800;font-size:15px;cursor:pointer;background:linear-gradient(100deg,#7542dc,#a855f7);box-shadow:0 8px 25px #843cf533;transition:.2s}
+.f-submit:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.f-submit:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.f-status{display:none;margin-top:18px;padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.6}
+.f-status.show{display:block}
+.f-status.success{background:#123323;border:1px solid #286b48;color:#a9f0c6}
+.f-status.error{background:#351a25;border:1px solid #874052;color:#ffbdc9}
+.f-note{margin-top:20px;padding:15px;border-radius:13px;background:#ffffff08;border:1px solid #ffffff10;color:#aaa2bb;font-size:13px;line-height:1.7}
+.faq-area{margin-top:35px}
+.faq-area h2{font-size:22px;margin-bottom:18px}
+.faq-item{padding:18px 0;border-bottom:1px solid #ffffff13}
+.faq-item h3{font-size:15px;margin:0 0 8px}
+.faq-item p{color:#aaa2bb;font-size:14px;line-height:1.7;margin:0}
+.feedback-footer{text-align:center;color:#898197;font-size:13px;margin-top:35px;line-height:1.9}
+.feedback-footer a{color:#c5a5ff;text-decoration:none}
+@media(max-width:600px){
+.feedback-wrap{margin-top:28px}
+.feedback-card{border-radius:17px}
+.feedback-hero h1{font-size:34px}
+}
+</style>
+</head>
+
+<body>
+<header class="topbar">
+  <a class="brand" href="/">KK <b>Studio</b></a>
+  <a href="/tools.html" class="text-link">Explore Tools</a>
+</header>
+
+<main class="feedback-wrap">
+
+  <section class="feedback-hero">
+    <span class="eyebrow">YOUR VOICE MATTERS</span>
+    <h1>Help Us Make <span class="gradient">KK Studio Better</span></h1>
+    <p>
+      Every suggestion gives us a chance to improve. Tell us what you like,
+      what needs attention, or what you would love to see next.
+    </p>
+  </section>
+
+  <section class="feedback-card">
+    <h2>What would you like to improve?</h2>
+    <p class="feedback-sub">
+      Share your thoughts with us. Whether it's a small suggestion,
+      a feature idea or something that isn't working properly,
+      we'd love to hear your feedback.
+    </p>
+
+    <form id="feedbackForm">
+
+      <div class="f-group">
+        <label class="f-label" for="category">What is your feedback about?</label>
+        <select class="f-select" id="category">
+          <option value="General Feedback">General Feedback</option>
+          <option value="Website Design">Website Design & Experience</option>
+          <option value="AI Text to Image">AI Text to Image</option>
+          <option value="Photo Enhancer">Photo Enhancer</option>
+          <option value="Video Enhancer">Video Enhancer</option>
+          <option value="Audio Tools">Audio Tools</option>
+          <option value="Resume Maker">Resume Maker</option>
+          <option value="PDF Tools">PDF Tools</option>
+          <option value="Feature Request">New Feature Request</option>
+          <option value="Bug Report">Report a Problem</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="f-group">
+        <label class="f-label" for="feedback">
+          Your suggestions or feedback
+        </label>
+        <textarea
+          id="feedback"
+          class="f-textarea"
+          maxlength="1600"
+          required
+          placeholder="I would like KK Studio to improve..."
+        ></textarea>
+        <div class="f-counter"><span id="count">0</span>/1600 characters</div>
+        <p class="f-hint">
+          Please describe your idea or issue clearly. Avoid sharing passwords
+          or sensitive personal information.
+        </p>
+      </div>
+
+      <div class="f-group">
+        <label class="f-label" for="email">
+          Email address <span style="color:#888197;font-weight:400">(Optional)</span>
+        </label>
+        <input
+          type="email"
+          id="email"
+          class="f-input"
+          maxlength="150"
+          placeholder="you@example.com"
+        >
+        <p class="f-hint">
+          Add your email only if you would like us to have a way to contact you
+          about your feedback.
+        </p>
+      </div>
+
+      <button type="submit" id="send" class="f-submit">
+        Submit Feedback →
+      </button>
+
+      <div id="msg" class="f-status" role="status" aria-live="polite"></div>
+    </form>
+
+    <div class="f-note">
+      <strong>Thank you for helping us improve!</strong><br>
+      We review submitted feedback and use it to understand what visitors
+      would find useful. We may not be able to implement or personally reply
+      to every suggestion.
+    </div>
+  </section>
+
+  <section class="faq-area">
+    <h2>Feedback – Frequently Asked Questions</h2>
+
+    <div class="faq-item">
+      <h3>Can I request a new tool?</h3>
+      <p>Yes. Select “New Feature Request” and describe the tool or feature you would like to see.</p>
+    </div>
+
+    <div class="faq-item">
+      <h3>Can I report a technical issue?</h3>
+      <p>Of course. Select “Report a Problem” and explain what happened. Please do not include passwords or private files.</p>
+    </div>
+
+    <div class="faq-item">
+      <h3>Do I need an account to send feedback?</h3>
+      <p>This feedback form does not ask you to sign in. You can submit your message directly.</p>
+    </div>
+
+    <div class="faq-item">
+      <h3>Will every suggestion be implemented?</h3>
+      <p>We consider suggestions based on usefulness, feasibility and available resources. We cannot guarantee that every request will be implemented.</p>
+    </div>
+  </section>
+
+  <div class="feedback-footer">
+    Thank you for being part of KK Studio.<br>
+    <a href="/">Home</a> ·
+    <a href="/tools.html">All Tools</a> ·
+    <a href="/about.html">About Us</a> ·
+    <a href="/contact.html">Contact</a> ·
+    <a href="/privacy.html">Privacy Policy</a>
+  </div>
+
+</main>
+
+<script>
+const form = document.querySelector("#feedbackForm");
+const textarea = document.querySelector("#feedback");
+const counter = document.querySelector("#count");
+const message = document.querySelector("#msg");
+const send = document.querySelector("#send");
+
+textarea.addEventListener("input", () => {
+  counter.textContent = textarea.value.length;
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const feedback = textarea.value.trim();
+  const category = document.querySelector("#category").value;
+  const email = document.querySelector("#email").value.trim();
+
+  message.className = "f-status";
+  message.textContent = "";
+
+  if (!feedback) {
+    message.textContent = "Please write your feedback before submitting.";
+    message.className = "f-status show error";
+    textarea.focus();
+    return;
+  }
+
+  if (email && !document.querySelector("#email").checkValidity()) {
+    message.textContent = "Please enter a valid email address.";
+    message.className = "f-status show error";
+    return;
+  }
+
+  const finalMessage =
+    "Category: " + category +
+    "\nEmail: " + (email || "Not provided") +
+    "\n\nFeedback:\n" + feedback;
+
+  send.disabled = true;
+  send.textContent = "Submitting...";
+
+  try {
+    const response = await fetch("/api/feedback", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message: finalMessage})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Could not submit feedback. Please try again.");
+    }
+
+    message.textContent = "Thank you! Your feedback has been submitted successfully.";
+    message.className = "f-status show success";
+
+    form.reset();
+    counter.textContent = "0";
+
+  } catch (error) {
+    message.textContent = error.message || "Something went wrong. Please try again.";
+    message.className = "f-status show error";
+
+  } finally {
+    send.disabled = false;
+    send.textContent = "Submit Feedback →";
+  }
+});
 </script>
 </body>
 </html>
