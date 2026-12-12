@@ -3,391 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Text to Speech | KK Studio</title>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0b0818;--panel:#130d27;--p2:#1a1233;--line:#2d2150;--text:#f5f0ff;--muted:#a79fc4;--v1:#7438db;--v2:#a05afd;--lilac:#ca9efd;--red:#ff7a90}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:'Roboto',system-ui,sans-serif;color:var(--text);background:var(--bg) radial-gradient(60% 40% at 50% 0%,rgba(124,58,237,.28),transparent 70%) no-repeat;min-height:100vh;line-height:1.5}
-a{color:inherit;text-decoration:none}
-.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(11,8,24,.85);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5}
-.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:21px}
-.brand img{width:44px;height:44px;border-radius:12px}
-.brand b{background:linear-gradient(90deg,#ab72fc,#ca9efd);-webkit-background-clip:text;background-clip:text;color:transparent}
-.back{font-size:14px;color:var(--muted);padding:9px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-main{max-width:760px;margin:0 auto;padding:34px 18px 80px}
-h1{font-size:clamp(34px,8vw,52px);line-height:1.08;font-weight:900;letter-spacing:-.02em;background:linear-gradient(90deg,#ab72fc,#ca9efd 55%,#8d8ffc);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{margin-top:10px;color:var(--muted);font-size:17px}
-.panel{margin-top:24px;padding:18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(124,58,237,.10),rgba(19,13,39,.9));box-shadow:0 0 50px rgba(124,58,237,.14)}
-textarea{width:100%;min-height:190px;resize:vertical;padding:16px;font:inherit;font-size:17px;line-height:1.55;color:var(--text);background:var(--p2);border:1px solid var(--line);border-radius:16px;outline:none}
-textarea::placeholder{color:#6f6892}
-textarea:focus,select:focus,input[type=text]:focus{border-color:var(--v2);box-shadow:0 0 0 3px rgba(160,90,253,.22)}
-.count{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--muted)}
-.count button{background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer}
-label,.h{display:block;font-size:14px;color:var(--muted);margin-top:16px}
-.h{font-weight:700;color:var(--text);margin-top:24px;font-size:16px}
-select,input[type=text]{display:block;width:100%;height:50px;margin-top:7px;padding:0 12px;font:inherit;font-size:16px;color:var(--text);background:var(--p2);border:1px solid var(--line);border-radius:14px;outline:none}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--p2);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
-.chip:hover,.chip.on{border-color:var(--lilac);box-shadow:0 0 20px rgba(160,90,253,.25)}
-.chip.on{background:rgba(124,58,237,.3)}
-.sl{display:flex;align-items:center;gap:12px;margin-top:2px}
-.sl output{min-width:64px;text-align:right;color:var(--text);font-variant-numeric:tabular-nums}
-input[type=range]{flex:1;height:34px;accent-color:var(--v2)}
-.chk{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--text);font-size:15px}
-.chk input{width:20px;height:20px;accent-color:var(--v2)}
-.btn{width:100%;height:58px;margin-top:22px;border:0;border-radius:15px;font:inherit;font-weight:700;font-size:18px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--v1),var(--v2));box-shadow:0 10px 34px rgba(124,58,237,.45);display:flex;align-items:center;justify-content:center;transition:box-shadow .2s,opacity .2s}
-.btn:hover:not(:disabled){box-shadow:0 12px 46px rgba(160,90,253,.62)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.status{margin-top:14px;text-align:center;font-size:14px;color:var(--muted);min-height:20px}
-.status.err{color:var(--red)}
-.setup{margin-top:18px;padding:14px;border:1px dashed #6a4bd0;border-radius:16px;background:rgba(124,58,237,.08)}
-.h2{font-size:15px;font-weight:700;margin:18px 0 8px;color:var(--text)}
-.row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 12px;-webkit-overflow-scrolling:touch}
-.vcard{flex:0 0 158px;scroll-snap-align:start;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--p2);display:flex;flex-direction:column;gap:8px}
-.vcard .top{display:flex;align-items:center;gap:10px}
-.vcard .play{flex:none;width:44px;height:44px;border-radius:50%;border:0;color:#fff;background:linear-gradient(135deg,var(--v1),var(--v2));box-shadow:0 6px 20px rgba(124,58,237,.45);cursor:pointer;display:grid;place-items:center}
-.vcard .play svg{width:18px;height:18px;fill:#fff}
-.vcard b{font-size:15px;line-height:1.2}
-.vcard small{display:block;color:var(--muted);font-size:12px}
-.vcard .use{align-self:flex-start;background:none;border:1px solid var(--line);border-radius:10px;color:var(--lilac);font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
-.vcard .msg:empty{display:none}
-.vcard.load .play{opacity:.6}
-.vcard.bad{opacity:.55}
-.hint{margin-top:10px;font-size:13px;color:#7f77a0}
-#result{margin-top:6px}
-#result audio{display:block;width:100%;margin-top:10px}
-[hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
-</style>
-</head>
-<body>
-<header class="nav">
-  <a class="brand" href="/"><img src="/logo.png" alt="" onerror="this.style.display='none'">KK <b>Studio</b></a>
-  <a class="back" href="/tools.html">All Tools</a>
-</header>
-
-<main>
-  <h1>Text to Speech</h1>
-  <p class="lead">Type anything, pick an HD voice and make it sound just right.</p>
-
-  <div class="panel">
-    <textarea id="text" maxlength="20000" placeholder="Write something here…" aria-label="Text"></textarea>
-    <div class="count"><span id="count">0 characters</span><button id="clear" type="button">Clear</button></div>
-
-    <label for="voice">Voice
-      <select id="voice"></select>
-    </label>
-
-    <div class="h">Style</div>
-    <div class="chips" id="chips"></div>
-
-    <div class="h">Fine tune</div>
-    <div id="sliders"></div>
-    <label class="chk"><input type="checkbox" id="clarity"> Clear speech (makes words sharper)</label>
-    <label class="chk"><input type="checkbox" id="norm"> Even loudness (no too quiet or too loud parts)</label>
-    <p class="hint">HD voices need internet. The first audio can take a few seconds to start.</p>
-
-    <div class="setup" id="setup" hidden>
-      <b>One-time setup</b>
-      <p class="hint">Paste your voice server link here (the workers.dev link of your Worker).</p>
-      <input id="srvIn" type="text" placeholder="https://kk-tts.yourname.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <button class="btn" id="srvSave" type="button" style="height:48px;margin-top:10px;font-size:16px">Save link</button>
-    </div>
-
-    <label for="fname">Audio name
-      <input id="fname" type="text" value="KK-Studio-Audio" autocomplete="off" autocapitalize="off" spellcheck="false">
-    </label>
-
-    <button class="btn" id="gen" type="button">Create audio</button>
-    <div class="status" id="status">Pick a voice and press Create audio.</div>
-    <div id="result" hidden>
-      <audio id="player" controls></audio>
-      <a class="btn" id="dl">Download audio</a>
-    </div>
-  </div>
-
-  <section class="panel" id="samples">
-    <div class="h" style="margin-top:0">Hear the voices</div>
-    <p class="hint">Tap play to hear a short sample. Tap Use to pick that voice.</p>
-    <div class="h2">All voices speaking English</div>
-    <div class="row" id="rowEn"></div>
-    <div class="h2">Each voice in its own language</div>
-    <div class="row" id="rowNat"></div>
-  </section>
-</main>
-
-<script>
-(function(){
-var $=function(i){return document.getElementById(i)};
-var text=$('text'),voiceSel=$('voice'),st=$('status'),lastUrl=null;
-
-var HD=[
-['Hindi','hi','India',[['hi-IN-SwaraNeural','Swara · female'],['hi-IN-MadhurNeural','Madhur · male']]],
-['English (India)','en','India',[['en-IN-NeerjaNeural','Neerja · female'],['en-IN-PrabhatNeural','Prabhat · male']]],
-['English (US)','en','United States',[['en-US-AriaNeural','Aria · female'],['en-US-JennyNeural','Jenny · female'],['en-US-GuyNeural','Guy · male'],['en-US-AndrewNeural','Andrew · male']]],
-['English (UK)','en','United Kingdom',[['en-GB-SoniaNeural','Sonia · female'],['en-GB-RyanNeural','Ryan · male']]],
-['Urdu','ur','Pakistan',[['ur-PK-UzmaNeural','Uzma · female'],['ur-PK-AsadNeural','Asad · male']]],
-['Bengali','bn','India',[['bn-IN-TanishaaNeural','Tanishaa · female'],['bn-IN-BashkarNeural','Bashkar · male']]],
-['Tamil','ta','India',[['ta-IN-PallaviNeural','Pallavi · female'],['ta-IN-ValluvarNeural','Valluvar · male']]],
-['Telugu','te','India',[['te-IN-ShrutiNeural','Shruti · female'],['te-IN-MohanNeural','Mohan · male']]],
-['Marathi','mr','India',[['mr-IN-AarohiNeural','Aarohi · female'],['mr-IN-ManoharNeural','Manohar · male']]],
-['Gujarati','gu','India',[['gu-IN-DhwaniNeural','Dhwani · female'],['gu-IN-NiranjanNeural','Niranjan · male']]],
-['Arabic','ar','Saudi Arabia',[['ar-SA-ZariyahNeural','Zariyah · female'],['ar-SA-HamedNeural','Hamed · male']]],
-['Spanish','es','Spain',[['es-ES-ElviraNeural','Elvira · female'],['es-ES-AlvaroNeural','Alvaro · male']]],
-['French','fr','France',[['fr-FR-DeniseNeural','Denise · female'],['fr-FR-HenriNeural','Henri · male']]],
-['German','de','Germany',[['de-DE-KatjaNeural','Katja · female'],['de-DE-ConradNeural','Conrad · male']]],
-['Portuguese','pt','Brazil',[['pt-BR-FranciscaNeural','Francisca · female'],['pt-BR-AntonioNeural','Antonio · male']]],
-['Italian','it','Italy',[['it-IT-ElsaNeural','Elsa · female'],['it-IT-DiegoNeural','Diego · male']]],
-['Russian','ru','Russia',[['ru-RU-SvetlanaNeural','Svetlana · female'],['ru-RU-DmitryNeural','Dmitry · male']]],
-['Japanese','ja','Japan',[['ja-JP-NanamiNeural','Nanami · female'],['ja-JP-KeitaNeural','Keita · male']]],
-['Korean','ko','South Korea',[['ko-KR-SunHiNeural','SunHi · female'],['ko-KR-InJoonNeural','InJoon · male']]],
-['Chinese','zh','China',[['zh-CN-XiaoxiaoNeural','Xiaoxiao · female'],['zh-CN-YunxiNeural','Yunxi · male']]]
-];
-var SAMPLE={
-en:"Hello! This is a sample of my voice from KK Studio. Type anything you like and I will read it out clearly and naturally. Let's create something extraordinary together.",
-hi:"नमस्ते! यह केके स्टूडियो की आवाज़ का एक नमूना है। आप जो भी लिखेंगे, उसे साफ़ और प्यारी आवाज़ में सुनाया जाएगा। आइए मिलकर कुछ शानदार बनाते हैं।",
-ur:"السلام علیکم! یہ کے کے اسٹوڈیو کی آواز کا نمونہ ہے۔ آپ جو بھی لکھیں گے، اسے صاف اور خوبصورت آواز میں سنایا جائے گا۔ آئیے مل کر کچھ شاندار بنائیں۔",
-bn:"নমস্কার! এটি কে কে স্টুডিওর কণ্ঠের একটি নমুনা। আপনি যা লিখবেন, তা পরিষ্কার ও সুন্দর কণ্ঠে শোনানো হবে। চলুন একসাথে অসাধারণ কিছু তৈরি করি।",
-ta:"வணக்கம்! இது கே கே ஸ்டுடியோவின் குரல் மாதிரி. நீங்கள் எழுதும் எதையும் தெளிவாகவும் அழகாகவும் படித்துக் காட்டுவோம். வாருங்கள், இணைந்து அற்புதமான ஒன்றை உருவாக்குவோம்.",
-te:"నమస్కారం! ఇది కె కె స్టూడియో వాయిస్ నమూనా. మీరు ఏమి రాసినా స్పష్టంగా, అందమైన స్వరంతో చదివి వినిపిస్తాము. కలిసి అద్భుతమైనది సృష్టిద్దాం.",
-mr:"नमस्कार! हा केके स्टुडिओच्या आवाजाचा नमुना आहे. तुम्ही जे काही लिहाल ते स्पष्ट आणि सुंदर आवाजात वाचून दाखवले जाईल. चला, एकत्र काहीतरी अप्रतिम बनवूया.",
-gu:"નમસ્તે! આ કે કે સ્ટુડિયોના અવાજનો નમૂનો છે. તમે જે કંઈ લખશો તે સ્પષ્ટ અને સુંદર અવાજમાં વાંચી સંભળાવવામાં આવશે. ચાલો સાથે મળીને કંઈક અદ્ભુત બનાવીએ.",
-ar:"مرحباً! هذه عينة من الصوت في كيه كيه ستوديو. اكتب أي شيء تريده وسيُقرأ بوضوح وبصوت جميل. هيا نصنع شيئاً رائعاً معاً.",
-es:"¡Hola! Esta es una muestra de mi voz en KK Studio. Escribe lo que quieras y lo leeré con claridad y naturalidad. Creemos algo extraordinario juntos.",
-fr:"Bonjour ! Voici un échantillon de ma voix chez KK Studio. Écrivez ce que vous voulez et je le lirai clairement et naturellement. Créons ensemble quelque chose d'extraordinaire.",
-de:"Hallo! Das ist eine Hörprobe meiner Stimme bei KK Studio. Schreiben Sie, was Sie möchten, und ich lese es klar und natürlich vor. Lassen Sie uns gemeinsam etwas Außergewöhnliches schaffen.",
-pt:"Olá! Esta é uma amostra da minha voz no KK Studio. Escreva o que quiser e eu vou ler com clareza e naturalidade. Vamos criar algo extraordinário juntos.",
-it:"Ciao! Questo è un campione della mia voce di KK Studio. Scrivi quello che vuoi e lo leggerò in modo chiaro e naturale. Creiamo insieme qualcosa di straordinario.",
-ru:"Привет! Это образец моего голоса в KK Studio. Напишите что угодно, и я прочитаю это чётко и естественно. Давайте вместе создадим что-нибудь необыкновенное.",
-ja:"こんにちは！これはKKスタジオの音声サンプルです。好きな文章を入力すれば、はっきりと自然な声で読み上げます。一緒に素晴らしいものを作りましょう。",
-ko:"안녕하세요! 케이케이 스튜디오의 목소리 샘플입니다. 원하는 글을 입력하시면 또렷하고 자연스럽게 읽어 드립니다. 함께 멋진 것을 만들어 봐요.",
-zh:"你好！这是KK工作室的声音示例。输入任何文字，我都会清晰自然地为你朗读。让我们一起创造不平凡的作品吧。"
-};
-voiceSel.innerHTML=HD.map(function(g){return '<optgroup label="'+g[0]+'">'+g[3].map(function(v){return '<option value="'+v[0]+'">'+v[1]+'</option>'}).join('')+'</optgroup>'}).join('');
-
-/* sliders: id, label, min, max, step, default, formatter */
-var SL=[
-['rate','Speed',.5,2,.01,1,function(v){return v.toFixed(2)+'x'}],
-['pitch','Pitch',.5,2,.01,1,function(v){return v.toFixed(2)}],
-['vol','Volume',0,1.5,.01,1,function(v){return Math.round(v*100)+'%'}],
-['bass','Bass (deep voice)',-10,10,.5,0,function(v){return (v>0?'+':'')+v.toFixed(1)+' dB'}],
-['treble','Treble (bright voice)',-10,10,.5,0,function(v){return (v>0?'+':'')+v.toFixed(1)+' dB'}],
-['reverb','Room echo',0,1,.01,0,function(v){return Math.round(v*100)+'%'}],
-['gap','Pause between sentences',0,1.5,.05,0,function(v){return v.toFixed(2)+' s'}]
-];
-var S={};
-$('sliders').innerHTML=SL.map(function(s){
-  return '<label for="'+s[0]+'">'+s[1]+'<div class="sl"><input id="'+s[0]+'" type="range" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'" value="'+s[5]+'"><output id="'+s[0]+'V"></output></div></label>';
-}).join('');
-SL.forEach(function(s){
-  var el=$(s[0]);
-  function show(){$(s[0]+'V').textContent=s[6](+el.value);document.querySelectorAll('.chip.on').forEach(function(c){c.classList.remove('on')})}
-  el.addEventListener('input',show);S[s[0]]=el;$(s[0]+'V').textContent=s[6](+el.value);
-});
-function setVals(o){
-  SL.forEach(function(s){var el=$(s[0]);el.value=o[s[0]]!==undefined?o[s[0]]:s[5];$(s[0]+'V').textContent=s[6](+el.value)});
-  $('clarity').checked=!!o.clarity;$('norm').checked=!!o.norm;
-}
-var PRE=[
-['Natural',{}],
-['Deep and warm',{pitch:.9,bass:6,treble:-2,reverb:.05,norm:1}],
-['Bright',{pitch:1.08,bass:-1,treble:5,clarity:1}],
-['Podcast',{bass:3,treble:2,clarity:1,norm:1,reverb:.04,gap:.25}],
-['Radio',{bass:-4,treble:4,clarity:1,norm:1}],
-['Cinematic',{pitch:.92,rate:.92,bass:5,reverb:.3,gap:.4,norm:1}]
-];
-$('chips').innerHTML=PRE.map(function(p,i){return '<button type="button" class="chip'+(i===0?' on':'')+'" data-i="'+i+'">'+p[0]+'</button>'}).join('');
-$('chips').onclick=function(e){
-  var b=e.target.closest('.chip');if(!b)return;
-  setVals(PRE[+b.dataset.i][1]);
-  document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on')});b.classList.add('on');
-};
-
-function say(m,e){st.textContent=m;st.className='status'+(e?' err':'')}
-function chunk(s,max,each){
-  var p=s.replace(/\r/g,'').match(/[^.!?\u0964\n]+[.!?\u0964]*\s*/g)||[s],o=[],cur='';
-  p.forEach(function(x){
-    if(!x.trim())return;
-    if(each||(cur+x).length>max){if(cur.trim())o.push(cur.trim());cur=''}
-    if(x.length>max){var w=x.split(/\s+/),b='';w.forEach(function(y){if((b+' '+y).length>max){o.push(b.trim());b=y}else b+=' '+y});cur=b}else cur+=x;
-  });
-  if(cur.trim())o.push(cur.trim());return o;
-}
-function wav(buf){
-  var d=buf.getChannelData(0),n=d.length,sr=buf.sampleRate,ab=new ArrayBuffer(44+n*2),v=new DataView(ab);
-  function w(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}
-  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
-  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
-  for(var i=0;i<n;i++){var x=Math.max(-1,Math.min(1,d[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
-  return new Blob([ab],{type:'audio/wav'});
-}
-function impulse(ctx,sec){
-  var n=Math.floor(ctx.sampleRate*sec),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);
-  for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6);
-  return b;
-}
-
-/* voice server: your own Cloudflare Worker (see tts-worker.js) */
-var SERVER='https://kk-tts.toolsandupgrade.workers.dev/';
-function srv(){return SERVER||localStorage.getItem('kk_tts_srv')||''}
-function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
-/* Easy way: connect straight from the browser (no setup) */
-function direct(voice,txt,rate,pitch){
-  return new Promise(async function(resolve,reject){
-    try{
-      var T='6A5AA1D4EAFF4E9FB37E23D68491D6F4',t=Math.floor(Date.now()/1000)+11644473600;t-=t%300;
-      var h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode((BigInt(t)*10000000n).toString()+T));
-      var gec=Array.from(new Uint8Array(h)).map(function(b){return b.toString(16).padStart(2,'0')}).join('').toUpperCase();
-      var id=crypto.randomUUID().replace(/-/g,''),m=voice.match(/^([a-z]{2,3}-[A-Za-z]{2,4})-(.+)$/);
-      var ws=new WebSocket('wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken='+T+'&ConnectionId='+id+'&Sec-MS-GEC='+gec+'&Sec-MS-GEC-Version=1-143.0.3650.75');
-      ws.binaryType='arraybuffer';
-      var parts=[],size=0,done=false,timer=setTimeout(function(){fail('timeout')},20000);
-      function fail(x){if(done)return;done=true;clearTimeout(timer);try{ws.close()}catch(e){}reject(new Error('direct '+x))}
-      function ok(){
-        if(done)return;done=true;clearTimeout(timer);try{ws.close()}catch(e){}
-        if(!size)return reject(new Error('direct no audio'));
-        var out=new Uint8Array(size),o=0;parts.forEach(function(q){out.set(q,o);o+=q.length});resolve(out.buffer);
-      }
-      ws.onerror=function(){fail('blocked')};
-      ws.onclose=function(){if(size)ok();else fail('closed')};
-      ws.onopen=function(){
-        var ts=new Date().toUTCString();
-        ws.send('X-Timestamp:'+ts+'\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}\r\n');
-        ws.send('X-RequestId:'+id+'\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:'+ts+'Z\r\nPath:ssml\r\n\r\n<speak version=\'1.0\' xmlns=\'http://www.w3.org/2001/10/synthesis\' xml:lang=\''+m[1]+'\'><voice name=\'Microsoft Server Speech Text to Speech Voice ('+m[1]+', '+m[2]+')\'><prosody pitch=\''+pitch+'\' rate=\''+rate+'\' volume=\'+0%\'>'+esc(txt)+'</prosody></voice></speak>');
-      };
-      ws.onmessage=function(ev){
-        if(typeof ev.data==='string'){if(ev.data.indexOf('Path:turn.end')>-1)ok()}
-        else{
-          var hl=new DataView(ev.data).getUint16(0),head=new TextDecoder().decode(ev.data.slice(2,2+hl));
-          if(head.indexOf('Path:audio')>-1){var a=new Uint8Array(ev.data.slice(2+hl));parts.push(a);size+=a.length}
-        }
-      };
-    }catch(e){reject(e)}
-  });
-}
-async function getTTS(voice,txt,rate,pitch){
-  var base=srv();
-  if(!base)return direct(voice,txt,rate,pitch);
-  var r=await fetch(base+(base.indexOf('?')<0?'?':'&')+'voice='+encodeURIComponent(voice)+'&rate='+encodeURIComponent(rate)+'&pitch='+encodeURIComponent(pitch)+'&text='+encodeURIComponent(txt));
-  if(!r.ok)throw new Error('server '+r.status+' '+(await r.text()).slice(0,220));
-  var b=await r.arrayBuffer();
-  if(b.byteLength<500)throw new Error('empty audio');
-  return b;
-}
-$('gen').onclick=async function(){
-  var s=text.value.trim();if(!s){say('Write some text first.',1);text.focus();return}
-  var btn=this,voice=voiceSel.value,gap=+S.gap.value;
-  var rateStr=(Math.round(Math.max(-50,Math.min(100,(+S.rate.value-1)*100)))>=0?'+':'')+Math.round(Math.max(-50,Math.min(100,(+S.rate.value-1)*100)))+'%';
-  var pv=Math.round(Math.max(-50,Math.min(100,(+S.pitch.value-1)*100))),pitchStr=(pv>=0?'+':'')+pv+'Hz';btn.disabled=true;$('result').hidden=true;
-  var AC=window.AudioContext||window.webkitAudioContext,ac=new AC();
-  try{
-    var parts=chunk(s,300,gap>0),raw=[],bufs=[],total=0,gapN=0;
-    for(var i=0;i<parts.length;i++){
-      say('Making audio '+(i+1)+' of '+parts.length+'…');
-      var ab=await getTTS(voice,parts[i],rateStr,pitchStr);raw.push(ab);
-      var b=await ac.decodeAudioData(ab.slice(0));bufs.push(b);
-    }
-    var sr=bufs[0].sampleRate;gapN=Math.round(gap*sr);
-    bufs.forEach(function(b,i){total+=b.length+(i<bufs.length-1?gapN:0)});
-    var all=ac.createBuffer(1,total,sr),off=0;
-    bufs.forEach(function(b){all.copyToChannel(b.getChannelData(0),0,off);off+=b.length+gapN});
-    var rt=1,vl=+S.vol.value,bs=+S.bass.value,tr=+S.treble.value,rv=+S.reverb.value,cl=$('clarity').checked,nm=$('norm').checked;
-    var plain=vl===1&&!bs&&!tr&&!rv&&!cl&&!nm&&!gap,blob,ext;
-    if(plain){blob=new Blob(raw,{type:'audio/mpeg'});ext='mp3'}
-    else{
-      say('Making your voice sound better…');
-      var len=Math.ceil(total/rt)+(rv>0?Math.ceil(sr*1.6):0);
-      var oc=new OfflineAudioContext(1,Math.max(1,len),sr),src=oc.createBufferSource();
-      src.buffer=all;src.playbackRate.value=rt;
-      var low=oc.createBiquadFilter();low.type='lowshelf';low.frequency.value=220;low.gain.value=bs;
-      var hi=oc.createBiquadFilter();hi.type='highshelf';hi.frequency.value=4500;hi.gain.value=tr;
-      src.connect(low);low.connect(hi);var node=hi;
-      if(cl){
-        var pk=oc.createBiquadFilter();pk.type='peaking';pk.frequency.value=3000;pk.Q.value=.9;pk.gain.value=3;
-        var cp=oc.createDynamicsCompressor();cp.threshold.value=-26;cp.ratio.value=3.5;cp.knee.value=20;
-        node.connect(pk);pk.connect(cp);node=cp;
-      }
-      var mix=oc.createGain();mix.gain.value=vl;
-      var dry=oc.createGain();dry.gain.value=1-rv*.35;node.connect(dry);dry.connect(mix);
-      if(rv>0){
-        var cv=oc.createConvolver();cv.buffer=impulse(oc,1.5);var wet=oc.createGain();wet.gain.value=rv*.9;
-        node.connect(cv);cv.connect(wet);wet.connect(mix);
-      }
-      mix.connect(oc.destination);src.start();
-      var out=await oc.startRendering();
-      if(nm){
-        var d=out.getChannelData(0),pkv=0,k;for(k=0;k<d.length;k++){var a=Math.abs(d[k]);if(a>pkv)pkv=a}
-        if(pkv>0){var f=.95/pkv;for(k=0;k<d.length;k++)d[k]*=f}
-      }
-      blob=wav(out);ext='wav';
-    }
-    if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(blob);
-    var name=($('fname').value||'').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-')||'KK-Studio-Audio';
-    $('player').src=lastUrl;$('dl').href=lastUrl;$('dl').setAttribute('download',name+'.'+ext);
-    $('result').hidden=false;say('Audio is ready. Press play or download it.');
-  }catch(e){
-    console.error(e);if(!srv())$('setup').hidden=false;say('This voice did not respond ('+(e&&e.message?e.message:'error')+'). Try another voice or try again.',1);
-  }finally{btn.disabled=false;ac.close()}
-};
-
-function chk(){if(srv())$('setup').hidden=true}
-$('srvSave').onclick=function(){var v=$('srvIn').value.trim();if(!/^https:\/\//.test(v)){say('Paste the full link starting with https://',1);return}localStorage.setItem('kk_tts_srv',v);chk();say('Saved. Now press Create audio.')};
-chk();
-/* ---------- voice samples ---------- */
-var PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',STOP='<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>';
-var sAudio=new Audio(),sCur=null,sCache={};
-function resetCard(c){if(!c)return;c.classList.remove('load');c.querySelector('.play').innerHTML=PLAY}
-sAudio.onended=function(){resetCard(sCur);sCur=null};
-function card(v,g,native){
-  var d=document.createElement('div');d.className='vcard';
-  var name=v[1].split(' · ')[0],txt=SAMPLE[native?g[1]:'en'];
-  d.innerHTML='<div class="top"><button class="play" type="button" aria-label="Play sample">'+PLAY+'</button><div><b></b><small></small></div></div><small class="msg"></small><button class="use" type="button">Use this voice</button>';
-  d.querySelector('b').textContent=name;
-  d.querySelectorAll('small')[0].textContent=g[2]+' · '+g[0].replace(/ \(.*\)/,'');
-  d.querySelector('.use').onclick=function(){voiceSel.value=v[0];window.scrollTo({top:0,behavior:'smooth'});say(name+' selected. Write your text and press Create audio.')};
-  d.querySelector('.play').onclick=async function(){
-    var msg=d.querySelector('.msg');
-    if(sCur===d){sAudio.pause();resetCard(d);sCur=null;return}
-    sAudio.pause();resetCard(sCur);sCur=d;msg.textContent='';
-    var key=v[0]+(native?'|n':'|e');
-    try{
-      d.classList.add('load');
-      if(!sCache[key]){var ab=await getTTS(v[0],txt,'+0%','+0Hz');sCache[key]=URL.createObjectURL(new Blob([ab],{type:'audio/mpeg'}))}
-      if(sCur!==d)return;
-      sAudio.src=sCache[key];await sAudio.play();
-      d.classList.remove('load');d.querySelector('.play').innerHTML=STOP;d.classList.remove('bad');
-    }catch(e){
-      console.error(e);d.classList.remove('load');d.classList.add('bad');d.querySelector('.play').innerHTML=PLAY;
-      msg.textContent='Not available right now';if(sCur===d)sCur=null;
-    }
-  };
-  return d;
-}
-HD.forEach(function(g){g[3].forEach(function(v){$('rowEn').appendChild(card(v,g,false));$('rowNat').appendChild(card(v,g,true))})});
-
-function upd(){$('count').textContent=text.value.length.toLocaleString()+' characters'}
-text.oninput=upd;upd();
-$('clear').onclick=function(){text.value='';upd();$('result').hidden=true;text.focus()};
-})();
-</script>
-</body>
-</html>
-
-
-
-
-
-
-
-
-
-
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0818">
 
 <title>Free Text to Speech Online | AI Voice Generator - KK Studio</title>
@@ -534,160 +149,7 @@ input[type=range]{flex:1;height:34px;accent-color:var(--v2)}
     <div class="row" id="rowNat"></div>
   </section>
 </main>
-  
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0818">
-
-<title>Free Text to Speech Online | AI Voice Generator - KK Studio</title>
-<meta name="description" content="Convert text into natural-sounding speech online with KK Studio. Choose from multilingual voices, adjust speed and pitch, customize audio and download your speech.">
-<meta name="robots" content="index,follow">
-<link rel="canonical" href="https://kk-studioai.toolsandupgrade.workers.dev/text-to-speech.html">
-
-<meta property="og:type" content="website">
-<meta property="og:title" content="Free Text to Speech Online | KK Studio">
-<meta property="og:description" content="Turn written text into speech with multilingual voices, voice styles and customizable audio settings.">
-<meta property="og:url" content="https://kk-studioai.toolsandupgrade.workers.dev/text-to-speech.html">
-<meta property="og:site_name" content="KK Studio">
-
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Free Text to Speech Online | KK Studio">
-<meta name="twitter:description" content="Convert text into speech online with multiple voices, languages and audio controls.">
-
-<script type="application/ld+json">
-{
-  "@context":"https://schema.org",
-  "@type":"WebApplication",
-  "name":"KK Studio Text to Speech",
-  "url":"https://kk-studioai.toolsandupgrade.workers.dev/text-to-speech.html",
-  "applicationCategory":"MultimediaApplication",
-  "operatingSystem":"Any",
-  "description":"An online text to speech tool for converting written text into spoken audio with multiple languages, voice options and audio settings.",
-  "offers":{
-    "@type":"Offer",
-    "price":"0",
-    "priceCurrency":"INR"
-  }
-}
-</script>
-
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0b0818;--panel:#130d27;--p2:#1a1233;--line:#2d2150;--text:#f5f0ff;--muted:#a79fc4;--v1:#7438db;--v2:#a05afd;--lilac:#ca9efd;--red:#ff7a90}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:'Roboto',system-ui,sans-serif;color:var(--text);background:var(--bg) radial-gradient(60% 40% at 50% 0%,rgba(124,58,237,.28),transparent 70%) no-repeat;min-height:100vh;line-height:1.5}
-a{color:inherit;text-decoration:none}
-.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(11,8,24,.85);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5}
-.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:21px}
-.brand img{width:44px;height:44px;border-radius:12px}
-.brand b{background:linear-gradient(90deg,#ab72fc,#ca9efd);-webkit-background-clip:text;background-clip:text;color:transparent}
-.back{font-size:14px;color:var(--muted);padding:9px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-main{max-width:760px;margin:0 auto;padding:34px 18px 80px}
-h1{font-size:clamp(34px,8vw,52px);line-height:1.08;font-weight:900;letter-spacing:-.02em;background:linear-gradient(90deg,#ab72fc,#ca9efd 55%,#8d8ffc);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{margin-top:10px;color:var(--muted);font-size:17px}
-.panel{margin-top:24px;padding:18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(124,58,237,.10),rgba(19,13,39,.9));box-shadow:0 0 50px rgba(124,58,237,.14)}
-textarea{width:100%;min-height:190px;resize:vertical;padding:16px;font:inherit;font-size:17px;line-height:1.55;color:var(--text);background:var(--p2);border:1px solid var(--line);border-radius:16px;outline:none}
-textarea::placeholder{color:#6f6892}
-textarea:focus,select:focus,input[type=text]:focus{border-color:var(--v2);box-shadow:0 0 0 3px rgba(160,90,253,.22)}
-.count{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--muted)}
-.count button{background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer}
-label,.h{display:block;font-size:14px;color:var(--muted);margin-top:16px}
-.h{font-weight:700;color:var(--text);margin-top:24px;font-size:16px}
-select,input[type=text]{display:block;width:100%;height:50px;margin-top:7px;padding:0 12px;font:inherit;font-size:16px;color:var(--text);background:var(--p2);border:1px solid var(--line);border-radius:14px;outline:none}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--p2);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
-.chip:hover,.chip.on{border-color:var(--lilac);box-shadow:0 0 20px rgba(160,90,253,.25)}
-.chip.on{background:rgba(124,58,237,.3)}
-.sl{display:flex;align-items:center;gap:12px;margin-top:2px}
-.sl output{min-width:64px;text-align:right;color:var(--text);font-variant-numeric:tabular-nums}
-input[type=range]{flex:1;height:34px;accent-color:var(--v2)}
-.chk{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--text);font-size:15px}
-.chk input{width:20px;height:20px;accent-color:var(--v2)}
-.btn{width:100%;height:58px;margin-top:22px;border:0;border-radius:15px;font:inherit;font-weight:700;font-size:18px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--v1),var(--v2));box-shadow:0 10px 34px rgba(124,58,237,.45);display:flex;align-items:center;justify-content:center;transition:box-shadow .2s,opacity .2s}
-.btn:hover:not(:disabled){box-shadow:0 12px 46px rgba(160,90,253,.62)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.status{margin-top:14px;text-align:center;font-size:14px;color:var(--muted);min-height:20px}
-.status.err{color:var(--red)}
-.setup{margin-top:18px;padding:14px;border:1px dashed #6a4bd0;border-radius:16px;background:rgba(124,58,237,.08)}
-.h2{font-size:15px;font-weight:700;margin:18px 0 8px;color:var(--text)}
-.row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 12px;-webkit-overflow-scrolling:touch}
-.vcard{flex:0 0 158px;scroll-snap-align:start;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--p2);display:flex;flex-direction:column;gap:8px}
-.vcard .top{display:flex;align-items:center;gap:10px}
-.vcard .play{flex:none;width:44px;height:44px;border-radius:50%;border:0;color:#fff;background:linear-gradient(135deg,var(--v1),var(--v2));box-shadow:0 6px 20px rgba(124,58,237,.45);cursor:pointer;display:grid;place-items:center}
-.vcard .play svg{width:18px;height:18px;fill:#fff}
-.vcard b{font-size:15px;line-height:1.2}
-.vcard small{display:block;color:var(--muted);font-size:12px}
-.vcard .use{align-self:flex-start;background:none;border:1px solid var(--line);border-radius:10px;color:var(--lilac);font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
-.vcard .msg:empty{display:none}
-.vcard.load .play{opacity:.6}
-.vcard.bad{opacity:.55}
-.hint{margin-top:10px;font-size:13px;color:#7f77a0}
-#result{margin-top:6px}
-#result audio{display:block;width:100%;margin-top:10px}
-[hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
-</style>
-</head>
-<body>
-<header class="nav">
-  <a class="brand" href="/"><img src="/logo.png" alt="" onerror="this.style.display='none'">KK <b>Studio</b></a>
-  <a class="back" href="/tools.html">All Tools</a>
-</header>
-
-<main>
-  <h1>Text to Speech</h1>
-  <p class="lead">Type anything, pick an HD voice and make it sound just right.</p>
-
-  <div class="panel">
-    <textarea id="text" maxlength="20000" placeholder="Write something here…" aria-label="Text"></textarea>
-    <div class="count"><span id="count">0 characters</span><button id="clear" type="button">Clear</button></div>
-
-    <label for="voice">Voice
-      <select id="voice"></select>
-    </label>
-
-    <div class="h">Style</div>
-    <div class="chips" id="chips"></div>
-
-    <div class="h">Fine tune</div>
-    <div id="sliders"></div>
-    <label class="chk"><input type="checkbox" id="clarity"> Clear speech (makes words sharper)</label>
-    <label class="chk"><input type="checkbox" id="norm"> Even loudness (no too quiet or too loud parts)</label>
-    <p class="hint">HD voices need internet. The first audio can take a few seconds to start.</p>
-
-    <div class="setup" id="setup" hidden>
-      <b>One-time setup</b>
-      <p class="hint">Paste your voice server link here (the workers.dev link of your Worker).</p>
-      <input id="srvIn" type="text" placeholder="https://kk-tts.yourname.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <button class="btn" id="srvSave" type="button" style="height:48px;margin-top:10px;font-size:16px">Save link</button>
-    </div>
-
-    <label for="fname">Audio name
-      <input id="fname" type="text" value="KK-Studio-Audio" autocomplete="off" autocapitalize="off" spellcheck="false">
-    </label>
-
-    <button class="btn" id="gen" type="button">Create audio</button>
-    <div class="status" id="status">Pick a voice and press Create audio.</div>
-    <div id="result" hidden>
-      <audio id="player" controls></audio>
-      <a class="btn" id="dl">Download audio</a>
-    </div>
-  </div>
-
-  <section class="panel" id="samples">
-    <div class="h" style="margin-top:0">Hear the voices</div>
-    <p class="hint">Tap play to hear a short sample. Tap Use to pick that voice.</p>
-    <div class="h2">All voices speaking English</div>
-    <div class="row" id="rowEn"></div>
-    <div class="h2">Each voice in its own language</div>
-    <div class="row" id="rowNat"></div>
-  </section>
-</main>
-  
-<!-- SEO AND HELPFUL CONTENT -->
+  <!-- SEO AND HELPFUL CONTENT -->
 <section style="max-width:760px;margin:0 auto;padding:0 18px 35px;color:#c3bad8">
 
   <article class="panel">
@@ -953,3 +415,129 @@ function direct(voice,txt,rate,pitch){
         if(done)return;done=true;clearTimeout(timer);try{ws.close()}catch(e){}
         if(!size)return reject(new Error('direct no audio'));
         var out=new Uint8Array(size),o=0;parts.forEach(function(q){out.set(q,o);o+=q.length});resolve(out.buffer);
+      }
+      ws.onerror=function(){fail('blocked')};
+      ws.onclose=function(){if(size)ok();else fail('closed')};
+      ws.onopen=function(){
+        var ts=new Date().toUTCString();
+        ws.send('X-Timestamp:'+ts+'\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}\r\n');
+        ws.send('X-RequestId:'+id+'\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:'+ts+'Z\r\nPath:ssml\r\n\r\n<speak version=\'1.0\' xmlns=\'http://www.w3.org/2001/10/synthesis\' xml:lang=\''+m[1]+'\'><voice name=\'Microsoft Server Speech Text to Speech Voice ('+m[1]+', '+m[2]+')\'><prosody pitch=\''+pitch+'\' rate=\''+rate+'\' volume=\'+0%\'>'+esc(txt)+'</prosody></voice></speak>');
+      };
+      ws.onmessage=function(ev){
+        if(typeof ev.data==='string'){if(ev.data.indexOf('Path:turn.end')>-1)ok()}
+        else{
+          var hl=new DataView(ev.data).getUint16(0),head=new TextDecoder().decode(ev.data.slice(2,2+hl));
+          if(head.indexOf('Path:audio')>-1){var a=new Uint8Array(ev.data.slice(2+hl));parts.push(a);size+=a.length}
+        }
+      };
+    }catch(e){reject(e)}
+  });
+}
+async function getTTS(voice,txt,rate,pitch){
+  var base=srv();
+  if(!base)return direct(voice,txt,rate,pitch);
+  var r=await fetch(base+(base.indexOf('?')<0?'?':'&')+'voice='+encodeURIComponent(voice)+'&rate='+encodeURIComponent(rate)+'&pitch='+encodeURIComponent(pitch)+'&text='+encodeURIComponent(txt));
+  if(!r.ok)throw new Error('server '+r.status+' '+(await r.text()).slice(0,220));
+var b=await r.arrayBuffer();
+  if(b.byteLength<500)throw new Error('empty audio');
+  return b;
+}
+$('gen').onclick=async function(){
+  var s=text.value.trim();if(!s){say('Write some text first.',1);text.focus();return}
+  var btn=this,voice=voiceSel.value,gap=+S.gap.value;
+  var rateStr=(Math.round(Math.max(-50,Math.min(100,(+S.rate.value-1)*100)))>=0?'+':'')+Math.round(Math.max(-50,Math.min(100,(+S.rate.value-1)*100)))+'%';
+  var pv=Math.round(Math.max(-50,Math.min(100,(+S.pitch.value-1)*100))),pitchStr=(pv>=0?'+':'')+pv+'Hz';btn.disabled=true;$('result').hidden=true;
+  var AC=window.AudioContext||window.webkitAudioContext,ac=new AC();
+  try{
+    var parts=chunk(s,300,gap>0),raw=[],bufs=[],total=0,gapN=0;
+    for(var i=0;i<parts.length;i++){
+      say('Making audio '+(i+1)+' of '+parts.length+'…');
+      var ab=await getTTS(voice,parts[i],rateStr,pitchStr);raw.push(ab);
+      var b=await ac.decodeAudioData(ab.slice(0));bufs.push(b);
+    }
+    var sr=bufs[0].sampleRate;gapN=Math.round(gap*sr);
+    bufs.forEach(function(b,i){total+=b.length+(i<bufs.length-1?gapN:0)});
+    var all=ac.createBuffer(1,total,sr),off=0;
+    bufs.forEach(function(b){all.copyToChannel(b.getChannelData(0),0,off);off+=b.length+gapN});
+    var rt=1,vl=+S.vol.value,bs=+S.bass.value,tr=+S.treble.value,rv=+S.reverb.value,cl=$('clarity').checked,nm=$('norm').checked;
+    var plain=vl===1&&!bs&&!tr&&!rv&&!cl&&!nm&&!gap,blob,ext;
+    if(plain){blob=new Blob(raw,{type:'audio/mpeg'});ext='mp3'}
+    else{
+      say('Making your voice sound better…');
+      var len=Math.ceil(total/rt)+(rv>0?Math.ceil(sr*1.6):0);
+      var oc=new OfflineAudioContext(1,Math.max(1,len),sr),src=oc.createBufferSource();
+      src.buffer=all;src.playbackRate.value=rt;
+      var low=oc.createBiquadFilter();low.type='lowshelf';low.frequency.value=220;low.gain.value=bs;
+      var hi=oc.createBiquadFilter();hi.type='highshelf';hi.frequency.value=4500;hi.gain.value=tr;
+      src.connect(low);low.connect(hi);var node=hi;
+      if(cl){
+        var pk=oc.createBiquadFilter();pk.type='peaking';pk.frequency.value=3000;pk.Q.value=.9;pk.gain.value=3;
+        var cp=oc.createDynamicsCompressor();cp.threshold.value=-26;cp.ratio.value=3.5;cp.knee.value=20;
+        node.connect(pk);pk.connect(cp);node=cp;
+      }
+      var mix=oc.createGain();mix.gain.value=vl;
+      var dry=oc.createGain();dry.gain.value=1-rv*.35;node.connect(dry);dry.connect(mix);
+      if(rv>0){
+        var cv=oc.createConvolver();cv.buffer=impulse(oc,1.5);var wet=oc.createGain();wet.gain.value=rv*.9;
+        node.connect(cv);cv.connect(wet);wet.connect(mix);
+      }
+      mix.connect(oc.destination);src.start();
+      var out=await oc.startRendering();
+      if(nm){
+        var d=out.getChannelData(0),pkv=0,k;for(k=0;k<d.length;k++){var a=Math.abs(d[k]);if(a>pkv)pkv=a}
+        if(pkv>0){var f=.95/pkv;for(k=0;k<d.length;k++)d[k]*=f}
+      }
+      blob=wav(out);ext='wav';
+    }
+    if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(blob);
+    var name=($('fname').value||'').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-')||'KK-Studio-Audio';
+    $('player').src=lastUrl;$('dl').href=lastUrl;$('dl').setAttribute('download',name+'.'+ext);
+    $('result').hidden=false;say('Audio is ready. Press play or download it.');
+  }catch(e){
+    console.error(e);if(!srv())$('setup').hidden=false;say('This voice did not respond ('+(e&&e.message?e.message:'error')+'). Try another voice or try again.',1);
+  }finally{btn.disabled=false;ac.close()}
+};
+
+function chk(){if(srv())$('setup').hidden=true}
+$('srvSave').onclick=function(){var v=$('srvIn').value.trim();if(!/^https:\/\//.test(v)){say('Paste the full link starting with https://',1);return}localStorage.setItem('kk_tts_srv',v);chk();say('Saved. Now press Create audio.')};
+chk();
+/* ---------- voice samples ---------- */
+var PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',STOP='<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>';
+var sAudio=new Audio(),sCur=null,sCache={};
+function resetCard(c){if(!c)return;c.classList.remove('load');c.querySelector('.play').innerHTML=PLAY}
+sAudio.onended=function(){resetCard(sCur);sCur=null};
+function card(v,g,native){
+  var d=document.createElement('div');d.className='vcard';
+  var name=v[1].split(' · ')[0],txt=SAMPLE[native?g[1]:'en'];
+  d.innerHTML='<div class="top"><button class="play" type="button" aria-label="Play sample">'+PLAY+'</button><div><b></b><small></small></div></div><small class="msg"></small><button class="use" type="button">Use this voice</button>';
+  d.querySelector('b').textContent=name;
+  d.querySelectorAll('small')[0].textContent=g[2]+' · '+g[0].replace(/ \(.*\)/,'');
+  d.querySelector('.use').onclick=function(){voiceSel.value=v[0];window.scrollTo({top:0,behavior:'smooth'});say(name+' selected. Write your text and press Create audio.')};
+  d.querySelector('.play').onclick=async function(){
+    var msg=d.querySelector('.msg');
+    if(sCur===d){sAudio.pause();resetCard(d);sCur=null;return}
+    sAudio.pause();resetCard(sCur);sCur=d;msg.textContent='';
+    var key=v[0]+(native?'|n':'|e');
+    try{
+      d.classList.add('load');
+      if(!sCache[key]){var ab=await getTTS(v[0],txt,'+0%','+0Hz');sCache[key]=URL.createObjectURL(new Blob([ab],{type:'audio/mpeg'}))}
+      if(sCur!==d)return;
+      sAudio.src=sCache[key];await sAudio.play();
+      d.classList.remove('load');d.querySelector('.play').innerHTML=STOP;d.classList.remove('bad');
+    }catch(e){
+      console.error(e);d.classList.remove('load');d.classList.add('bad');d.querySelector('.play').innerHTML=PLAY;
+      msg.textContent='Not available right now';if(sCur===d)sCur=null;
+    }
+  };
+  return d;
+}
+HD.forEach(function(g){g[3].forEach(function(v){$('rowEn').appendChild(card(v,g,false));$('rowNat').appendChild(card(v,g,true))})});
+
+function upd(){$('count').textContent=text.value.length.toLocaleString()+' characters'}
+text.oninput=upd;upd();
+$('clear').onclick=function(){text.value='';upd();$('result').hidden=true;text.focus()};
+})();
+</script>
+</body>
+</html>
+      
