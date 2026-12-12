@@ -4,115 +4,562 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090711">
-<title>Video Enhancer | KK Studio</title>
+
+<title>Free Online Video Enhancer | KK Studio</title>
+<meta name="description" content="Enhance videos online for free with KK Studio. Adjust brightness, contrast, saturation, warmth, highlights and shadows. Preview and export enhanced videos directly in your browser.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://kk-studioai.toolsandupgrade.workers.dev/video-enhancer.html">
+
 <link rel="stylesheet" href="/assets/app.css">
+
 <style>
-.enhance-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:20px;align-items:start}
-.preview-panel,.edit-panel{background:#100d1c;border:1px solid rgba(168,85,247,.22);border-radius:16px;padding:15px;min-width:0}
-.preview-panel{background:#080710}
-.video-preview{width:100%;max-height:480px;object-fit:contain;display:block;border-radius:12px;background:#080710}
-.adjustment{margin:15px 0}
-.adjustment label{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:8px}
-.adjustment output{color:#c084fc;font-weight:700}
-.adjustment input{width:100%;accent-color:#a855f7}
-.section-title{font-size:17px;margin:0 0 14px}
-.feature-note{padding:12px;border-radius:12px;background:rgba(139,92,246,.12);margin:16px 0}
-.feature-note p{margin:6px 0 0}
-.bottom-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.bottom-actions>*{flex:1;min-width:130px}
-@media(max-width:600px){
-.enhance-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.preview-panel,.edit-panel{padding:9px;border-radius:12px}
-.section-title{font-size:14px}
-.adjustment{margin:13px 0}
-.adjustment label{font-size:11px}
-.video-preview{max-height:340px}
-.bottom-actions>*{min-width:100%}
+*{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+
+.page{
+width:100%;
+max-width:1000px;
+margin:auto;
+padding:14px;
 }
-@media(max-width:350px){
-.enhance-layout{grid-template-columns:1fr}
+
+.enhancer-panel{
+width:100%;
+max-width:100%;
+min-width:0;
+background:linear-gradient(145deg,#151024,#0c0916);
+border:1px solid rgba(168,85,247,.25);
+border-radius:20px;
+padding:20px;
+box-shadow:0 12px 45px rgba(0,0,0,.25);
+}
+
+.enhance-layout{
+display:grid;
+grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+gap:14px;
+margin-top:18px;
+align-items:start;
+width:100%;
+}
+
+.preview-panel,.edit-panel{
+background:linear-gradient(145deg,#151122,#0c0915);
+border:1px solid rgba(168,85,247,.25);
+border-radius:16px;
+padding:14px;
+min-width:0;
+width:100%;
+}
+
+.preview-panel{
+background:#080710;
+}
+
+.video-preview{
+width:100%;
+max-width:100%;
+max-height:400px;
+object-fit:contain;
+display:block;
+border-radius:12px;
+background:#080710;
+}
+
+.section-title{
+font-size:16px;
+margin:0 0 14px;
+}
+
+.feature-note{
+padding:14px;
+border-radius:13px;
+background:linear-gradient(120deg,rgba(139,92,246,.17),rgba(168,85,247,.05));
+border:1px solid rgba(168,85,247,.24);
+margin:16px 0;
+}
+
+.feature-note strong{
+color:#d8b4fe;
+}
+
+.feature-note p{
+margin:6px 0 0;
+font-size:13px;
+line-height:1.6;
+}
+
+.upload-box{
+position:relative;
+width:100%;
+min-width:0;
+padding:24px 14px;
+margin:16px 0;
+border:1px dashed rgba(192,132,252,.7);
+border-radius:16px;
+background:linear-gradient(145deg,rgba(139,92,246,.12),rgba(168,85,247,.035));
+text-align:center;
+transition:.2s ease;
+}
+
+.upload-box:active{
+background:rgba(139,92,246,.2);
+}
+
+.upload-icon{
+width:48px;
+height:48px;
+margin:0 auto 12px;
+border-radius:14px;
+display:flex;
+align-items:center;
+justify-content:center;
+background:rgba(168,85,247,.18);
+color:#d8b4fe;
+font-size:25px;
+}
+
+.upload-box h3{
+font-size:16px;
+margin:0 0 7px;
+}
+
+.upload-box p{
+font-size:12px;
+color:#aaa1bb;
+margin:0 0 14px;
+}
+
+.select-video-btn{
+display:inline-block;
+padding:11px 25px;
+border-radius:10px;
+background:linear-gradient(110deg,#9333ea,#6d28d9);
+color:white;
+font-weight:700;
+font-size:13px;
+cursor:pointer;
+box-shadow:0 4px 18px rgba(147,51,234,.25);
+}
+
+.upload-box input[type=file]{
+position:absolute;
+width:1px;
+height:1px;
+opacity:0;
+overflow:hidden;
+pointer-events:none;
+}
+
+.adjustment{
+margin:13px 0;
+padding:10px;
+border-radius:11px;
+background:rgba(255,255,255,.035);
+border:1px solid rgba(168,85,247,.09);
+}
+
+.adjustment label{
+display:flex;
+justify-content:space-between;
+gap:7px;
+font-size:12px;
+margin-bottom:9px;
+}
+
+.adjustment output{
+color:#c084fc;
+font-weight:700;
+}
+
+.adjustment input{
+width:100%;
+max-width:100%;
+accent-color:#a855f7;
+cursor:pointer;
+touch-action:pan-y;
+}
+
+.bottom-actions{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:9px;
+margin:17px 0;
+}
+
+.bottom-actions>*{
+min-width:0;
+width:100%;
+font-size:12px;
+padding:11px 5px;
+}
+
+.full-width{
+width:100%;
+max-width:100%;
+margin-top:10px;
+}
+
+.content-section{
+margin-top:18px;
+padding:19px;
+border-radius:16px;
+background:linear-gradient(145deg,#151024,#0d0a17);
+border:1px solid rgba(168,85,247,.2);
+}
+
+.content-section h2{
+font-size:19px;
+margin:0 0 12px;
+}
+
+.content-section h3{
+font-size:15px;
+margin:18px 0 8px;
+color:#d8b4fe;
+}
+
+.content-section p,
+.content-section li{
+font-size:13px;
+line-height:1.8;
+color:#c5bfd2;
+}
+
+.content-section ul,
+.content-section ol{
+padding-left:20px;
+}
+
+@media(max-width:600px){
+.page{
+padding:9px;
+}
+
+.enhancer-panel{
+padding:12px;
+border-radius:15px;
+}
+
+.enhance-layout{
+grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+gap:7px;
+}
+
+.preview-panel,.edit-panel{
+padding:8px;
+border-radius:11px;
+}
+
+.section-title{
+font-size:12px;
+margin-bottom:10px;
+}
+
+.video-preview{
+max-height:270px;
+}
+
+.adjustment{
+padding:7px;
+margin:10px 0;
+}
+
+.adjustment label{
+font-size:10px;
+gap:3px;
+}
+
+.adjustment input{
+height:22px;
+}
+
+.upload-box{
+padding:19px 9px;
+}
+
+.upload-icon{
+width:39px;
+height:39px;
+font-size:21px;
+}
+
+.upload-box h3{
+font-size:14px;
+}
+
+.upload-box p{
+font-size:10px;
+}
+
+.select-video-btn{
+padding:10px 17px;
+font-size:12px;
+}
+
+.feature-note{
+padding:10px;
+}
+
+.feature-note p{
+font-size:11px;
+}
+
+.bottom-actions{
+gap:5px;
+}
+
+.bottom-actions>*{
+font-size:10px;
+padding:9px 2px;
+}
+
+.content-section{
+padding:13px;
+}
+}
+
+@media(max-width:340px){
+.enhance-layout{
+grid-template-columns:minmax(0,1fr);
+}
+
+.video-preview{
+max-height:300px;
+}
 }
 </style>
 </head>
+
 <body>
+
 <main class="page">
+
 <a class="back-link" href="/index.html">← Back to Home</a>
 
 <section class="panel enhancer-panel">
-<p class="eyebrow">KK STUDIO · FREE TOOL</p>
+
+<p class="eyebrow">KK STUDIO · FREE ONLINE TOOL</p>
+
 <h1>Video Enhancer</h1>
-<p class="muted">Adjust your video's lighting and colours directly in your browser.</p>
+
+<p class="muted">
+Enhance your video's lighting and colours with simple editing controls.
+Preview your changes and export your enhanced video.
+</p>
 
 <div class="feature-note">
-<strong>Free Browser Enhancer</strong>
-<p>No credits or daily quota. Processing depends on your device and browser. Export is WebM where supported; MP4 export is not guaranteed.</p>
+<strong>Free Browser Video Enhancer</strong>
+<p>
+Adjust your video directly in your browser. No credits or daily quota.
+Processing and export depend on your device and browser capabilities.
+</p>
 </div>
 
-<label class="field-label" for="videoFile">Choose Video</label>
-<input class="field" id="videoFile" type="file" accept="video/*">
+<div class="upload-box">
+
+<div class="upload-icon">↑</div>
+
+<h3>Select Your Video</h3>
+
+<p>Choose a video from your device to start editing.</p>
+
+<label for="videoFile" class="select-video-btn">
+Select Video
+</label>
+
+<input id="videoFile" type="file" accept="video/*">
+
+</div>
 
 <div id="videoEditor" hidden>
+
 <div class="enhance-layout">
 
 <div class="preview-panel">
+
 <h3 class="section-title">Video Preview</h3>
-<video id="videoPreview" class="video-preview" controls playsinline></video>
+
+<video
+id="videoPreview"
+class="video-preview"
+controls
+playsinline>
+</video>
+
 </div>
 
 <div class="edit-panel">
+
 <h3 class="section-title">Editing Tools</h3>
 
 <div class="adjustment">
-<label for="videoBrightness">Brightness <output id="videoBrightnessValue">100%</output></label>
+<label for="videoBrightness">
+Brightness
+<output id="videoBrightnessValue">100%</output>
+</label>
 <input id="videoBrightness" type="range" min="40" max="180" value="100">
 </div>
+
 <div class="adjustment">
-<label for="videoContrast">Contrast <output id="videoContrastValue">100%</output></label>
+<label for="videoContrast">
+Contrast
+<output id="videoContrastValue">100%</output>
+</label>
 <input id="videoContrast" type="range" min="40" max="180" value="100">
 </div>
+
 <div class="adjustment">
-<label for="videoSaturation">Saturation <output id="videoSaturationValue">100%</output></label>
+<label for="videoSaturation">
+Saturation
+<output id="videoSaturationValue">100%</output>
+</label>
 <input id="videoSaturation" type="range" min="0" max="200" value="100">
 </div>
+
 <div class="adjustment">
-<label for="videoWarmth">Warmth <output id="videoWarmthValue">0</output></label>
+<label for="videoWarmth">
+Warmth
+<output id="videoWarmthValue">0</output>
+</label>
 <input id="videoWarmth" type="range" min="-50" max="50" value="0">
 </div>
+
 <div class="adjustment">
-<label for="videoHighlights">Highlights <output id="videoHighlightsValue">0</output></label>
+<label for="videoHighlights">
+Highlights
+<output id="videoHighlightsValue">0</output>
+</label>
 <input id="videoHighlights" type="range" min="-100" max="100" value="0">
 </div>
+
 <div class="adjustment">
-<label for="videoShadows">Shadows <output id="videoShadowsValue">0</output></label>
+<label for="videoShadows">
+Shadows
+<output id="videoShadowsValue">0</output>
+</label>
 <input id="videoShadows" type="range" min="-100" max="100" value="0">
 </div>
+
 </div>
 </div>
 
 <div class="bottom-actions">
-<button class="button" id="videoAuto" type="button">Auto Improve</button>
-<button class="button secondary" id="videoBefore" type="button">Show Original</button>
-<button class="button secondary" id="videoReset" type="button">Reset</button>
+
+<button class="button" id="videoAuto" type="button">
+Auto Improve
+</button>
+
+<button class="button secondary" id="videoBefore" type="button">
+Show Original
+</button>
+
+<button class="button secondary" id="videoReset" type="button">
+Reset
+</button>
+
 </div>
 
 <canvas id="videoCanvas" hidden></canvas>
 
-<button class="button primary full-width" id="videoExport" type="button">Process & Export Video</button>
-<a class="button download-button full-width" id="videoDownload" hidden>Download Enhanced Video</a>
+<button class="button primary full-width" id="videoExport" type="button">
+Process & Export Video
+</button>
+
+<a class="button download-button full-width" id="videoDownload" hidden>
+Download Enhanced Video
+</a>
+
 </div>
 
-<p class="status" id="videoStatus" aria-live="polite">Choose a video to begin.</p>
+<p class="status" id="videoStatus" aria-live="polite">
+Select a video to begin.
+</p>
+
 </section>
 
-<section class="panel">
-<h2>AI Video Enhancer</h2>
-<span class="coming-soon">Coming Soon</span>
-<p class="muted">AI-based upscaling and restoration are not available yet. This browser tool does not claim to perform AI enhancement.</p>
+<section class="content-section">
+
+<h2>Free Online Video Enhancer</h2>
+
+<p>
+KK Studio Video Enhancer is a browser-based tool that helps you adjust the appearance of your videos. Improve lighting, colours and visual balance using simple editing controls without installing additional editing software.
+</p>
+
+<h3>Video Enhancement Features</h3>
+
+<ul>
+<li><strong>Brightness:</strong> Adjust the overall light level.</li>
+<li><strong>Contrast:</strong> Change the difference between light and dark areas.</li>
+<li><strong>Saturation:</strong> Adjust colour intensity.</li>
+<li><strong>Warmth:</strong> Change the overall colour temperature.</li>
+<li><strong>Highlights:</strong> Adjust brighter areas.</li>
+<li><strong>Shadows:</strong> Adjust darker areas.</li>
+<li><strong>Auto Improve:</strong> Apply preset adjustment settings.</li>
+<li><strong>Original Preview:</strong> Compare the original and edited appearance.</li>
+</ul>
+
+<h3>How to Use Video Enhancer</h3>
+
+<ol>
+<li>Open the Video Enhancer page.</li>
+<li>Tap Select Video and choose a video.</li>
+<li>Adjust brightness, contrast and other settings.</li>
+<li>Use Auto Improve for quick adjustments.</li>
+<li>Preview your edited video.</li>
+<li>Tap Process & Export Video.</li>
+<li>Download your enhanced video.</li>
+</ol>
+
+<h3>Who Can Use This Tool?</h3>
+
+<p>
+This tool can be useful for students, content creators, social media users and anyone who wants to make simple visual adjustments to personal videos.
+</p>
+
+<h3>Browser-Based Video Processing</h3>
+
+<p>
+Video adjustments are processed using browser features. Processing speed, supported formats and export quality may vary depending on your device, browser and video size. WebM export is used where supported. MP4 export is not guaranteed.
+</p>
+
+<h3>Privacy and File Handling</h3>
+
+<p>
+Your selected video is processed locally in your browser. This tool does not intentionally upload your selected video to KK Studio servers. Temporary browser resources are used during editing. No video file is stored on KK Studio servers by this tool.
+</p>
+
+<h3>Free Video Editing Online</h3>
+
+<p>
+KK Studio aims to make creative and productivity tools accessible through a simple interface. The available video adjustment features can be used without purchasing credits or subscribing to a paid editing plan.
+</p>
+
 </section>
+
+<section class="content-section">
+
+<h2>About KK Studio</h2>
+
+<p>
+KK Studio provides free online creative and productivity tools designed to make everyday digital tasks easier. Explore photo editing, video enhancement, image conversion, audio utilities, document tools and other browser-based features.
+</p>
+
+<p>
+<a href="/tools.html">Explore All Tools</a> ·
+<a href="/about.html">About Us</a> ·
+<a href="/contact.html">Contact Us</a> ·
+<a href="/privacy.html">Privacy Policy</a> ·
+<a href="/disclaimer.html">Disclaimer</a>
+</p>
+
+</section>
+
 </main>
 
 <script src="/assets/app.js" defer></script>
 <script src="/assets/tools.js" defer></script>
 <script src="/assets/enhancers.js" defer></script>
+
 </body>
 </html>
