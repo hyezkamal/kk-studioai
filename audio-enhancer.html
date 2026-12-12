@@ -1,448 +1,708 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090711">
-<title>Audio Enhancer | KK Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0818">
+<meta name="description" content="Enhance audio online for free with KK Studio. Improve voice clarity, balance sound, reduce low-level noise and adjust bass, mids and treble.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://kk-studioai.toolsandupgrade.workers.dev/audio-enhancer.html">
+<title>Free Audio Enhancer Online | Voice Clarity & Equalizer - KK Studio</title>
 <link rel="stylesheet" href="/assets/app.css">
 <style>
-.audio-workspace{max-width:850px;margin:25px auto}
-.audio-card{background:rgba(24,19,39,.88);border:1px solid rgba(168,85,247,.22);border-radius:18px;padding:20px;margin:18px 0}
-.audio-card h2{font-size:19px;margin:0 0 15px}
-.audio-sub{color:#a9a2b8;font-size:13px;line-height:1.6}
-.audio-upload{display:block;border:1px dashed #8954bd;background:rgba(139,92,246,.08);padding:24px 15px;text-align:center;border-radius:14px;cursor:pointer}
-.audio-upload input{display:none}
-.audio-upload strong{display:block;margin-bottom:7px;color:#e9d5ff}
-.audio-file{font-size:13px;color:#b8accb;margin-top:12px;overflow-wrap:anywhere}
-.audio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.audio-control{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);padding:13px;border-radius:12px;min-width:0}
-.audio-control label{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:10px}
-.audio-control output{color:#d8b4fe;font-weight:700}
-.audio-control input[type=range]{width:100%;accent-color:#b56cff;cursor:pointer}
-.audio-control small{display:block;color:#938ba3;font-size:11px;line-height:1.5;margin-top:7px}
-.audio-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
-.audio-actions button,.audio-actions a{flex:1;min-width:130px;text-align:center;text-decoration:none}
-.audio-primary{background:linear-gradient(110deg,#9333ea,#6d28d9)!important;color:white!important;border:0!important}
-.audio-secondary{background:#292139!important;color:#eee!important;border:1px solid #60417c!important}
-.audio-status{padding:12px 14px;background:rgba(139,92,246,.09);border:1px solid rgba(139,92,246,.18);border-radius:10px;color:#d8c5f3;font-size:13px;margin-top:15px;line-height:1.6}
-.audio-status.error{color:#ffb4b4;border-color:#8b3333}
-.audio-status.success{color:#b8f5ce;border-color:#286b43}
-.audio-player{width:100%;margin-top:10px}
-.audio-player-box{padding:13px;background:rgba(255,255,255,.035);border-radius:12px;margin-top:12px}
-.audio-player-box h3{font-size:14px;margin:0 0 5px}
-.audio-badge{font-size:10px;padding:4px 8px;border-radius:20px;background:#38204f;color:#e9d5ff}
-.audio-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.audio-meter{height:6px;background:#30283d;border-radius:20px;overflow:hidden;margin-top:10px}
-.audio-meter span{display:block;width:0;height:100%;background:linear-gradient(90deg,#9333ea,#d8b4fe);transition:width .2s}
-.audio-note{font-size:12px;color:#a79bb8;line-height:1.7;margin-top:12px}
-.audio-hidden{display:none!important}
-.audio-select{width:100%;padding:12px;background:#211a30;color:#eee;border:1px solid #60417c;border-radius:10px;margin:8px 0 15px}
-@media(max-width:520px){.audio-grid{grid-template-columns:1fr}.audio-card{padding:15px}.audio-actions{flex-direction:column}.audio-actions button,.audio-actions a{width:100%}}
+   
+/* COMPACT MEDIUM SIZE DESIGN */
+.audio-main{max-width:900px;padding:25px 18px 45px}
+.audio-hero h1{font-size:30px;margin-bottom:10px}
+.audio-hero p{font-size:15px;line-height:1.6}
+.audio-card{padding:19px;margin:18px 0;border-radius:22px}
+.audio-card h2{font-size:21px;margin-bottom:13px}
+.audio-card>p{font-size:14px}
+.audio-upload{min-height:115px;padding:18px}
+.audio-upload strong{font-size:18px}
+.audio-upload span{font-size:14px}
+.audio-file-info,.audio-status{font-size:14px}
+.audio-status{padding:12px 14px}
+.audio-control{padding:15px;margin:11px 0;border-radius:16px}
+.audio-control-top{font-size:15px}
+.audio-control input[type=range]{margin:16px 0 9px}
+.audio-control small{font-size:13px}
+.audio-select{padding:13px;font-size:14px}
+.audio-btn{padding:14px;font-size:15px;margin:6px 0}
+.audio-content{font-size:14px;line-height:1.75}
+.audio-content h2{font-size:21px}
+.audio-content h3{font-size:16px}
+.audio-note{font-size:13px;padding:13px}
+.audio-player{margin:8px 0}
+@media(max-width:650px){
+ .audio-main{padding:22px 14px 38px}
+ .audio-hero h1{font-size:28px}
+ .audio-hero p{font-size:14px}
+ .audio-card{padding:17px 14px;margin:16px 0}
+ .audio-card h2{font-size:20px}
+ .audio-control{padding:14px}
+ }
+:root{
+  --bg:#0b0818;--panel:#151024;--panel2:#20182f;
+  --line:#38294e;--purple:#a855f7;--purple2:#7c3aed;
+  --text:#f7f3ff;--muted:#aaa2b8;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);margin:0;font-family:Arial,sans-serif}
+.audio-main{max-width:1050px;margin:auto;padding:34px 22px 65px}
+.audio-hero{margin-bottom:30px}
+.audio-hero h1{font-size:38px;margin:0 0 14px}
+.audio-hero p{font-size:18px;line-height:1.7;color:var(--muted);max-width:760px}
+.audio-card{
+ background:var(--panel);border:1px solid var(--line);border-radius:27px;
+ padding:25px;margin:26px 0;box-shadow:0 12px 35px #0002;
+}
+.audio-card h2{font-size:25px;margin:0 0 18px}
+.audio-card>p{color:var(--muted);line-height:1.7}
+.audio-upload{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;min-height:150px;padding:25px;border:1.5px dashed #9860c6;
+ border-radius:20px;background:#211832;cursor:pointer;transition:.2s;
+}
+.audio-upload:active{transform:scale(.99);background:#2a1d3d}
+.audio-upload strong{font-size:21px;color:#eadbff}
+.audio-upload span{color:var(--muted);margin-top:10px}
+.audio-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.audio-file-info{margin-top:17px;color:var(--muted);overflow-wrap:anywhere}
+.audio-status{margin-top:15px;padding:15px 18px;background:#211832;border:1px solid #38275b;border-radius:15px;color:#d9c8f3;line-height:1.5}
+.audio-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.audio-control{background:#1e192b;border:1px solid #373044;border-radius:19px;padding:20px;margin:14px 0}
+.audio-control-top{display:flex;justify-content:space-between;gap:12px;font-size:17px}
+.audio-control-top output{color:#d8b4fe;font-weight:bold;white-space:nowrap}
+.audio-control input[type=range]{width:100%;margin:22px 0 12px;accent-color:#b565f7;cursor:pointer}
+.audio-control small{display:block;color:#9890a5;font-size:14px;line-height:1.55}
+.audio-select{
+ width:100%;padding:17px;background:#211832;color:white;border:1px solid #70508f;
+ border-radius:15px;font-size:16px;margin:8px 0 12px;
+}
+.audio-btn{
+ width:100%;padding:17px 20px;border:1px solid #68458d;border-radius:17px;
+ background:#2a203b;color:white;font-size:17px;font-weight:bold;cursor:pointer;margin:8px 0;
+}
+.audio-btn.primary{background:linear-gradient(110deg,#9333ea,#6d28d9);border:0;box-shadow:0 8px 24px #7c3aed44}
+.audio-btn:disabled{opacity:.5;cursor:not-allowed}
+.audio-progress{height:9px;background:#30283e;border-radius:20px;overflow:hidden;margin:18px 0 10px}
+.audio-progress div{height:100%;width:0;background:linear-gradient(90deg,#c084fc,#7c3aed);transition:width .2s}
+.audio-player{width:100%;margin:12px 0}
+.audio-result{padding:17px;background:#20182f;border:1px solid var(--line);border-radius:18px;margin-top:15px}
+.audio-result h3{margin:0 0 10px}
+.audio-content{color:var(--muted);font-size:16px;line-height:1.85}
+.audio-content h2,.audio-content h3{color:var(--text);margin-top:25px}
+.audio-content ul{padding-left:22px}
+.audio-content li{margin:9px 0}
+.audio-note{color:#c4b5d8;background:#211832;border-radius:15px;padding:16px;line-height:1.7}
+@media(max-width:650px){
+ .audio-main{padding:27px 16px 50px}
+ .audio-hero h1{font-size:32px}
+ .audio-hero p{font-size:16px}
+ .audio-card{padding:20px 17px;border-radius:24px;margin:20px 0}
+ .audio-card h2{font-size:22px}
+ .audio-grid{grid-template-columns:1fr;gap:0}
+ .audio-control{padding:18px}
+}
 </style>
 </head>
 <body>
+
 <header class="topbar">
  <a class="brand" href="/">KK <b>Studio</b></a>
  <a href="/tools.html" class="text-link">All Tools</a>
 </header>
 
-<main class="page audio-workspace">
+<main class="audio-main">
+<section class="audio-hero">
  <h1>Audio Enhancer</h1>
- <p class="muted">Improve voice clarity, reduce low-level noise and balance your audio with browser-based processing.</p>
+ <p>Improve voice clarity, reduce low-level noise and balance your audio with browser-based processing. Adjust sound settings and download your enhanced recording.</p>
+</section>
 
- <section class="audio-card">
-  <h2>1. Upload Audio</h2>
-  <label class="audio-upload">
-   <strong>Choose your audio file</strong>
-   <span class="audio-sub">Select an audio file from your device</span>
-   <input type="file" id="audioFile" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.webm,.flac,.aiff,.wma">
-  </label>
-  <div class="audio-file" id="fileInfo">No audio selected</div>
-  <div class="audio-status" id="status">Select an audio file to begin.</div>
- </section>
+<section class="audio-card">
+ <h2>1. Upload Audio</h2>
+ <label class="audio-upload" for="audioFile">
+  <strong>Choose your audio file</strong>
+  <span>Select an audio file from your device</span>
+  <input type="file" id="audioFile" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.webm,.flac">
+ </label>
+ <div class="audio-file-info" id="fileInfo">No audio selected</div>
+ <div class="audio-status" id="status" role="status" aria-live="polite">Select an audio file to begin.</div>
+</section>
 
- <section class="audio-card">
-  <div class="audio-section-head">
-   <h2>2. Voice Enhancement</h2>
-   <span class="audio-badge">ADVANCED</span>
-  </div>
+<section class="audio-card">
+ <h2>2. Voice Enhancement</h2>
+ <p>Choose a preset or customize each enhancement setting.</p>
+ <label for="preset">Quick Enhancement Preset</label>
+ <select id="preset" class="audio-select">
+  <option value="custom">Custom Settings</option>
+  <option value="natural">Natural Voice</option>
+  <option value="podcast">Podcast / YouTube Voice</option>
+  <option value="noisy">Noisy Recording</option>
+  <option value="deep">Warm / Deep Voice</option>
+  <option value="bright">Clear / Bright Voice</option>
+ </select>
+ <div class="audio-control">
+  <div class="audio-control-top"><span>Voice Clarity</span><output id="clarityVal">45%</output></div>
+  <input id="clarity" type="range" min="0" max="100" value="45">
+  <small>Improves voice presence and intelligibility.</small>
+ </div>
+ <div class="audio-control">
+  <div class="audio-control-top"><span>Voice Smoothening</span><output id="smoothVal">35%</output></div>
+  <input id="smooth" type="range" min="0" max="100" value="35">
+  <small>Softens harsh high frequencies.</small>
+ </div>
+ <div class="audio-control">
+  <div class="audio-control-top"><span>De-esser</span><output id="deesserVal">45%</output></div>
+  <input id="deesser" type="range" min="0" max="100" value="45">
+  <small>Controls sharp S and SH sounds using high-frequency compression.</small>
+ </div>
+ <div class="audio-control">
+  <div class="audio-control-top"><span>Compressor</span><output id="compressVal">50%</output></div>
+  <input id="compress" type="range" min="0" max="100" value="50">
+  <small>Balances loud and quiet parts of the voice.</small>
+ </div>
+ <div class="audio-control">
+  <div class="audio-control-top"><span>Loudness Normalization</span><output id="normalizeVal">75%</output></div>
+  <input id="normalize" type="range" min="0" max="100" value="75">
+  <small>Raises the final level while keeping peaks controlled.</small>
+ </div>
+ <div class="audio-control">
+  <div class="audio-control-top"><span>Low Rumble Cut</span><output id="rumbleVal">60%</output></div>
+  <input id="rumble" type="range" min="0" max="100" value="60">
+  <small>Reduces low-frequency rumble and handling noise.</small>
+ </div>
+ <div class="audio-control">
+  <div class="audio-control-top"><span>Noise Reduction</span><output id="noiseVal">35%</output></div>
+  <input id="noise" type="range" min="0" max="100" value="35">
+  <small>Reduces quieter background sections. Strong settings may affect quiet speech.</small>
+ </div>
+ <div class="audio-control">
+  <div class="audio-control-top"><span>Peak Limiter</span><output id="limiterVal">70%</output></div>
+  <input id="limiter" type="range" min="0" max="100" value="70">
+  <small>Controls sudden peaks and helps prevent clipping.</small>
+ </div>
+</section>
 
-  <label class="audio-sub" for="preset">Quick Enhancement Preset</label>
-  <select class="audio-select" id="preset">
-   <option value="custom">Custom Settings</option>
-   <option value="natural">Natural Voice</option>
-   <option value="podcast">Podcast / YouTube Voice</option>
-   <option value="noisy">Noisy Recording</option>
-   <option value="deep">Warm / Deep Voice</option>
-   <option value="bright">Clear / Bright Voice</option>
-  </select>
+<section class="audio-card">
+ <h2>3. Equalizer</h2>
+ <p>Adjust bass, mids and treble according to your recording.</p>
+ <div class="audio-control">
+  <div class="audio-control-top"><span>Bass</span><output id="bassVal">0 dB</output></div>
+  <input id="bass" type="range" min="-12" max="12" value="0">
+  <small>Low-frequency warmth and depth.</small>
+ </div>
+ <div class="audio-control">
+  <div class="audio-control-top"><span>Mids</span><output id="midsVal">2 dB</output></div>
+  <input id="mids" type="range" min="-12" max="12" value="2">
+  <small>Main voice body and presence.</small>
+ </div>
+ <div class="audio-control">
+  <div class="audio-control-top"><span>Treble</span><output id="trebleVal">-1 dB</output></div>
+  <input id="treble" type="range" min="-12" max="12" value="-1">
+  <small>High-frequency brightness and detail.</small>
+ </div>
+ <div class="audio-control">
+  <div class="audio-control-top"><span>Output Volume</span><output id="outputLevelVal">100%</output></div>
+  <input id="outputLevel" type="range" min="10" max="150" value="100">
+  <small>Adjusts the final output level.</small>
+ </div>
+ <button class="audio-btn" id="resetSettings" type="button">Reset Settings</button>
+</section>
 
-  <div class="audio-grid">
-   <div class="audio-control">
-    <label for="clarity">Voice Clarity <output id="clarityVal">45%</output></label>
-    <input id="clarity" type="range" min="0" max="100" value="45">
-    <small>Improves voice presence and intelligibility.</small>
-   </div>
-   <div class="audio-control">
-    <label for="smooth">Voice Smoothening <output id="smoothVal">35%</output></label>
-    <input id="smooth" type="range" min="0" max="100" value="35">
-    <small>Softens harsh high frequencies.</small>
-   </div>
-   <div class="audio-control">
-    <label for="deesser">De-esser <output id="deesserVal">45%</output></label>
-    <input id="deesser" type="range" min="0" max="100" value="45">
-    <small>Controls sharp S and SH sounds using high-frequency compression.</small>
-   </div>
-   <div class="audio-control">
-    <label for="compress">Compressor <output id="compressVal">50%</output></label>
-    <input id="compress" type="range" min="0" max="100" value="50">
-    <small>Balances loud and quiet parts of the voice.</small>
-   </div>
-   <div class="audio-control">
-    <label for="normalize">Loudness Normalization <output id="normalizeVal">75%</output></label>
-    <input id="normalize" type="range" min="0" max="100" value="75">
-    <small>Raises the final level while keeping peaks controlled.</small>
-   </div>
-   <div class="audio-control">
-    <label for="rumble">Low Rumble Cut <output id="rumbleVal">60%</output></label>
-    <input id="rumble" type="range" min="0" max="100" value="60">
-    <small>Reduces low-frequency rumble and handling noise.</small>
-   </div>
-   <div class="audio-control">
-    <label for="noise">Noise Reduction <output id="noiseVal">35%</output></label>
-    <input id="noise" type="range" min="0" max="100" value="35">
-    <small>Reduces quieter background sections. Strong settings may affect quiet speech.</small>
-   </div>
-   <div class="audio-control">
-    <label for="limiter">Peak Limiter <output id="limiterVal">70%</output></label>
-    <input id="limiter" type="range" min="0" max="100" value="70">
-    <small>Controls sudden peaks and helps prevent clipping.</small>
-   </div>
-  </div>
- </section>
-
- <section class="audio-card">
-  <h2>3. Equalizer</h2>
-  <p class="audio-sub">Adjust bass, mids and treble according to your recording.</p>
-  <div class="audio-grid">
-   <div class="audio-control">
-    <label for="bass">Bass <output id="bassVal">0 dB</output></label>
-    <input id="bass" type="range" min="-12" max="12" value="0">
-    <small>Low-frequency warmth and depth.</small>
-   </div>
-   <div class="audio-control">
-    <label for="mids">Mids <output id="midsVal">2 dB</output></label>
-    <input id="mids" type="range" min="-12" max="12" value="2">
-    <small>Main voice body and presence.</small>
-   </div>
-   <div class="audio-control">
-    <label for="treble">Treble <output id="trebleVal">-1 dB</output></label>
-    <input id="treble" type="range" min="-12" max="12" value="-1">
-    <small>High-frequency brightness and detail.</small>
-   </div>
-   <div class="audio-control">
-    <label for="outputLevel">Output Volume <output id="outputLevelVal">100%</output></label>
-    <input id="outputLevel" type="range" min="25" max="150" value="100">
-    <small>Adjusts the final output level.</small>
-   </div>
-  </div>
-  <div class="audio-actions">
-   <button type="button" class="btn audio-secondary" id="resetSettings">Reset Settings</button>
-  </div>
- </section>
-
- <section class="audio-card">
-  <h2>4. Process Audio</h2>
-  <p class="audio-sub">Apply your selected settings to the uploaded audio.</p>
-  <div class="audio-actions">
-   <button type="button" class="btn audio-primary" id="processBtn" disabled>Enhance Audio</button>
-   <button type="button" class="btn audio-secondary" id="stopBtn" disabled>Stop Playback</button>
-  </div>
-  <div class="audio-meter"><span id="progressBar"></span></div>
-  <p class="audio-sub" id="progressText">Waiting for audio...</p>
- </section>
-
- <section class="audio-card audio-hidden" id="comparison">
-  <h2>5. Before / After Comparison</h2>
-  <div class="audio-player-box">
-   <div class="audio-section-head"><h3>Original Audio</h3><span class="audio-badge">BEFORE</span></div>
+<section class="audio-card">
+ <h2>4. Process Audio</h2>
+ <p>Apply your selected settings to the uploaded audio.</p>
+ <button class="audio-btn primary" id="processBtn" type="button" disabled>Enhance Audio</button>
+ <button class="audio-btn" id="stopBtn" type="button">Stop Playback</button>
+ <div class="audio-progress"><div id="progressBar"></div></div>
+ <p id="progressText" class="audio-content">Waiting for audio...</p>
+ <div id="comparison" hidden>
+  <div class="audio-result">
+   <h3>Original Audio</h3>
    <audio id="originalPlayer" class="audio-player" controls></audio>
   </div>
-  <div class="audio-player-box">
-   <div class="audio-section-head"><h3>Enhanced Audio</h3><span class="audio-badge">AFTER</span></div>
+  <div class="audio-result">
+   <h3>Enhanced Audio</h3>
    <audio id="enhancedPlayer" class="audio-player" controls></audio>
+   <button class="audio-btn primary" id="downloadBtn" type="button">Download Enhanced WAV</button>
   </div>
-  <div class="audio-actions">
-   <a class="btn audio-primary" id="downloadBtn" href="#" download="KK-Studio-Enhanced.wav">Download Enhanced WAV</a>
-  </div>
-  <p class="audio-note">Download format: WAV (16-bit PCM). Processing happens locally in your browser.</p>
- </section>
+ </div>
+</section>
 
- <section class="audio-card">
-  <h2>About this Enhancer</h2>
-  <p class="audio-note">KK Studio uses browser-based filters, dynamic compression, noise-level reduction and peak control. It can improve tonal balance and voice presence. It is not AI restoration: complex background noise, echo and room reverb may remain. Results depend on the original recording.</p>
- </section>
+<section class="audio-card audio-content">
+ <h2>About this Audio Enhancer</h2>
+ <p>KK Studio Audio Enhancer is a free browser-based audio tool designed to help improve voice recordings. It includes sound filters, equalizer controls, compression, level adjustment and basic noise reduction.</p>
+ <p>Audio is processed in your browser on your device. The tool does not upload your selected recording to a KK Studio audio-processing server.</p>
+ <h3>How to Use Audio Enhancer</h3>
+ <ol>
+  <li>Tap Choose your audio file and select an audio recording from your device.</li>
+  <li>Wait for the selected audio file to load.</li>
+  <li>Choose a preset such as Natural Voice or Podcast / YouTube Voice.</li>
+  <li>Adjust voice clarity, smoothening, noise reduction and equalizer settings.</li>
+  <li>Tap Enhance Audio and wait for processing to finish.</li>
+  <li>Listen to the original and enhanced audio, then download the enhanced WAV file.</li>
+ </ol>
+ <h3>Key Features</h3>
+ <ul>
+  <li>Voice clarity and smoothening controls.</li>
+  <li>De-esser and compressor adjustments.</li>
+  <li>Low rumble reduction and basic noise-level control.</li>
+  <li>Bass, mids and treble equalizer.</li>
+  <li>Output volume and peak limiter controls.</li>
+  <li>Original and enhanced audio playback.</li>
+  <li>Download processed audio in WAV format.</li>
+  <li>Browser-based processing without creating an account.</li>
+ </ul>
+ <h3>Audio Processing and Privacy</h3>
+ <p>Audio processing happens locally in the browser using Web Audio technology. Your selected audio file is not intentionally sent to our server by this tool. The browser needs temporary access to the selected file to process it.</p>
+ <div class="audio-note">This tool uses browser-based audio filters and processing. It is not AI audio restoration. Strong background noise, echo, room reverb and distortion may remain. Results depend on the original recording and selected settings.</div>
+ <h3>Frequently Asked Questions</h3>
+ <h3>Is KK Studio Audio Enhancer free?</h3>
+ <p>Yes. You can use the available audio enhancement controls without creating an account.</p>
+ <h3>Does it remove all background noise?</h3>
+ <p>No. It provides basic noise-level reduction and filtering. It cannot guarantee removal of every background sound.</p>
+ <h3>Which output format is available?</h3>
+ <p>The processed recording can be downloaded as a WAV audio file.</p>
+ <h3>Is my audio uploaded?</h3>
+ <p>The processing in this tool is performed in your browser. Your selected recording is not intentionally uploaded to our server.</p>
+ <h3>Why does processing take time?</h3>
+ <p>Processing time depends on recording length, audio quality, browser performance and available device memory.</p>
+</section>
 </main>
-
+ 
 <script src="/assets/app.js"></script>
 <script>
 (()=>{
 "use strict";
-const $=id=>document.getElementById(id);
-const fileInput=$("audioFile"),processBtn=$("processBtn"),stopBtn=$("stopBtn");
-const statusBox=$("status"),fileInfo=$("fileInfo"),comparison=$("comparison");
-const originalPlayer=$("originalPlayer"),enhancedPlayer=$("enhancedPlayer");
-const downloadBtn=$("downloadBtn"),progressBar=$("progressBar"),progressText=$("progressText");
 
-let selectedFile=null,originalURL=null,enhancedURL=null,decodedBuffer=null,processing=false;
+const $=id=>document.getElementById(id);
 
 const defaults={
- clarity:45,smooth:35,deesser:45,compress:50,normalize:75,
- rumble:60,noise:35,limiter:70,bass:0,mids:2,treble:-1,outputLevel:100
+ clarity:45,smooth:35,deesser:45,compress:50,
+ normalize:75,rumble:60,noise:35,limiter:70,
+ bass:0,mids:2,treble:-1,outputLevel:100
 };
-const ids=Object.keys(defaults);
+
+let selectedFile=null;
+let originalBuffer=null;
+let originalUrl=null;
+let enhancedUrl=null;
+let processing=false;
+
+const settingIds=Object.keys(defaults);
+
+function setStatus(message){
+ $("status").textContent=message;
+}
+
+function setProgress(percent,message){
+ $("progressBar").style.width=Math.max(0,Math.min(100,percent))+"%";
+ $("progressText").textContent=message;
+}
+
+function updateValues(){
+ settingIds.forEach(id=>{
+  const el=$(id);
+  const out=$(id+"Val");
+  if(!el||!out)return;
+  const suffix=["bass","mids","treble"].includes(id)?" dB":"%";
+  out.textContent=el.value+suffix;
+ });
+}
+
+function resetSettings(){
+ settingIds.forEach(id=>$(id).value=defaults[id]);
+ $("preset").value="custom";
+ updateValues();
+}
+
+settingIds.forEach(id=>{
+ $(id).addEventListener("input",()=>{
+  updateValues();
+  if($("preset").value!=="custom")$("preset").value="custom";
+ });
+});
+
+$("resetSettings").addEventListener("click",resetSettings);
 
 const presets={
- natural:{clarity:35,smooth:40,deesser:35,compress:35,normalize:65,rumble:45,noise:20,limiter:60,bass:1,mids:1,treble:0,outputLevel:100},
- podcast:{clarity:65,smooth:25,deesser:55,compress:70,normalize:85,rumble:65,noise:35,limiter:80,bass:1,mids:3,treble:1,outputLevel:100},
- noisy:{clarity:45,smooth:45,deesser:40,compress:55,normalize:80,rumble:75,noise:65,limiter:80,bass:-2,mids:2,treble:-2,outputLevel:100},
- deep:{clarity:35,smooth:55,deesser:35,compress:45,normalize:75,rumble:55,noise:25,limiter:65,bass:3,mids:1,treble:-3,outputLevel:100},
- bright:{clarity:70,smooth:15,deesser:60,compress:50,normalize:75,rumble:50,noise:25,limiter:70,bass:0,mids:3,treble:3,outputLevel:100}
+ natural:{
+  clarity:45,smooth:35,deesser:40,compress:40,
+  normalize:70,rumble:50,noise:20,limiter:65,
+  bass:1,mids:1,treble:0,outputLevel:100
+ },
+ podcast:{
+  clarity:70,smooth:30,deesser:55,compress:70,
+  normalize:85,rumble:65,noise:30,limiter:80,
+  bass:1,mids:3,treble:2,outputLevel:100
+ },
+ noisy:{
+  clarity:60,smooth:35,deesser:45,compress:55,
+  normalize:80,rumble:80,noise:65,limiter:80,
+  bass:-1,mids:2,treble:0,outputLevel:100
+ },
+ deep:{
+  clarity:35,smooth:55,deesser:35,compress:45,
+  normalize:70,rumble:40,noise:20,limiter:65,
+  bass:4,mids:1,treble:-2,outputLevel:100
+ },
+ bright:{
+  clarity:75,smooth:25,deesser:50,compress:45,
+  normalize:75,rumble:55,noise:20,limiter:70,
+  bass:-1,mids:2,treble:4,outputLevel:100
+ }
 };
 
-function setStatus(message,type=""){
- statusBox.textContent=message;
- statusBox.className="audio-status"+(type?" "+type:"");
-}
-function updateLabels(){
- ids.forEach(id=>{
-  const input=$(id),out=$(id+"Val");
-  if(!input||!out)return;
-  const v=Number(input.value);
-  out.textContent=["bass","mids","treble"].includes(id)?v+" dB":v+"%";
- });
-}
-function getSettings(){
- const s={};
- ids.forEach(id=>s[id]=Number($(id).value));
- return s;
-}
-function applySettings(values){
- ids.forEach(id=>{if(values[id]!==undefined)$(id).value=values[id];});
- updateLabels();
-}
-ids.forEach(id=>{
- $(id).addEventListener("input",()=>{
-  updateLabels();
-  $("preset").value="custom";
- });
-});
 $("preset").addEventListener("change",()=>{
- const name=$("preset").value;
- if(presets[name])applySettings(presets[name]);
+ const preset=$("preset").value;
+ if(!presets[preset])return;
+ Object.entries(presets[preset]).forEach(([id,value])=>{
+  $(id).value=value;
+ });
+ updateValues();
 });
-$("resetSettings").addEventListener("click",()=>{
- applySettings(defaults);
- $("preset").value="custom";
- setStatus("Settings reset to default.","success");
-});
-updateLabels();
 
-function formatBytes(bytes){
- return bytes<1048576?(bytes/1024).toFixed(1)+" KB":(bytes/1048576).toFixed(2)+" MB";
+function releaseUrl(url){
+ if(url){
+  try{URL.revokeObjectURL(url)}catch(e){}
+ }
 }
-function stopPlayback(){
- [originalPlayer,enhancedPlayer].forEach(p=>{p.pause();try{p.currentTime=0;}catch(e){}});
- stopBtn.disabled=true;
-}
-stopBtn.addEventListener("click",stopPlayback);
 
-function cleanupEnhanced(){
- if(enhancedURL){URL.revokeObjectURL(enhancedURL);enhancedURL=null;}
- enhancedPlayer.removeAttribute("src");
- enhancedPlayer.load();
- downloadBtn.removeAttribute("href");
+function stopPlayers(){
+ ["originalPlayer","enhancedPlayer"].forEach(id=>{
+  const player=$(id);
+  player.pause();
+  player.currentTime=0;
+ });
 }
-function audioContextClass(){return window.AudioContext||window.webkitAudioContext;}
 
-fileInput.addEventListener("change",async()=>{
- const file=fileInput.files&&fileInput.files[0];
+function clearResults(){
+ stopPlayers();
+ $("comparison").hidden=true;
+ $("originalPlayer").removeAttribute("src");
+ $("enhancedPlayer").removeAttribute("src");
+ releaseUrl(originalUrl);
+ releaseUrl(enhancedUrl);
+ originalUrl=null;
+ enhancedUrl=null;
+}
+
+$("audioFile").addEventListener("change",async event=>{
+ const file=event.target.files&&event.target.files[0];
  if(!file)return;
- selectedFile=null;decodedBuffer=null;processBtn.disabled=true;
- stopPlayback();cleanupEnhanced();comparison.classList.add("audio-hidden");
- if(originalURL){URL.revokeObjectURL(originalURL);originalURL=null;}
- fileInfo.textContent=file.name+" • "+formatBytes(file.size);
- setStatus("Reading audio file...");
- progressBar.style.width="0%";progressText.textContent="Preparing audio...";
- let context;
+
+ clearResults();
+ selectedFile=null;
+ originalBuffer=null;
+ $("processBtn").disabled=true;
+ $("fileInfo").textContent="Loading: "+file.name;
+ setProgress(0,"Loading audio file...");
+
+ if(!file.type.startsWith("audio/") &&
+    !/\.(mp3|wav|m4a|aac|ogg|webm|flac)$/i.test(file.name)){
+  setStatus("Please choose a supported audio file.");
+  $("fileInfo").textContent="No audio selected";
+  event.target.value="";
+  return;
+ }
+
  try{
-  const C=audioContextClass();
-  if(!C)throw new Error("This browser does not support audio processing.");
-  context=new C();
-  const bytes=await file.arrayBuffer();
-  const decoded=await context.decodeAudioData(bytes.slice(0));
-  if(!decoded||!decoded.length)throw new Error("The file contains no readable audio.");
-  decodedBuffer=decoded;selectedFile=file;
-  originalURL=URL.createObjectURL(file);
-  originalPlayer.src=originalURL;
-  const m=Math.floor(decoded.duration/60),s=Math.floor(decoded.duration%60);
-  fileInfo.textContent=file.name+" • "+formatBytes(file.size)+" • "+m+":"+String(s).padStart(2,"0");
-  processBtn.disabled=false;
-  setStatus("Audio successfully loaded. Adjust settings and tap Enhance Audio.","success");
-  progressText.textContent="Audio ready.";
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)throw new Error("Web Audio is not supported by this browser.");
+
+  const context=new AudioContextClass();
+  const arrayBuffer=await file.arrayBuffer();
+  originalBuffer=await context.decodeAudioData(arrayBuffer.slice(0));
+  await context.close();
+
+  selectedFile=file;
+  originalUrl=URL.createObjectURL(file);
+
+  $("originalPlayer").src=originalUrl;
+  $("fileInfo").textContent=
+   file.name+" • "+formatBytes(file.size)+" • "+
+   formatTime(originalBuffer.duration);
+
+  $("processBtn").disabled=false;
+  $("comparison").hidden=false;
+  setStatus("Audio loaded successfully. You can now enhance it.");
+  setProgress(0,"Ready to enhance audio.");
  }catch(error){
   console.error(error);
-  decodedBuffer=null;selectedFile=null;
-  setStatus(error.message||"This format could not be decoded. Try MP3 or WAV.","error");
-  progressText.textContent="Audio could not be loaded.";
- }finally{
-  if(context)try{await context.close();}catch(e){}
+  originalBuffer=null;
+  selectedFile=null;
+  $("fileInfo").textContent="Could not load this audio file.";
+  setStatus("Unable to read this file. Try another audio file or convert it to MP3 or WAV.");
+  setProgress(0,"Audio loading failed.");
  }
 });
 
-function makeOfflineContext(channels,length,sampleRate){
- const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;
- if(!C)throw new Error("Offline audio processing is not supported in this browser.");
- return new C(channels,length,sampleRate);
+function formatBytes(bytes){
+ if(bytes<1024)return bytes+" B";
+ if(bytes<1048576)return (bytes/1024).toFixed(1)+" KB";
+ return (bytes/1048576).toFixed(2)+" MB";
 }
 
-function makeWavBlob(buffer){
- const channels=buffer.numberOfChannels,sampleRate=buffer.sampleRate,frames=buffer.length;
- const bytesPerSample=2,blockAlign=channels*bytesPerSample,dataSize=frames*blockAlign;
- const array=new ArrayBuffer(44+dataSize),view=new DataView(array);
- const write=(offset,str)=>{for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i));};
- write(0,"RIFF");view.setUint32(4,36+dataSize,true);write(8,"WAVE");write(12,"fmt ");
- view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);
- view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*blockAlign,true);
- view.setUint16(32,blockAlign,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,dataSize,true);
+function formatTime(seconds){
+ const m=Math.floor(seconds/60);
+ const s=Math.floor(seconds%60);
+ return m+":"+String(s).padStart(2,"0");
+}
+
+function getSettings(){
+ const s={};
+ settingIds.forEach(id=>s[id]=Number($(id).value));
+ return s;
+}
+
+function makeFilter(context,type,frequency,gain){
+ const node=context.createBiquadFilter();
+ node.type=type;
+ node.frequency.value=frequency;
+ if(gain!==undefined)node.gain.value=gain;
+ return node;
+}
+
+function buildAudioGraph(context,source,s){
+ let previous=source;
+
+ function connect(node){
+  previous.connect(node);
+  previous=node;
+  return node;
+ }
+
+ const highpass=connect(makeFilter(
+  context,"highpass",75+(s.rumble*1.25)
+ ));
+
+ const bass=connect(makeFilter(
+  context,"lowshelf",150,s.bass
+ ));
+
+ const mids=connect(makeFilter(
+  context,"peaking",1200,s.mids
+ ));
+ mids.Q.value=0.8;
+
+ const treble=connect(makeFilter(
+  context,"highshelf",4500,s.treble
+ ));
+
+ const smooth=connect(makeFilter(
+  context,"highshelf",7000,-(s.smooth/100)*5
+ ));
+
+ const deesser=connect(makeFilter(
+  context,"peaking",6500,-(s.deesser/100)*7
+ ));
+ deesser.Q.value=1.2;
+
+ const clarity=connect(makeFilter(
+  context,"peaking",2800,(s.clarity/100)*4
+ ));
+ clarity.Q.value=0.8;
+
+ if(s.compress>0){
+  const compressor=context.createDynamicsCompressor();
+  compressor.threshold.value=-10-(s.compress/100)*22;
+  compressor.knee.value=12;
+  compressor.ratio.value=1+(s.compress/100)*5;
+  compressor.attack.value=0.01;
+  compressor.release.value=0.22;
+  connect(compressor);
+ }
+
+ if(s.noise>0){
+  const noiseControl=context.createDynamicsCompressor();
+  noiseControl.threshold.value=-55+(s.noise/100)*25;
+  noiseControl.knee.value=3;
+  noiseControl.ratio.value=1+(s.noise/100)*8;
+  noiseControl.attack.value=0.006;
+  noiseControl.release.value=0.16;
+  connect(noiseControl);
+ }
+
+ if(s.limiter>0){
+  const limiter=context.createDynamicsCompressor();
+  const lim=s.limiter/100;
+  limiter.threshold.value=-2-lim*5;
+  limiter.knee.value=0;
+  limiter.ratio.value=8+lim*12;
+  limiter.attack.value=0.003;
+  limiter.release.value=0.12;
+  connect(limiter);
+ }
+
+ const output=context.createGain();
+ output.gain.value=s.outputLevel/100;
+ connect(output);
+
+ previous.connect(context.destination);
+ return output;
+}
+
+function normalizeBuffer(buffer,amount){
+ if(amount<=0)return;
+ let peak=0;
+
+ for(let ch=0;ch<buffer.numberOfChannels;ch++){
+  const data=buffer.getChannelData(ch);
+  for(let i=0;i<data.length;i++){
+   const value=Math.abs(data[i]);
+   if(value>peak)peak=value;
+  }
+ }
+
+ if(peak<=0)return;
+
+ const target=0.98;
+ const desired=1+(amount/100)*((target/peak)-1);
+ const gain=Math.min(4,Math.max(0.1,desired));
+
+ for(let ch=0;ch<buffer.numberOfChannels;ch++){
+  const data=buffer.getChannelData(ch);
+  for(let i=0;i<data.length;i++){
+   data[i]=Math.max(-1,Math.min(1,data[i]*gain));
+  }
+ }
+}
+
+function encodeWav(buffer){
+ const channels=buffer.numberOfChannels;
+ const sampleRate=buffer.sampleRate;
+ const frames=buffer.length;
+ const bytesPerSample=2;
+ const blockAlign=channels*bytesPerSample;
+ const dataSize=frames*blockAlign;
+ const arrayBuffer=new ArrayBuffer(44+dataSize);
+ const view=new DataView(arrayBuffer);
+
+ function writeString(offset,string){
+  for(let i=0;i<string.length;i++){
+   view.setUint8(offset+i,string.charCodeAt(i));
+  }
+ }
+
+ writeString(0,"RIFF");
+ view.setUint32(4,36+dataSize,true);
+ writeString(8,"WAVE");
+ writeString(12,"fmt ");
+ view.setUint32(16,16,true);
+ view.setUint16(20,1,true);
+ view.setUint16(22,channels,true);
+ view.setUint32(24,sampleRate,true);
+ view.setUint32(28,sampleRate*blockAlign,true);
+ view.setUint16(32,blockAlign,true);
+ view.setUint16(34,16,true);
+ writeString(36,"data");
+ view.setUint32(40,dataSize,true);
+
  const channelData=[];
- for(let c=0;c<channels;c++)channelData.push(buffer.getChannelData(c));
+ for(let ch=0;ch<channels;ch++){
+  channelData.push(buffer.getChannelData(ch));
+ }
+
  let offset=44;
  for(let i=0;i<frames;i++){
-  for(let c=0;c<channels;c++){
-   let sample=Math.max(-1,Math.min(1,channelData[c][i]));
-   sample=sample<0?sample*32768:sample*32767;
-   view.setInt16(offset,Math.round(sample),true);offset+=2;
+  for(let ch=0;ch<channels;ch++){
+   let sample=Math.max(-1,Math.min(1,channelData[ch][i]));
+   const value=sample<0?sample*32768:sample*32767;
+   view.setInt16(offset,value,true);
+   offset+=2;
   }
  }
- return new Blob([array],{type:"audio/wav"});
-}
 
-/* Gentle level-based noise reduction.
-   This reduces low-level sections; it is not AI spectral denoising. */
-function reduceLowLevelNoise(buffer,amount){
- if(amount<=0)return;
- const channels=buffer.numberOfChannels,frames=buffer.length,sr=buffer.sampleRate;
- const block=Math.max(128,Math.floor(sr*0.01));
- const blockCount=Math.ceil(frames/block);
- const levels=new Float32Array(blockCount);
- let maxLevel=0;
- for(let b=0;b<blockCount;b++){
-  const start=b*block,end=Math.min(frames,start+block);
-  let sum=0,count=0;
-  for(let c=0;c<channels;c++){
-   const d=buffer.getChannelData(c);
-   for(let i=start;i<end;i++){sum+=d[i]*d[i];count++;}
-  }
-  levels[b]=Math.sqrt(sum/Math.max(1,count));
-  if(levels[b]>maxLevel)maxLevel=levels[b];
- }
- if(maxLevel<0.00001)return;
- const sorted=Array.from(levels).sort((a,b)=>a-b);
- const floor=sorted[Math.floor((sorted.length-1)*0.20)]||0;
- const threshold=Math.max(0.00002,floor*(1+amount*11));
- const reduction=0.12+(amount*0.78);
- const gains=new Float32Array(blockCount);
- for(let b=0;b<blockCount;b++){
-  const level=levels[b];
-  if(level>=threshold)gains[b]=1;
-  else{
-   const ratio=level/Math.max(threshold,0.000001);
-   gains[b]=1-reduction*(1-ratio);
-  }
- }
- // Smooth gain changes between adjacent blocks to avoid abrupt gating.
- for(let b=1;b<blockCount-1;b++){
-  gains[b]=gains[b-1]*0.25+gains[b]*0.5+gains[b+1]*0.25;
- }
- for(let c=0;c<channels;c++){
-  const d=buffer.getChannelData(c);
-  for(let b=0;b<blockCount;b++){
-   const start=b*block,end=Math.min(frames,start+block),g=gains[b];
-   for(let i=start;i<end;i++)d[i]*=g;
-  }
- }
-}
-
-/* Final safety ceiling. */
-function applyPeakCeiling(buffer,ceiling){
- for(let c=0;c<buffer.numberOfChannels;c++){
-  const d=buffer.getChannelData(c);
-  for(let i=0;i<d.length;i++){
-   const x=d[i];
-   if(x>ceiling)d[i]=ceiling+(1-ceiling)*Math.tanh((x-ceiling)/(1-ceiling));
-   else if(x< -ceiling)d[i]=-ceiling-(1-ceiling)*Math.tanh((-x-ceiling)/(1-ceiling));
-  }
- }
+ return new Blob([arrayBuffer],{type:"audio/wav"});
 }
 
 async function processAudio(){
  if(processing)return;
- if(!selectedFile||!decodedBuffer){setStatus("Please select an audio file first.","error");return;}
- const input=decodedBuffer,settings=getSettings();
- if(input.duration>600){setStatus("For mobile performance, use an audio file shorter than 10 minutes.","error");return;}
+ if(!originalBuffer){
+  setStatus("Please select an audio file first.");
+  return;
+ }
 
- processing=true;processBtn.disabled=true;stopBtn.disabled=true;
- progressBar.style.width="5%";progressText.textContent="Preparing audio...";
- setStatus("Processing your audio. Please wait...");
+ processing=true;
+ $("processBtn").disabled=true;
+ $("stopBtn").disabled=true;
+ clearResults();
+ $("comparison").hidden=true;
+
  try{
-  stopPlayback();
-  const sr=input.sampleRate,channels=input.numberOfChannels,length=input.length;
-  const offline=makeOfflineContext(channels,length,sr);
-  const source=offline.createBufferSource();source.buffer=input;
+  setStatus("Processing your audio...");
+  setProgress(10,"Preparing audio processing...");
 
-  const highPass=offline.createBiquadFilter();
-  highPass.type="highpass";
-  highPass.frequency.value=55+(settings.rumble/100)*115;
-  highPass.Q.value=0.707;
+  const s=getSettings();
+  const channels=originalBuffer.numberOfChannels;
+  const length=originalBuffer.length;
+  const sampleRate=originalBuffer.sampleRate;
 
-  const bass=offline.createBiquadFilter();
-  bass.type="lowshelf";bass.frequency.value=150;bass.gain.value=settings.bass;
+  const OfflineContext=window.OfflineAudioContext||
+                       window.webkitOfflineAudioContext;
 
-  const mids=offline.createBiquadFilter();
-  mids.type="peaking";mids.frequency.value=1800;mids.Q.value=0.8;
-  mids.gain.value=settings.mids+(settings.clarity/100)*3;
+  if(!OfflineContext)throw new Error("Offline audio processing is not supported.");
 
-  const treble=offline.createBiquadFilter();
-  treble.type="highshelf";treble.frequency.value=6500;
-  treble.gain.value=settings.treble-(settings.smooth/100)*4;
+  const offline=new OfflineContext(channels,length,sampleRate);
+  const source=offline.createBufferSource();
+  source.buffer=originalBuffer;
 
-  const lowBranch=offline.createBiquadFilter();
-  lowBranch.type="lowpass";lowBranch.frequency.value=5200;
-  const highBranch=offline.createBiquadFilter();
-  highBranch.type="highpass";highBranch.frequency.value=5200;
+  buildAudioGraph(offline,source,s);
+  source.start(0);
 
-  const deEsser=offline.createDynamicsCompressor();
-  const de=settings.deesser/100;
-  deEsser.threshold.value=-18-de*17;
-  deEsser.knee.value=4;
-  deEsser.ratio.value=1+de*8;
-  deEsser.attack.value=0.002;
-  deEsser.release.value=0.08;
+  setProgress(25,"Applying voice enhancement and equalizer...");
+  const rendered=await offline.startRendering();
 
-  const mixer=offline.createGain();
-  const compressor=offline.createDynamicsCompressor();
-  const comp=settings.compress/100;
-  compressor.threshold.value=-10-comp*22;
-  compressor.knee.value=8;
-  compressor.ratio.value=1+comp*6;
-  compressor.attack.value=0.006;
-  compressor.release.value=0.16;
+  setProgress(75,"Balancing final audio level...");
+  normalizeBuffer(rendered,s.normalize);
 
-  const limiter=offline.createDynamicsCompressor();
-  const lim=settings.limiter/100;
-  limiter.threshold.value=-2-lim*5;
-  limiter.knee.value=0;
-  limiter.ratio.value=8+lim*12;
-  limiter.attac
+  setProgress(90,"Creating downloadable WAV file...");
+  const wav=encodeWav(rendered);
+
+  enhancedUrl=URL.createObjectURL(wav);
+  $("enhancedPlayer").src=enhancedUrl;
+  $("comparison").hidden=false;
+
+  setProgress(100,"Audio enhancement completed.");
+  setStatus("Your enhanced audio is ready. Listen and download it below.");
+ }catch(error){
+  console.error(error);
+  setStatus("Processing failed: "+(error.message||"Please try another audio file."));
+  setProgress(0,"Could not process audio.");
+ }finally{
+  processing=false;
+  $("processBtn").disabled=!originalBuffer;
+  $("stopBtn").disabled=false;
+ }
+}
+
+$("processBtn").addEventListener("click",processAudio);
+
+$("stopBtn").addEventListener("click",()=>{
+ stopPlayers();
+ setStatus("Playback stopped.");
+});
+
+$("downloadBtn").addEventListener("click",()=>{
+ if(!enhancedUrl){
+  setStatus("Please enhance your audio first.");
+  return;
+ }
+
+ const link=document.createElement("a");
+ link.href=enhancedUrl;
+ link.download="kk-studio-enhanced-audio.wav";
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+});
+
+resetSettings();
+setProgress(0,"Waiting for audio...");
+})();
+</script>
+
+</body>
+</html>
