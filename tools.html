@@ -1,193 +1,562 @@
 <!doctype html>
 <html lang="en">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Explore all 13 creative and free online tools at KK Studio, including image, video, audio and document tools.">
+<meta name="description" content="Explore 13 free online creative tools at KK Studio. Create AI images, enhance photos and videos, edit audio, convert files to PDF, make resumes and use helpful image and audio utilities.">
 <meta name="theme-color" content="#090713">
-<title>All Tools | KK Studio</title>
+<title>All 13 Free Online Tools | AI Image, Photo, Video, Audio & PDF | KK Studio</title>
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://kk-studioai.toolsandupgrade.workers.dev/tools.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="All 13 Free Online Tools | KK Studio">
+<meta property="og:description" content="Explore creative and productivity tools for AI images, photo and video enhancement, audio editing, PDF conversion and more.">
+<meta property="og:url" content="https://kk-studioai.toolsandupgrade.workers.dev/tools.html">
+<meta property="og:site_name" content="KK Studio">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="All Tools | KK Studio">
+<meta name="twitter:description" content="Discover free online creative tools for images, videos, audio and documents.">
+
+<script type="application/ld+json">
+{
+ "@context":"https://schema.org",
+ "@type":"CollectionPage",
+ "name":"All 13 Free Online Tools - KK Studio",
+ "description":"A collection of online creative and productivity tools for images, videos, audio and documents.",
+ "url":"https://kk-studioai.toolsandupgrade.workers.dev/tools.html",
+ "isPartOf":{"@type":"WebSite","name":"KK Studio","url":"https://kk-studioai.toolsandupgrade.workers.dev/"},
+ "mainEntity":{
+  "@type":"ItemList","numberOfItems":13,
+  "itemListElement":[
+   {"@type":"ListItem","position":1,"name":"AI Text to Image","url":"https://kk-studioai.toolsandupgrade.workers.dev/ai-text-to-image.html"},
+   {"@type":"ListItem","position":2,"name":"Photo Enhancer","url":"https://kk-studioai.toolsandupgrade.workers.dev/photo-enhancer.html"},
+   {"@type":"ListItem","position":3,"name":"Video Enhancer","url":"https://kk-studioai.toolsandupgrade.workers.dev/video-enhancer.html"},
+   {"@type":"ListItem","position":4,"name":"Audio Enhancer","url":"https://kk-studioai.toolsandupgrade.workers.dev/audio-enhancer.html"},
+   {"@type":"ListItem","position":5,"name":"Text to Speech","url":"https://kk-studioai.toolsandupgrade.workers.dev/text-to-speech.html"},
+   {"@type":"ListItem","position":6,"name":"Video to Audio","url":"https://kk-studioai.toolsandupgrade.workers.dev/video-to-audio.html"},
+   {"@type":"ListItem","position":7,"name":"File to PDF","url":"https://kk-studioai.toolsandupgrade.workers.dev/any-file-to-pdf.html"},
+   {"@type":"ListItem","position":8,"name":"Resume Maker","url":"https://kk-studioai.toolsandupgrade.workers.dev/resume-maker.html"},
+   {"@type":"ListItem","position":9,"name":"Audio Converter","url":"https://kk-studioai.toolsandupgrade.workers.dev/audio-converter.html"},
+   {"@type":"ListItem","position":10,"name":"Image Converter","url":"https://kk-studioai.toolsandupgrade.workers.dev/image-size-converter.html"},
+   {"@type":"ListItem","position":11,"name":"Image Resizer","url":"https://kk-studioai.toolsandupgrade.workers.dev/image-resizer.html"},
+   {"@type":"ListItem","position":12,"name":"Audio Cutter","url":"https://kk-studioai.toolsandupgrade.workers.dev/audio-cutter.html"},
+   {"@type":"ListItem","position":13,"name":"Image to Base64","url":"https://kk-studioai.toolsandupgrade.workers.dev/image-to-base64.html"}
+  ]
+ }
+}
+</script>
+
 <link rel="stylesheet" href="/assets/app.css">
+
+<style>
+.guide-wrap{max-width:1050px;margin:65px auto 35px}
+.guide-heading{text-align:center;margin-bottom:32px}
+.guide-heading h2{font-size:clamp(26px,5vw,36px);margin:0 0 12px}
+.guide-heading p{max-width:720px;margin:auto;color:#aaa2bb;line-height:1.8;font-size:14px}
+.guide-intro{padding:23px;background:linear-gradient(145deg,#1b1530,#100c1c);border:1px solid #ffffff16;border-radius:18px;margin-bottom:27px}
+.guide-intro h2{font-size:21px;margin:0 0 12px}
+.guide-intro p{color:#b5acc6;font-size:14px;line-height:1.9;margin:0}
+.guide-section{padding:25px;margin:17px 0;border-radius:18px;background:linear-gradient(145deg,#19132a,#100c1c);border:1px solid #ffffff13}
+.guide-section h2{color:#f2edff;font-size:21px;margin:0 0 13px}
+.guide-section h3{color:#d6c3ff;font-size:15px;margin:21px 0 9px}
+.guide-section p{color:#b4acc4;font-size:14px;line-height:1.9;margin:0 0 12px}
+.guide-section ul,.guide-section ol{padding-left:22px;color:#b4acc4;margin:10px 0 15px}
+.guide-section li{font-size:14px;line-height:1.85;margin:6px 0}
+.guide-link{display:inline-block;margin-top:7px;color:#c7a5ff;font-weight:800;font-size:13px;text-decoration:none}
+.guide-link:hover{text-decoration:underline}
+.guide-tip{padding:14px 16px;background:#8b5cf612;border:1px solid #8b5cf633;border-radius:12px;color:#c8b7e8;font-size:13px;line-height:1.8;margin-top:15px}
+.guide-faq{margin-top:55px}
+.guide-faq h2{font-size:27px;text-align:center;margin-bottom:25px}
+.guide-faq-item{padding:19px 0;border-bottom:1px solid #ffffff15}
+.guide-faq-item h3{font-size:15px;margin:0 0 9px;color:#eee8fa}
+.guide-faq-item p{color:#aaa2bb;font-size:14px;line-height:1.8;margin:0}
+.guide-bottom{text-align:center;padding:27px 20px;margin-top:35px;background:linear-gradient(145deg,#1b1530,#100c1c);border:1px solid #ffffff13;border-radius:18px}
+.guide-bottom h2{font-size:22px;margin:0 0 10px}
+.guide-bottom p{color:#aaa2bb;font-size:14px;line-height:1.8;max-width:650px;margin:0 auto 16px}
+.guide-bottom a{color:#c7a5ff;text-decoration:none;font-weight:800}
+@media(max-width:600px){.guide-wrap{margin-top:45px}.guide-section{padding:20px}.guide-intro{padding:19px}.guide-section h2{font-size:19px}}
+</style>
 </head>
 
 <body>
-
 <header class="topbar">
-  <a class="brand" href="/">
-    <img src="/logo.png" onerror="this.hidden=true" alt="">
-    <span>KK <b>Studio</b></span>
-  </a>
-  <a class="text-link" href="/">Home</a>
+<a class="brand" href="/">
+<img src="/logo.png" onerror="this.hidden=true" alt="">
+<span>KK <b>Studio</b></span>
+</a>
+<a class="text-link" href="/">Home</a>
 </header>
 
 <main class="page">
+<h1>All <span class="gradient">Tools</span></h1>
+<p class="muted">Explore creative tools for images, videos, audio and documents.</p>
 
-  <h1>All <span class="gradient">Tools</span></h1>
+<section>
+<div id="siteNotice" class="site-notice" hidden></div>
+<div id="announcements" class="announcements-list" hidden></div>
+</section>
 
-  <p class="muted">
-    Explore creative tools for images, videos, audio and documents.
-  </p>
+<div class="tool-search">
+<span>⌕</span>
+<input type="search" id="toolSearch" placeholder="Search any tool..." aria-label="Search tools">
+<button type="button" id="clearSearch" aria-label="Clear search">×</button>
+</div>
+<p id="searchCount" class="search-count" aria-live="polite"></p>
 
-  <section>
-    <div id="siteNotice" class="site-notice" hidden></div>
-    <div id="announcements" class="announcements-list" hidden></div>
-  </section>
+<div class="cards" id="toolCards">
 
-  <div class="tool-search">
-    <span>⌕</span>
-    <input
-      type="search"
-      id="toolSearch"
-      placeholder="Search any tool..."
-      aria-label="Search tools">
-    <button type="button" id="clearSearch" aria-label="Clear search">×</button>
-  </div>
+<a class="tool-card" data-tool-id="ai-text-to-image" href="/ai-text-to-image.html">
+<div class="tool-icon">✦</div>
+<h3>AI Text to Image</h3>
+<p>Turn your text prompts into creative images using AI.</p>
+<span>Open tool ↗</span>
+</a>
 
-  <p id="searchCount" class="search-count" aria-live="polite"></p>
+<a class="tool-card" data-tool-id="photo-enhancer" href="/photo-enhancer.html">
+<div class="tool-icon">▧</div>
+<h3>Photo Enhancer</h3>
+<p>Improve photos with image adjustments and enhancement controls.</p>
+<span>Open tool ↗</span>
+</a>
 
-  <div class="cards" id="toolCards">
+<a class="tool-card" data-tool-id="video-enhancer" href="/video-enhancer.html">
+<div class="tool-icon">▶</div>
+<h3>Video Enhancer</h3>
+<p>Adjust video brightness, contrast and saturation.</p>
+<span>Open tool ↗</span>
+</a>
 
-    <a class="tool-card" data-tool-id="ai-text-to-image" href="/ai-text-to-image.html">
-      <div class="tool-icon">✦</div>
-      <h3>AI Text to Image</h3>
-      <p>Turn your text prompts into creative images using AI.</p>
-      <span>Open tool ↗</span>
-    </a>
+<a class="tool-card" data-tool-id="audio-enhancer" href="/audio-enhancer.html">
+<div class="tool-icon">♫</div>
+<h3>Audio Enhancer</h3>
+<p>Adjust audio tone and loudness with browser-based controls.</p>
+<span>Open tool ↗</span>
+</a>
 
-    <a class="tool-card" data-tool-id="photo-enhancer" href="/photo-enhancer.html">
-      <div class="tool-icon">▧</div>
-      <h3>Photo Enhancer</h3>
-      <p>Improve photos with image adjustments and enhancement controls.</p>
-      <span>Open tool ↗</span>
-    </a>
+<a class="tool-card" data-tool-id="text-to-speech" href="/text-to-speech.html">
+<div class="tool-icon">◖</div>
+<h3>Text to Speech</h3>
+<p>Convert written text into spoken audio using available voices.</p>
+<span>Open tool ↗</span>
+</a>
 
-    <a class="tool-card" data-tool-id="video-enhancer" href="/video-enhancer.html">
-      <div class="tool-icon">▶</div>
-      <h3>Video Enhancer</h3>
-      <p>Adjust video brightness, contrast and saturation.</p>
-      <span>Open tool ↗</span>
-    </a>
+<a class="tool-card" data-tool-id="video-to-audio" href="/video-to-audio.html">
+<div class="tool-icon">♫</div>
+<h3>Video to Audio</h3>
+<p>Extract audio from supported video files and save it separately.</p>
+<span>Open tool ↗</span>
+</a>
 
-    <a class="tool-card" data-tool-id="audio-enhancer" href="/audio-enhancer.html">
-      <div class="tool-icon">♫</div>
-      <h3>Audio Enhancer</h3>
-      <p>Adjust audio tone and loudness with browser-based controls.</p>
-      <span>Open tool ↗</span>
-    </a>
+<a class="tool-card" data-tool-id="any-file-to-pdf" href="/any-file-to-pdf.html">
+<div class="tool-icon">▤</div>
+<h3>File to PDF</h3>
+<p>Convert supported images and documents into PDF files.</p>
+<span>Open tool ↗</span>
+</a>
 
-    <a class="tool-card" data-tool-id="text-to-speech" href="/text-to-speech.html">
-      <div class="tool-icon">◖</div>
-      <h3>Text to Speech</h3>
-      <p>Convert written text into spoken audio using available voices.</p>
-      <span>Open tool ↗</span>
-    </a>
+<a class="tool-card" data-tool-id="resume-maker" href="/resume-maker.html">
+<div class="tool-icon">▧</div>
+<h3>Resume Maker</h3>
+<p>Create a professional resume with your details and download it as a PDF.</p>
+<span>Open tool ↗</span>
+</a>
 
-    <a class="tool-card" data-tool-id="video-to-audio" href="/video-to-audio.html">
-      <div class="tool-icon">♫</div>
-      <h3>Video to Audio</h3>
-      <p>Extract audio from supported video files and save it separately.</p>
-      <span>Open tool ↗</span>
-    </a>
+<a class="tool-card" data-tool-id="audio-converter" href="/audio-converter.html">
+<div class="tool-icon">♫</div>
+<h3>Audio Converter</h3>
+<p>Convert supported audio files into other audio formats.</p>
+<span>Open tool ↗</span>
+</a>
 
-    <a class="tool-card" data-tool-id="any-file-to-pdf" href="/any-file-to-pdf.html">
-      <div class="tool-icon">▤</div>
-      <h3>File to PDF</h3>
-      <p>Convert supported images and documents into PDF files.</p>
-      <span>Open tool ↗</span>
-    </a>
+<a class="tool-card" data-tool-id="image-converter" href="/image-size-converter.html">
+<div class="tool-icon">▧</div>
+<h3>Image Converter</h3>
+<p>Convert images between supported file formats.</p>
+<span>Open tool ↗</span>
+</a>
 
-    <a class="tool-card" data-tool-id="resume-maker" href="/resume-maker.html">
-      <div class="tool-icon">▧</div>
-      <h3>Resume Maker</h3>
-      <p>Create a professional resume with your details and download it as a PDF.</p>
-      <span>Open tool ↗</span>
-    </a>
+<a class="tool-card" data-tool-id="image-resizer" href="/image-resizer.html">
+<div class="tool-icon">⤢</div>
+<h3>Image Resizer</h3>
+<p>Resize images to your preferred dimensions.</p>
+<span>Open tool ↗</span>
+</a>
 
-    <a class="tool-card" data-tool-id="audio-converter" href="/audio-converter.html">
-      <div class="tool-icon">♫</div>
-      <h3>Audio Converter</h3>
-      <p>Convert supported audio files into other audio formats.</p>
-      <span>Open tool ↗</span>
-    </a>
+<a class="tool-card" data-tool-id="audio-cutter" href="/audio-cutter.html">
+<div class="tool-icon">✂</div>
+<h3>Audio Cutter</h3>
+<p>Trim audio and select the section you want to keep.</p>
+<span>Open tool ↗</span>
+</a>
 
-    <a class="tool-card" data-tool-id="image-converter" href="/image-size-converter.html">
-      <div class="tool-icon">▧</div>
-      <h3>Image Converter</h3>
-      <p>Convert images between supported file formats.</p>
-      <span>Open tool ↗</span>
-    </a>
+<a class="tool-card" data-tool-id="image-to-base64" href="/image-to-base64.html">
+<div class="tool-icon">&lt;/&gt;</div>
+<h3>Image to Base64</h3>
+<p>Convert an image into a Base64 encoded data string.</p>
+<span>Open tool ↗</span>
+</a>
 
-    <a class="tool-card" data-tool-id="image-resizer" href="/image-resizer.html">
-      <div class="tool-icon">⤢</div>
-      <h3>Image Resizer</h3>
-      <p>Resize images to your preferred dimensions.</p>
-      <span>Open tool ↗</span>
-    </a>
+</div>
 
-    <a class="tool-card" data-tool-id="audio-cutter" href="/audio-cutter.html">
-      <div class="tool-icon">✂</div>
-      <h3>Audio Cutter</h3>
-      <p>Trim audio and select the section you want to keep.</p>
-      <span>Open tool ↗</span>
-    </a>
+<div id="noToolsFound" class="no-tools" hidden>
+<h3>No matching tools found</h3>
+<p>Try searching with a different keyword.</p>
+</div>
 
-    <a class="tool-card" data-tool-id="image-to-base64" href="/image-to-base64.html">
-      <div class="tool-icon">&lt;/&gt;</div>
-      <h3>Image to Base64</h3>
-      <p>Convert an image into a Base64 encoded data string.</p>
-      <span>Open tool ↗</span>
-    </a>
+<p class="coming">More Creative Tools Coming Soon</p>
 
-  </div>
+<section class="guide-wrap">
+<div class="guide-heading">
+<h2>Explore Our <span class="gradient">Online Tools</span></h2>
+<p>Learn what each tool does, when it may be useful and how to get started. KK Studio brings creative and productivity utilities together in one convenient place.</p>
+</div>
 
-  <div id="noToolsFound" class="no-tools" hidden>
-    <h3>No matching tools found</h3>
-    <p>Try searching with a different keyword.</p>
-  </div>
+<div class="guide-intro">
+<h2>What Can You Do With KK Studio?</h2>
+<p>KK Studio is a collection of online tools designed for everyday creative and productivity tasks. You can create images from text, adjust photos and videos, work with audio files, convert supported documents and prepare a resume. Explore several useful tools from one collection instead of visiting many different websites. Available features and supported formats may vary by tool and device.</p>
+</div>
 
-  <p class="coming">More Creative Tools Coming Soon</p>
+<section class="guide-section">
+<h2>1. AI Text to Image – Create Images From Text</h2>
+<p>The AI Text to Image tool helps turn a written description into a generated image. Describe a subject, setting, colours, atmosphere or visual style and use your prompt to create an image.</p>
+<p>It can be useful for creative concepts, visual inspiration, wallpapers, social media ideas and experimenting with different descriptions. The result depends on your prompt and the image generation service.</p>
+<h3>How to use the AI image generator</h3>
+<ol>
+<li>Open the AI Text to Image tool.</li>
+<li>Write a clear description of the image you want.</li>
+<li>Include details such as subject, background, lighting and style.</li>
+<li>Start image generation and wait for the result.</li>
+<li>Preview the generated image and download it if available.</li>
+</ol>
+<div class="guide-tip">Tip: A specific prompt such as “a small wooden house beside a peaceful lake at sunrise” gives the generator more direction than a very short prompt.</div>
+<a class="guide-link" href="/ai-text-to-image.html">Open AI Text to Image ↗</a>
+</section>
 
+<section class="guide-section">
+<h2>2. Photo Enhancer – Adjust and Improve Photos</h2>
+<p>The Photo Enhancer provides image adjustment controls that can help improve the appearance of a photo. You can work with brightness, contrast, saturation and warmth to change the overall look of an image.</p>
+<p>These adjustments can be useful when a photo looks too dark, has muted colours or needs a different visual balance. The best settings depend on the original photograph and the result you want.</p>
+<h3>How to use the Photo Enhancer</h3>
+<ol>
+<li>Open the Photo Enhancer page.</li>
+<li>Select a supported image from your device.</li>
+<li>Use Auto Improve if available.</li>
+<li>Adjust the available image controls.</li>
+<li>Compare the result with the original image.</li>
+<li>Reset adjustments if needed and download the result.</li>
+</ol>
+<div class="guide-tip">Tip: Make small adjustments first. Increasing every setting too much can make a photo look unnatural.</div>
+<a class="guide-link" href="/photo-enhancer.html">Open Photo Enhancer ↗</a>
+</section>
+
+<section class="guide-section">
+<h2>3. Video Enhancer – Adjust Video Appearance</h2>
+<p>The Video Enhancer offers basic visual controls for supported video files. Brightness, contrast and saturation adjustments can help change how a video looks without requiring a complicated editing workflow.</p>
+<p>You might use these controls when a clip looks too dark, its colours appear dull or you want to experiment with a different visual appearance.</p>
+<h3>How to use the Video Enhancer</h3>
+<ol>
+<li>Open the Video Enhancer tool.</li>
+<li>Select a supported video file.</li>
+<li>Preview the video in the tool.</li>
+<li>Adjust brightness, contrast and saturation.</li>
+<li>Check the preview and export the adjusted video.</li>
+</ol>
+<div class="guide-tip">Tip: Check the entire video before exporting. A setting that looks good in one scene may look different in another scene.</div>
+<a class="guide-link" href="/video-enhancer.html">Open Video Enhancer ↗</a>
+</section>
+
+<section class="guide-section">
+<h2>4. Audio Enhancer – Work With Audio Quality and Tone</h2>
+<p>The Audio Enhancer is designed for people who want to make adjustments to supported audio files. Available controls can help change tone and loudness and give you more control over the listening experience.</p>
+<p>Audio adjustments can be useful for recordings, voice clips and other supported audio content. The result depends on the original recording and the settings you choose.</p>
+<h3>How to use the Audio Enhancer</h3>
+<ol>
+<li>Open the Audio Enhancer.</li>
+<li>Select a supported audio file.</li>
+<li>Use the available audio adjustment controls.</li>
+<li>Listen to the result and compare it with the original.</li>
+<li>Export or download the processed audio.</li>
+</ol>
+<div class="guide-tip">Tip: Listen at a comfortable volume and make moderate adjustments to avoid unwanted distortion.</div>
+<a class="guide-link" href="/audio-enhancer.html">Open Audio Enhancer ↗</a>
+</section>
+
+<section class="guide-section">
+<h2>5. Text to Speech – Convert Written Text Into Audio</h2>
+<p>Text to Speech converts written words into spoken audio using the voices available in the tool. It can be useful for listening to written content, preparing voice-based material and exploring different voice options.</p>
+<p>Depending on the available mode and device support, voice choices and audio download options may differ. Preview the generated speech before using it.</p>
+<h3>How to use Text to Speech</h3>
+<ol>
+<li>Open the Text to Speech tool.</li>
+<li>Enter or paste the text you want to convert.</li>
+<li>Select an available voice and preferred settings.</li>
+<li>Generate or preview the spoken audio.</li>
+<li>Download the audio if the selected mode supports downloading.</li>
+</ol>
+<div class="guide-tip">Tip: Use punctuation and short paragraphs to help create natural pauses in spoken text.</div>
+<a class="guide-link" href="/text-to-speech.html">Open Text to Speech ↗</a>
+</section>
+
+<section class="guide-section">
+<h2>6. Video to Audio – Extract Audio From Video</h2>
+<p>The Video to Audio tool helps extract the audio track from supported video files. This can be useful when you want to keep the sound separately for listening, reference or another personal editing project.</p>
+<p>The output format and supported video types depend on the tool's available processing options and your device.</p>
+<h3>How to use Video to Audio</h3>
+<ol>
+<li>Open the Video to Audio tool.</li>
+<li>Select a supported video file.</li>
+<li>Wait for the audio extraction process.</li>
+<li>Preview the resulting audio if a preview is provided.</li>
+<li>Save the extracted audio to your device.</li>
+</ol>
+<div class="guide-tip">Tip: Use a video file that you have permission to process. Keep enough free storage available for the output file.</div>
+<a class="guide-link" href="/video-to-audio.html">Open Video to Audio ↗</a>
+</section>
+</section>
 </main>
 
-<script src="/assets/app.js"></script>
-<script src="/assets/site-updates.js"></script>
+<section class="guide-section">
+<h2>7. File to PDF – Convert Supported Files Into PDF</h2>
+<p>File to PDF helps combine or convert supported files into a PDF document. It can be useful for preparing document collections, saving image-based pages together and creating a document that is easier to share or print.</p>
+<p>Available file types and layout options depend on the converter. Check the preview before downloading to make sure the document appears as expected.</p>
+<h3>How to use File to PDF</h3>
+<ol>
+<li>Open the File to PDF tool.</li>
+<li>Select the supported files you want to convert.</li>
+<li>Arrange or remove files as needed.</li>
+<li>Choose an available page size or layout option.</li>
+<li>Preview the document and check its pages.</li>
+<li>Create and download your PDF.</li>
+</ol>
+<div class="guide-tip">Tip: Check page orientation, image placement and text readability before downloading the final PDF.</div>
+<a class="guide-link" href="/any-file-to-pdf.html">Open File to PDF ↗</a>
+</section>
+
+<section class="guide-section">
+<h2>8. Resume Maker – Create a Professional Resume</h2>
+<p>The Resume Maker helps you prepare a structured resume by entering details about your education, experience, skills and projects. A well-organised resume makes it easier for employers or recruiters to understand your background.</p>
+<p>You can use the available templates and customisation options to create a layout that suits your needs. Review all details carefully before downloading or sharing your resume.</p>
+<h3>How to use Resume Maker</h3>
+<ol>
+<li>Open the Resume Maker tool.</li>
+<li>Enter your name and contact information.</li>
+<li>Add education, work experience and relevant skills.</li>
+<li>Include projects, internships or other useful details.</li>
+<li>Choose a template and customise the design.</li>
+<li>Preview your resume and download the PDF.</li>
+</ol>
+<div class="guide-tip">Tip: Use clear headings, accurate dates and short descriptions. Include information that is relevant to the position you are applying for.</div>
+<a class="guide-link" href="/resume-maker.html">Open Resume Maker ↗</a>
+</section>
+
+<section class="guide-section">
+<h2>9. Audio Converter – Convert Supported Audio Formats</h2>
+<p>The Audio Converter helps convert supported audio files into another available format. Different audio formats are useful for different devices, applications and editing workflows.</p>
+<p>Before converting, check which input and output formats are supported by the tool. The available formats and resulting file size can vary depending on the source audio.</p>
+<h3>How to use Audio Converter</h3>
+<ol>
+<li>Open the Audio Converter tool.</li>
+<li>Select an audio file from your device.</li>
+<li>Choose an available output format.</li>
+<li>Start the conversion process.</li>
+<li>Wait for processing to finish.</li>
+<li>Download the converted audio file.</li>
+</ol>
+<div class="guide-tip">Tip: Keep the original audio file as a backup, especially when converting important recordings.</div>
+<a class="guide-link" href="/audio-converter.html">Open Audio Converter ↗</a>
+</section>
+
+<section class="guide-section">
+<h2>10. Image Converter – Convert Image File Formats</h2>
+<p>The Image Converter helps change supported images from one file format to another. Different image formats can be useful for websites, documents, sharing and everyday editing tasks.</p>
+<p>Choose the output format according to how you plan to use the image. The appearance, transparency support and file size can vary between formats.</p>
+<h3>How to use Image Converter</h3>
+<ol>
+<li>Open the Image Converter tool.</li>
+<li>Select an image from your device.</li>
+<li>Choose one of the available output formats.</li>
+<li>Start the conversion.</li>
+<li>Preview the converted image if available.</li>
+<li>Download the new image file.</li>
+</ol>
+<div class="guide-tip">Tip: Keep a copy of the original image so you can return to it if you need a different format later.</div>
+<a class="guide-link" href="/image-size-converter.html">Open Image Converter ↗</a>
+</section>
+
+<section class="guide-section">
+<h2>11. Image Resizer – Change Image Dimensions</h2>
+<p>The Image Resizer helps change the width and height of supported images. Resizing can be useful when preparing images for websites, documents, presentations, profiles or other digital projects.</p>
+<p>Choose dimensions that suit your intended use. Enlarging a small image may reduce its apparent sharpness, while reducing dimensions can make a file easier to share.</p>
+<h3>How to use Image Resizer</h3>
+<ol>
+<li>Open the Image Resizer tool.</li>
+<li>Select the image you want to resize.</li>
+<li>Enter or select the required dimensions.</li>
+<li>Keep the aspect ratio if you want to preserve the original proportions.</li>
+<li>Preview the resized image.</li>
+<li>Download the result.</li>
+</ol>
+<div class="guide-tip">Tip: Avoid changing width and height independently unless you intentionally want to change the image proportions.</div>
+<a class="guide-link" href="/image-resizer.html">Open Image Resizer ↗</a>
+</section>
+
+<section class="guide-section">
+<h2>12. Audio Cutter – Trim and Shorten Audio</h2>
+<p>The Audio Cutter helps select a section of a supported audio file and save the chosen portion separately. It can be useful for trimming recordings, creating short audio clips or removing unwanted sections from the beginning or end.</p>
+<p>Listen to the selected section before exporting to make sure the start and end points are correct.</p>
+<h3>How to use Audio Cutter</h3>
+<ol>
+<li>Open the Audio Cutter tool.</li>
+<li>Select an audio file from your device.</li>
+<li>Use the timeline or available controls to select a section.</li>
+<li>Adjust the start and end points.</li>
+<li>Preview the selected audio.</li>
+<li>Export and download the trimmed file.</li>
+</ol>
+<div class="guide-tip">Tip: Leave a little space around speech or music when needed so the final clip does not cut off important sounds.</div>
+<a class="guide-link" href="/audio-cutter.html">Open Audio Cutter ↗</a>
+</section>
+
+<section class="guide-section">
+<h2>13. Image to Base64 – Convert Images Into Base64 Text</h2>
+<p>Image to Base64 converts a supported image into a Base64 encoded text string. Base64 is a way to represent binary data using text characters and is commonly used in some web development and data-handling workflows.</p>
+<p>This tool can be useful for developers who need to inspect or copy an image's encoded data. Keep in mind that Base64 text can be much longer than the original image file.</p>
+<h3>How to use Image to Base64</h3>
+<ol>
+<li>Open the Image to Base64 tool.</li>
+<li>Select a supported image file.</li>
+<li>Wait for the image to be converted.</li>
+<li>Review the generated Base64 text.</li>
+<li>Use the copy option if available.</li>
+<li>Save the text where you need it for your project.</li>
+</ol>
+<div class="guide-tip">Tip: Base64 is encoded data, not encryption. Do not treat it as a way to protect private images or information.</div>
+<a class="guide-link" href="/image-to-base64.html">Open Image to Base64 ↗</a>
+</section>
+
+<section class="guide-section">
+<h2>Why Use Online Tools at KK Studio?</h2>
+<p>KK Studio brings different creative and productivity utilities together in one place. The collection is designed to make common tasks easier to find and understand, whether you are working with images, audio, video or documents.</p>
+<ul>
+<li><b>Easy navigation:</b> Find tools from one organised collection.</li>
+<li><b>Simple workflows:</b> Each tool provides its own controls and instructions.</li>
+<li><b>Creative flexibility:</b> Explore image, audio and video utilities.</li>
+<li><b>Productivity support:</b> Prepare PDFs and resumes with dedicated tools.</li>
+<li><b>Convenient access:</b> Open the tools directly from your browser.</li>
+</ul>
+<p>Some tools may process files directly in your browser, while others may use server-side or external services. Check the instructions on the individual tool page to understand its available features and processing method.</p>
+</section>
+
+<section class="guide-section">
+<h2>Tips for Getting Better Results</h2>
+<ul>
+<li>Use supported file formats and check file size limits before starting.</li>
+<li>Keep an original copy of important photos, videos and audio files.</li>
+<li>Preview edited or converted files before downloading.</li>
+<li>Use clear text prompts when generating AI images.</li>
+<li>Make gradual adjustments when editing images, videos and audio.</li>
+<li>Check the final document layout before sharing a PDF or resume.</li>
+<li>Use files that you own or have permission to edit and convert.</li>
+</ul>
+</section>
+
+<section class="guide-section">
+<h2>Frequently Asked Questions About KK Studio Tools</h2>
+
+<div class="guide-faq-item">
+<h3>1. What is KK Studio?</h3>
+<p>KK Studio is an online collection of creative and productivity tools for working with images, videos, audio and documents.</p>
+</div>
+
+<div class="guide-faq-item">
+<h3>2. How many tools are available?</h3>
+<p>This collection currently lists 13 tools, including AI Text to Image, Photo Enhancer, Video Enhancer, Audio Enhancer, Text to Speech, file converters and other utilities.</p>
+</div>
+
+<div class="guide-faq-item">
+<h3>3. Can I use KK Studio on my mobile phone?</h3>
+<p>You can open the website in a supported mobile browser. The experience and processing performance may depend on your device, browser and the selected tool.</p>
+</div>
+
+<div class="guide-faq-item">
+<h3>4. Do all tools support the same file formats?</h3>
+<p>No. Supported formats and file size limits can vary between tools. Check the individual tool page before selecting a file.</p>
+</div>
+
+<div class="guide-faq-item">
+<h3>5. Can I download the results?</h3>
+<p>Download options are provided where supported by the selected tool and its processing mode. Check the tool page for its available output options.</p>
+</div>
+
+<div class="guide-faq-item">
+<h3>6. Are all tools powered by AI?</h3>
+<p>No. Some tools use AI-based features, while others provide regular file conversion, editing or adjustment functions.</p>
+</div>
+
+<div class="guide-faq-item">
+<h3>7. Are my files stored by KK Studio?</h3>
+<p>File handling depends on the individual tool. Some processing may happen in your browser, while other features may use external or server-side services. Review the relevant tool information and Privacy Policy before using sensitive files.</p>
+</div>
+
+<div class="guide-faq-item">
+<h3>8. What should I do if a tool does not work?</h3>
+<p>Check your internet connection, file format, browser compatibility and available device storage. If the issue continues, contact KK Studio with the tool name and a description of the problem.</p>
+</div>
+
+<div class="guide-faq-item">
+<h3>9. Can I use the tools for personal projects?</h3>
+<p>You can use the tools for suitable personal and creative tasks. Make sure you have the necessary rights and permissions for the files and content you process.</p>
+</div>
+
+<div class="guide-faq-item">
+<h3>10. Where can I learn more about KK Studio?</h3>
+<p>Visit the About page to learn about the website, or use the Contact and Feedback pages to send a question or suggestion.</p>
+</div>
+</section>
+
+<div class="guide-bottom">
+<h2>Explore More With <span class="gradient">KK Studio</span></h2>
+<p>Discover creative tools, learn how to use them and find helpful utilities for your everyday projects.</p>
+<p>
+<a href="/about.html">About Us</a> ·
+<a href="/contact.html">Contact</a> ·
+<a href="/feedback.html">Feedback</a> ·
+<a href="/privacy.html">Privacy Policy</a>
+</p>
+<a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to Top ↑</a>
+</div>
+
+</section>
+</main>
 
 <script>
-(() => {
-  const search = document.getElementById("toolSearch");
-  const clear = document.getElementById("clearSearch");
-  const cards = [...document.querySelectorAll("#toolCards .tool-card")];
-  const count = document.getElementById("searchCount");
-  const empty = document.getElementById("noToolsFound");
+(function(){
+const search=document.getElementById("toolSearch");
+const clear=document.getElementById("clearSearch");
+const cards=document.querySelectorAll("#toolCards .tool-card");
+const count=document.getElementById("searchCount");
+const empty=document.getElementById("noToolsFound");
 
-  function filterTools() {
-    const query = search.value.trim().toLowerCase();
-    let visible = 0;
-
-    cards.forEach(card => {
-      const matches = card.textContent.toLowerCase().includes(query);
-      card.hidden = !matches;
-      if (matches) visible++;
-    });
-
-    count.textContent = query
-      ? `${visible} tool${visible === 1 ? "" : "s"} found`
-      : `${cards.length} tools available`;
-
-    empty.hidden = visible !== 0;
-  }
-
-  search.addEventListener("input", filterTools);
-
-  clear.addEventListener("click", () => {
-    search.value = "";
-    filterTools();
-    search.focus();
-  });
-
-  filterTools();
+function filterTools(){
+ const query=search.value.trim().toLowerCase();
+ let visible=0;
+ cards.forEach(card=>{
+  const match=card.textContent.toLowerCase().includes(query);
+  card.hidden=!match;
+  if(match) visible++;
+ });
+ count.textContent=query ? visible+" tool"+(visible===1?"":"s")+" found" : "";
+ empty.hidden=visible!==0;
+}
+search.addEventListener("input",filterTools);
+clear.addEventListener("click",()=>{
+ search.value="";
+ filterTools();
+ search.focus();
+});
 })();
 </script>
 
+<script src="/app.js"></script>
 </body>
 </html>
