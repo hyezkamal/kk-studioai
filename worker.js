@@ -2,31 +2,19 @@ const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const PASSWORD_ITERATIONS = 100000;
 
 const TOOL_IDS = [
-  "photo-enhancer",
-  "video-enhancer",
-  "audio-enhancer",
-  "video-to-audio",
-  "image-size-converter",
-  "image-resizer",
-  "image-to-base64",
-  "audio-converter",
-  "audio-cutter",
-  "any-file-to-pdf",
-  "text-to-speech",
-  "ai-text-to-image",
+  "photo-enhancer", "video-enhancer", "audio-enhancer",
+  "video-to-audio", "image-size-converter", "image-resizer",
+  "image-to-base64", "audio-converter", "audio-cutter",
+  "any-file-to-pdf", "text-to-speech", "ai-text-to-image",
   "resume-maker"
 ];
 
 const NEW_TOOLS = [
-  {
-    id: "ai-text-to-image",
-    name: "AI Text to Image"
-  },
-  {
-    id: "resume-maker",
-    name: "Resume Maker"
-  }
+  { id: "ai-text-to-image", name: "AI Text to Image" },
+  { id: "resume-maker", name: "Resume Maker" }
 ];
+
+const enc = new TextEncoder();
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {
@@ -37,8 +25,6 @@ const json = (data, status = 200, headers = {}) =>
       ...headers
     }
   });
-
-const enc = new TextEncoder();
 
 const hex = buffer =>
   [...new Uint8Array(buffer)]
@@ -57,11 +43,7 @@ async function digest(value) {
 
 async function passwordHash(password, salt) {
   const material = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(password),
-    "PBKDF2",
-    false,
-    ["deriveBits"]
+    "raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]
   );
 
   const bits = await crypto.subtle.deriveBits({
@@ -88,7 +70,9 @@ function cookie(name, value, maxAge) {
 
 function getCookie(request, name) {
   const cookies = request.headers.get("Cookie") || "";
-  const match = cookies.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+  const match = cookies.match(
+    new RegExp("(?:^|; )" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "=([^;]*)")
+  );
   return match ? match[1] : null;
 }
 
@@ -110,18 +94,13 @@ function validId(id) {
   return /^[a-f0-9]{32}$/i.test(String(id || ""));
 }
 
-// Ensure the two newly added tools exist in D1.
 async function ensureNewTools(env) {
   for (const tool of NEW_TOOLS) {
     await env.DB.prepare(`
       INSERT OR IGNORE INTO site_tools
       (id, name, enabled, maintenance, updated_at)
       VALUES (?, ?, 1, 0, ?)
-    `).bind(
-      tool.id,
-      tool.name,
-      Math.floor(Date.now() / 1000)
-    ).run();
+    `).bind(tool.id, tool.name, Math.floor(Date.now() / 1000)).run();
   }
 }
 
@@ -160,8 +139,8 @@ async function requireAdmin(request, env) {
 async function logAdmin(env, action, details = "") {
   try {
     await env.DB.prepare(`
-      INSERT INTO admin_logs (id,action,details,created_at)
-      VALUES (?,?,?,?)
+      INSERT INTO admin_logs (id, action, details, created_at)
+      VALUES (?, ?, ?, ?)
     `).bind(
       random(16),
       String(action).slice(0, 100),
@@ -173,21 +152,51 @@ async function logAdmin(env, action, details = "") {
   }
 }
 
-// ANALYTICS TRACKING
+/* ANALYTICS TABLE INITIALIZATION */
+let analyticsTableReady = null;
+
+async function ensureAnalyticsTable(env) {
+  if (!analyticsTableReady) {
+    analyticsTableReady = env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS analytics_events (
+        id TEXT PRIMARY KEY,
+        visitor_id TEXT NOT NULL,
+        path TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      )
+    `).run().catch(error => {
+      analyticsTableReady = null;
+      throw error;
+    });
+  }
+
+  await analyticsTableReady;
+}
+
+/* PUBLIC PAGE VIEW TRACKING */
 async function trackPageView(request, env, response, path) {
+  const contentType = response.headers.get("Content-Type") || "";
+
+  const excludedPaths = [
+    "/admin.html",
+    "/auth.html"
+  ];
+
   if (
     request.method !== "GET" ||
     !env.DB ||
-    !(path === "/" || path.endsWith(".html")) ||
-    path === "/admin.html" ||
+    !(path === "/" || path.toLowerCase().endsWith(".html")) ||
+    excludedPaths.includes(path.toLowerCase()) ||
     path.startsWith("/api/") ||
     !response.ok ||
-    !(response.headers.get("Content-Type") || "").includes("text/html")
+    !contentType.toLowerCase().includes("text/html")
   ) {
     return response;
   }
 
   try {
+    await ensureAnalyticsTable(env);
+
     const existingVisitor = getCookie(request, "kk_visitor");
     const visitorId = existingVisitor || random(16);
     const now = Math.floor(Date.now() / 1000);
@@ -242,6 +251,8 @@ async function adminRoute(request, env, path, method) {
     const now = Math.floor(Date.now() / 1000);
     const day = now - 86400;
     const week = now - 604800;
+
+    await ensureAnalyticsTable(env);
 
     const users = await env.DB.prepare(
       "SELECT COUNT(*) AS total FROM users"
@@ -313,10 +324,8 @@ async function adminRoute(request, env, path, method) {
 
   if (path === "/api/admin/users" && method === "GET") {
     const result = await env.DB.prepare(`
-      SELECT id,email,created_at
-      FROM users
-      ORDER BY created_at DESC
-      LIMIT 500
+      SELECT id, email, created_at FROM users
+      ORDER BY created_at DESC LIMIT 500
     `).all();
 
     return json({ users: result.results || [] });
@@ -324,10 +333,8 @@ async function adminRoute(request, env, path, method) {
 
   if (path === "/api/admin/feedback" && method === "GET") {
     const result = await env.DB.prepare(`
-      SELECT id,email,message,created_at
-      FROM feedback
-      ORDER BY created_at DESC
-      LIMIT 500
+      SELECT id, email, message, created_at FROM feedback
+      ORDER BY created_at DESC LIMIT 500
     `).all();
 
     return json({ feedback: result.results || [] });
@@ -383,9 +390,10 @@ async function adminRoute(request, env, path, method) {
   if (path === "/api/admin/tools" && method === "GET") {
     await ensureNewTools(env);
 
-    const result = await env.DB.prepare(
-      "SELECT id,name,enabled,maintenance,updated_at FROM site_tools ORDER BY name"
-    ).all();
+    const result = await env.DB.prepare(`
+      SELECT id, name, enabled, maintenance, updated_at
+      FROM site_tools ORDER BY name
+    `).all();
 
     return json({ tools: result.results || [] });
   }
@@ -423,10 +431,8 @@ async function adminRoute(request, env, path, method) {
 
   if (path === "/api/admin/announcements" && method === "GET") {
     const result = await env.DB.prepare(`
-      SELECT id,title,message,active,created_at
-      FROM announcements
-      ORDER BY created_at DESC
-      LIMIT 100
+      SELECT id, title, message, active, created_at
+      FROM announcements ORDER BY created_at DESC LIMIT 100
     `).all();
 
     return json({ announcements: result.results || [] });
@@ -446,14 +452,10 @@ async function adminRoute(request, env, path, method) {
     }
 
     await env.DB.prepare(`
-      INSERT INTO announcements (id,title,message,active,created_at)
-      VALUES (?,?,?,?,?)
+      INSERT INTO announcements (id, title, message, active, created_at)
+      VALUES (?, ?, ?, ?, ?)
     `).bind(
-      random(16),
-      title,
-      message,
-      1,
-      Math.floor(Date.now() / 1000)
+      random(16), title, message, 1, Math.floor(Date.now() / 1000)
     ).run();
 
     await logAdmin(env, "Announcement created", title);
@@ -503,14 +505,12 @@ async function adminRoute(request, env, path, method) {
 
     await logAdmin(env, "Announcement deleted", result.title);
     return json({ ok: true });
-  }
-
+      }
+  
   if (path === "/api/admin/logs" && method === "GET") {
     const result = await env.DB.prepare(`
-      SELECT id,action,details,created_at
-      FROM admin_logs
-      ORDER BY created_at DESC
-      LIMIT 200
+      SELECT id, action, details, created_at
+      FROM admin_logs ORDER BY created_at DESC LIMIT 200
     `).all();
 
     return json({ logs: result.results || [] });
@@ -518,7 +518,7 @@ async function adminRoute(request, env, path, method) {
 
   if (path === "/api/admin/settings" && method === "GET") {
     const result = await env.DB.prepare(
-      "SELECT key,value FROM site_settings"
+      "SELECT key, value FROM site_settings"
     ).all();
 
     const settings = {};
@@ -538,8 +538,8 @@ async function adminRoute(request, env, path, method) {
     }
 
     await env.DB.prepare(`
-      INSERT INTO site_settings (key,value,updated_at)
-      VALUES ('site_notice',?,?)
+      INSERT INTO site_settings (key, value, updated_at)
+      VALUES ('site_notice', ?, ?)
       ON CONFLICT(key) DO UPDATE SET
         value = excluded.value,
         updated_at = excluded.updated_at
@@ -550,8 +550,8 @@ async function adminRoute(request, env, path, method) {
   }
 
   return json({ error: "Admin API route not found." }, 404);
-      }
-      
+}
+
 async function signupOrLogin(request, env, mode) {
   if (!env.DB) {
     return json({ error: "D1 database is not configured." }, 503);
@@ -576,9 +576,10 @@ async function signupOrLogin(request, env, mode) {
     const hash = await passwordHash(password, random(16));
 
     try {
-      await env.DB.prepare(
-        "INSERT INTO users(id,email,password_hash,created_at) VALUES(?,?,?,?)"
-      ).bind(
+      await env.DB.prepare(`
+        INSERT INTO users (id, email, password_hash, created_at)
+        VALUES (?, ?, ?, ?)
+      `).bind(
         userId,
         email,
         hash,
@@ -590,7 +591,7 @@ async function signupOrLogin(request, env, mode) {
     }
   } else {
     const user = await env.DB.prepare(
-      "SELECT id,password_hash FROM users WHERE email = ?"
+      "SELECT id, password_hash FROM users WHERE email = ?"
     ).bind(email).first();
 
     if (!user || !(await verifyPassword(password, user.password_hash))) {
@@ -603,9 +604,10 @@ async function signupOrLogin(request, env, mode) {
   const token = random(32);
   const now = Math.floor(Date.now() / 1000);
 
-  await env.DB.prepare(
-    "INSERT INTO sessions(id_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)"
-  ).bind(
+  await env.DB.prepare(`
+    INSERT INTO sessions (id_hash, user_id, expires_at, created_at)
+    VALUES (?, ?, ?, ?)
+  `).bind(
     await digest(token),
     userId,
     now + SESSION_SECONDS,
@@ -632,12 +634,13 @@ async function route(request, env) {
 
     await ensureNewTools(env);
 
-    const tools = await env.DB.prepare(
-      "SELECT id,name,enabled,maintenance FROM site_tools ORDER BY name"
-    ).all();
+    const tools = await env.DB.prepare(`
+      SELECT id, name, enabled, maintenance
+      FROM site_tools ORDER BY name
+    `).all();
 
     const announcements = await env.DB.prepare(`
-      SELECT id,title,message,created_at
+      SELECT id, title, message, created_at
       FROM announcements
       WHERE active = 1
       ORDER BY created_at DESC
@@ -712,7 +715,6 @@ async function route(request, env) {
     );
   }
 
-  // FEEDBACK API - EMAIL IS OPTIONAL
   if (path === "/api/feedback" && method === "POST") {
     if (!env.DB) {
       return json({ error: "Database is not configured." }, 503);
@@ -726,40 +728,27 @@ async function route(request, env) {
     }
 
     const user = await currentUser(request, env);
+    const submittedEmail = String(data.email || "").trim().toLowerCase();
 
-    const submittedEmail = String(data.email || "")
-      .trim()
-      .toLowerCase();
-
-    // Support the existing feedback page format:
-    // Category: ...
-    // Email: ...
-    // Feedback: ...
-    const emailMatch = message.match(
-      /(?:^|\n)Email:\s*([^\r\n]*)/i
-    );
-
-    const embeddedEmail = emailMatch
-      ? emailMatch[1].trim().toLowerCase()
-      : "";
+    const emailMatch = message.match(/(?:^|\n)Email:\s*([^\r\n]*)/i);
+    const embeddedEmail = emailMatch ? emailMatch[1].trim().toLowerCase() : "";
 
     const email = user
       ? user.email
       : submittedEmail || (
-          embeddedEmail &&
-          embeddedEmail !== "not provided"
+          embeddedEmail && embeddedEmail !== "not provided"
             ? embeddedEmail
             : ""
         );
 
-    // Email is optional. Validate only when one is provided.
     if (email && !validEmail(email)) {
       return json({ error: "Enter a valid email address." }, 400);
     }
 
-    await env.DB.prepare(
-      "INSERT INTO feedback(id,message,email,created_at) VALUES(?,?,?,?)"
-    ).bind(
+    await env.DB.prepare(`
+      INSERT INTO feedback (id, message, email, created_at)
+      VALUES (?, ?, ?, ?)
+    `).bind(
       random(16),
       message,
       email || "",
@@ -779,6 +768,9 @@ async function route(request, env) {
 export default {
   async fetch(request, env) {
     try {
+      const url = new URL(request.url);
+      const path = url.pathname;
+
       const response = await route(request, env);
       if (response) return response;
 
@@ -788,7 +780,7 @@ export default {
         request,
         env,
         assetResponse,
-        new URL(request.url).pathname
+        path
       );
     } catch (error) {
       console.error(
@@ -802,3 +794,4 @@ export default {
     }
   }
 };
+        
