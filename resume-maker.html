@@ -4,10 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b0818">
-<title>Resume Maker | KK Studio</title>
+<title>Free Online Resume Maker: Create and Download Your Resume as PDF | KK Studio</title>
+<meta name="description" content="Make a professional resume online for free. Fill in your details, pick a template and accent color, see a live preview and download your resume as a PDF. No login.">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KK Studio">
+<meta property="og:title" content="Free Online Resume Maker: Create and Download Your Resume as PDF">
+<meta property="og:description" content="Build your resume with a live preview, three templates and PDF download. Free and no login.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Free Online Resume Maker | KK Studio">
+<meta name="twitter:description" content="Create a clean resume and download it as a PDF, free, in your browser.">
 <link rel="stylesheet" href="/assets/app.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "Resume Maker", "alternateName": "KK Studio Resume Maker", "applicationCategory": "BusinessApplication", "operatingSystem": "Any device with a modern web browser", "description": "Free online resume maker. Fill in your details, choose a template and accent color, preview your resume live and download it as a PDF.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "KK Studio"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this resume maker free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can create and download your resume for free without making an account."}}, {"@type": "Question", "name": "Is my information saved or uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "Your details stay in your browser and are not stored on our server. Because nothing is saved, your resume is cleared if you refresh or close the page, so download your PDF before you leave."}}, {"@type": "Question", "name": "Do I need to add a photo?", "acceptedAnswer": {"@type": "Answer", "text": "No. The photo is optional. Some employers like a photo and some do not, so follow the rules of the job or country you are applying to."}}, {"@type": "Question", "name": "Can I add more than one job or school?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use the add buttons under Work Experience, Education, Projects and Internships to add as many entries as you need."}}, {"@type": "Question", "name": "Why did the PDF not download?", "acceptedAnswer": {"@type": "Answer", "text": "The PDF tool needs an internet connection the first time it loads. Check your connection, reload the page and try again."}}, {"@type": "Question", "name": "Can I change the template after I enter my details?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can switch the template and accent color at any time and the preview updates right away."}}]}
+</script>
 <style>
 :root{
   --bg:#0b0818;--panel:#151024;--panel2:#100c1c;
@@ -198,6 +212,26 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica
   body{background:#fff}
   .resume-paper{box-shadow:none;border-radius:0}
 }
+
+/* ===== SEO text section (extra, does not touch the tool) ===== */
+.seo-info{margin-top:44px}
+.seo-info h2{font-size:clamp(23px,5.5vw,31px);line-height:1.2;margin:34px 0 12px;color:#f7f4ff;font-weight:800}
+.seo-info p{color:#c9bfe0;line-height:1.75;margin:10px 0 0;font-size:15.5px}
+.seo-steps{list-style:none;counter-reset:s;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.seo-steps li{counter-increment:s;position:relative;padding:14px 14px 14px 62px;min-height:58px;border:1px solid #2d2150;border-radius:16px;background:#130d27;color:#e6def7;line-height:1.6;font-size:15px}
+.seo-steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#7438db,#a05afd)}
+.seo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.seo-card{padding:16px;border:1px solid #2d2150;border-radius:18px;background:linear-gradient(180deg,rgba(124,58,237,.10),#130d27)}
+.seo-card b{display:block;color:#f7f4ff;margin-bottom:6px}
+.seo-card span{color:#c9bfe0;font-size:15px;line-height:1.6}
+.seo-list{margin:12px 0 0;padding-left:20px;color:#c9bfe0;line-height:1.75;font-size:15.5px}
+.seo-faq details{border:1px solid #2d2150;border-radius:16px;background:#130d27;margin-top:10px;padding:0 16px}
+.seo-faq summary{cursor:pointer;padding:15px 0;font-weight:700;color:#f7f4ff;list-style:none}
+.seo-faq summary::-webkit-details-marker{display:none}
+.seo-faq summary::after{content:"+";float:right;color:#ca9efd;font-size:20px}
+.seo-faq details[open] summary::after{content:"\2212"}
+.seo-faq details p{margin:0 0 15px}
+
 </style>
 </head>
 
@@ -327,436 +361,3 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica
       </section>
 
       <section class="resume-section" id="previewProjects" data-jump="projectsSection" style="display:none">
-        <h2>Projects</h2><div class="preview-items"></div>
-      </section>
-
-      <section class="resume-section" id="previewInternships" data-jump="internshipsSection" style="display:none">
-        <h2>Internships</h2><div class="preview-items"></div>
-      </section>
-
-      <section class="resume-section" id="previewLanguages" data-jump="languagesSection">
-        <h2>Languages</h2>
-        <p class="empty-text">Your languages will appear here.</p>
-      </section>
-
-    </div>
-  </div>
-</section>
-</main>
-<script>
-const $ = id => document.getElementById(id);
-let profilePhoto = "";
-
-const entryTypes = {
-  experience:{
-    container:"experienceFields",
-    preview:"previewExperience",
-    heading:"Work Experience",
-    fields:[
-      ["role","Job Title","e.g. Sales Executive"],
-      ["company","Company Name","Enter company name"],
-      ["date","Duration","e.g. Jan 2024 - Dec 2025"],
-      ["description","Description","Describe your work and responsibilities"]
-    ]
-  },
-  education:{
-    container:"educationFields",
-    preview:"previewEducation",
-    heading:"Education",
-    fields:[
-      ["degree","Degree / Qualification","e.g. Bachelor of Arts"],
-      ["school","School / College","Enter institution name"],
-      ["date","Year / Duration","e.g. 2022 - 2025"],
-      ["description","Details","Enter marks, subjects or achievements"]
-    ]
-  },
-  projects:{
-    container:"projectFields",
-    preview:"previewProjects",
-    heading:"Projects",
-    fields:[
-      ["name","Project Name","Enter project name"],
-      ["date","Date","Enter date or year"],
-      ["description","Project Description","Describe your project"]
-    ]
-  },
-  internships:{
-    container:"internshipFields",
-    preview:"previewInternships",
-    heading:"Internships",
-    fields:[
-      ["role","Internship Role","Enter your role"],
-      ["company","Organization","Enter organization name"],
-      ["date","Duration","Enter duration"],
-      ["description","Description","Describe what you learned or did"]
-    ]
-  }
-};
-
-function escapeHTML(value){
-  return String(value || "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
-}
-
-function addEntry(type){
-  const config = entryTypes[type];
-  if(!config) return;
-
-  const container = $(config.container);
-  const entry = document.createElement("div");
-  entry.className = "entry-box";
-
-  let fieldsHTML = "";
-
-  config.fields.forEach(([name,label,placeholder]) => {
-    const isDescription = name === "description";
-
-    fieldsHTML += `
-      <div class="field">
-        <label>${label}</label>
-        ${
-          isDescription
-          ? `<textarea data-field="${name}" placeholder="${placeholder}"></textarea>`
-          : `<input type="text" data-field="${name}" placeholder="${placeholder}">`
-        }
-      </div>
-    `;
-  });
-
-  entry.innerHTML = `
-    <div class="entry-heading">
-      <span>${config.heading}</span>
-      <button type="button" class="remove-entry">Remove</button>
-    </div>
-    <div class="form-grid">${fieldsHTML}</div>
-  `;
-
-  container.appendChild(entry);
-  updateResume();
-}
-
-function removeEntry(button){
-  const entry = button.closest(".entry-box");
-  if(entry){
-    entry.remove();
-    updateResume();
-  }
-}
-
-function getEntries(type){
-  const config = entryTypes[type];
-
-  return [...$(config.container).querySelectorAll(".entry-box")].map(entry => {
-    const data = {};
-    entry.querySelectorAll("[data-field]").forEach(field => {
-      data[field.dataset.field] = field.value.trim();
-    });
-    return data;
-  });
-}
-
-function renderEntries(type){
-  const config = entryTypes[type];
-  const section = $(config.preview);
-
-  const entries = getEntries(type).filter(item =>
-    Object.values(item).some(value => value)
-  );
-
-  section.style.display = entries.length ? "block" : "none";
-
-  section.querySelector(".preview-items").innerHTML = entries.map(item => {
-    const title =
-      item.role || item.degree || item.name || item.company || item.school || "";
-
-    const subtitle = item.company || item.school || "";
-    const date = item.date || "";
-    const description = item.description || "";
-
-    return `
-      <div class="resume-item">
-        ${title ? `<strong>${escapeHTML(title)}</strong>` : ""}
-        ${subtitle && subtitle !== title ? `<small>${escapeHTML(subtitle)}</small>` : ""}
-        ${date ? `<small>${escapeHTML(date)}</small>` : ""}
-        ${description ? `<p>${escapeHTML(description)}</p>` : ""}
-      </div>
-    `;
-  }).join("");
-}
-
-function updateSimpleSection(id,value,placeholder){
-  const section = $(id);
-  const paragraph = section.querySelector("p");
-
-  paragraph.textContent = value || placeholder;
-  paragraph.classList.toggle("empty-text",!value);
-}
-
-function updateResume(){
-  $("previewName").textContent =
-    $("fullName").value.trim() || "Your Name";
-
-  $("previewTitle").textContent =
-    $("jobTitle").value.trim() || "Professional Title";
-
-  const contactFields = [
-    ["✉","Email Address",$("email").value.trim()],
-    ["☎","Phone Number",$("phone").value.trim()],
-    ["in","LinkedIn Profile",$("linkedin").value.trim()],
-    ["◎","Website URL",$("website").value.trim()]
-  ];
-
-  $("previewContact").innerHTML = contactFields
-    .filter(item => item[2])
-    .map(([icon,label,value]) => `
-      <span>
-        <span class="contact-icon">${icon}</span>
-        <span class="contact-value">${escapeHTML(value)}</span>
-      </span>
-    `).join("");
-
-  const address = $("address").value.trim();
-
-  $("previewAddress").innerHTML = address
-    ? `<strong>📍 Address:</strong> ${escapeHTML(address)}`
-    : "";
-
-  $("previewAddress").style.display = address ? "block" : "none";
-
-  updateSimpleSection(
-    "previewSummary",
-    $("summary").value.trim(),
-    "Your professional summary will appear here."
-  );
-
-  updateSimpleSection(
-    "previewSkills",
-    $("skills").value.trim(),
-    "Your skills will appear here."
-  );
-
-  updateSimpleSection(
-    "previewCertificates",
-    $("certificates").value.trim(),
-    "Your certifications will appear here."
-  );
-
-  updateSimpleSection(
-    "previewLanguages",
-    $("languages").value.trim(),
-    "Your languages will appear here."
-  );
-
-  const customHeading = $("customHeading").value.trim();
-  const customText = $("customText").value.trim();
-
-  $("previewCustomHeading").textContent =
-    customHeading || "Additional Information";
-
-  $("previewCustomText").textContent =
-    customText || "Your content will appear here.";
-
-  $("previewCustom").style.display =
-    (customHeading || customText) ? "block" : "none";
-
-  renderEntries("experience");
-  renderEntries("education");
-  renderEntries("projects");
-  renderEntries("internships");
-
-  $("previewPhoto").src = profilePhoto || "";
-  $("previewPhoto").style.display = profilePhoto ? "block" : "none";
-}
-
-function applyTemplate(template){
-  const paper = $("resumePreview");
-
-  paper.classList.remove(
-    "template-professional",
-    "template-modern",
-    "template-minimal"
-  );
-
-  paper.classList.add("template-" + template);
-
-  document.querySelectorAll(".template-btn").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.template === template
-    );
-  });
-}
-
-/* Add buttons */
-document.querySelectorAll("[data-add]").forEach(button => {
-  button.addEventListener("click",() => {
-    addEntry(button.dataset.add);
-  });
-});
-
-/* Remove buttons */
-document.addEventListener("click",event => {
-  const button = event.target.closest(".remove-entry");
-  if(button) removeEntry(button);
-});
-
-/* Live update */
-$("resumeForm").addEventListener("input",event => {
-  if(event.target.matches("input:not([type=file]):not([type=color]), textarea")){
-    updateResume();
-  }
-});
-
-/* Template buttons */
-document.querySelectorAll(".template-btn").forEach(button => {
-  button.addEventListener("click",() => {
-    applyTemplate(button.dataset.template);
-  });
-});
-
-/* Accent color */
-$("accentColor").addEventListener("input",event => {
-  $("resumePreview").style.setProperty(
-    "--resume-accent",
-    event.target.value
-  );
-});
-
-/* Profile photo upload */
-$("photoInput").addEventListener("change",event => {
-  const file = event.target.files && event.target.files[0];
-  if(!file) return;
-
-  if(!file.type.startsWith("image/")){
-    $("status").textContent = "Please select a valid image file.";
-    event.target.value = "";
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = () => {
-    profilePhoto = reader.result;
-    updateResume();
-    $("status").textContent = "Profile photo added successfully.";
-  };
-
-  reader.onerror = () => {
-    $("status").textContent = "Could not read this photo. Please try another image.";
-  };
-
-  reader.readAsDataURL(file);
-});
-
-/* Tap photo to change it */
-$("previewPhoto").addEventListener("click",() => {
-  $("photoInput").click();
-});
-
-/* Tap preview section to jump to form section */
-document.querySelector(".preview-stage").addEventListener("click",event => {
-  const target = event.target.closest("[data-jump]");
-  if(!target) return;
-
-  const section = $(target.dataset.jump);
-
-  if(section){
-    section.scrollIntoView({
-      behavior:"smooth",
-      block:"start"
-    });
-  }
-});
-
-/* Download PDF */
-$("downloadPdf").addEventListener("click",async() => {
-  const button = $("downloadPdf");
-  const status = $("status");
-
-  if(typeof html2pdf === "undefined"){
-    status.textContent = "PDF tool load nahi hua. Internet connection check karke page reload karein.";
-    return;
-  }
-
-  updateResume();
-
-  const name = $("fullName").value.trim() || "My";
-  const safeName = name.replace(/[^a-z0-9-_]/gi,"_");
-
-  button.disabled = true;
-  button.textContent = "Preparing PDF...";
-  status.textContent = "Your resume PDF is being prepared...";
-
-  const paper = $("resumePreview");
-
-  const options = {
-    margin:0,
-    filename:safeName + "_Resume.pdf",
-    image:{type:"jpeg",quality:0.98},
-    html2canvas:{
-      scale:2,
-      useCORS:true,
-      backgroundColor:"#f7f5ef",
-      scrollX:0,
-      scrollY:0
-    },
-    jsPDF:{
-      unit:"mm",
-      format:"a4",
-      orientation:"portrait"
-    },
-    pagebreak:{
-      mode:["css","legacy"],
-      avoid:[".resume-item"]
-    }
-  };
-
-  try{
-    await html2pdf().set(options).from(paper).save();
-    status.textContent = "PDF downloaded successfully.";
-  }catch(error){
-    console.error(error);
-    status.textContent = "PDF download nahi hua. Page reload karke dobara try karein.";
-  }finally{
-    button.disabled = false;
-    button.textContent = "Download PDF";
-  }
-});
-
-/* Clear all fields */
-$("clearResume").addEventListener("click",() => {
-  const confirmed = confirm("Are you sure you want to clear your entire resume?");
-  if(!confirmed) return;
-
-  $("resumeForm").querySelectorAll(
-    "input:not([type=color]),textarea"
-  ).forEach(field => {
-    field.value = "";
-  });
-
-  $("accentColor").value = "#ffffff";
-  $("resumePreview").style.setProperty("--resume-accent","#ffffff");
-
-  Object.values(entryTypes).forEach(config => {
-    $(config.container).innerHTML = "";
-  });
-
-  profilePhoto = "";
-  $("photoInput").value = "";
-
-  applyTemplate("professional");
-  updateResume();
-
-  $("status").textContent = "All resume information cleared.";
-});
-
-/* Initial preview */
-updateResume();
-</script>
-</body>
-</html>
