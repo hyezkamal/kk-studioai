@@ -4,30 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090911">
-<meta name="description" content="Cut and trim MP3 audio online for free with KK Studio Audio Cutter. Select a section using the waveform and download your trimmed audio as WAV.">
+<meta name="description" content="Cut and trim audio online for free with KK Studio Audio Cutter. Select any part of your audio using the waveform timeline and download the trimmed audio as a WAV file.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://kk-studioai.toolsandupgrade.workers.dev/audio-cutter.html">
+
 <meta property="og:type" content="website">
 <meta property="og:title" content="Free Audio Cutter Online | KK Studio">
-<meta property="og:description" content="Trim MP3 and other supported audio files with a visual waveform and download the selected part as WAV.">
+<meta property="og:description" content="Trim audio online with a visual waveform, precise selection controls and WAV download.">
 <meta property="og:url" content="https://kk-studioai.toolsandupgrade.workers.dev/audio-cutter.html">
 <meta property="og:site_name" content="KK Studio">
+
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Audio Cutter Online | KK Studio">
-<meta name="twitter:description" content="Cut and download selected parts of your audio online for free.">
-<title>Free Audio Cutter Online | KK Studio</title>
+<meta name="twitter:description" content="Cut and download selected parts of your audio with this free online audio cutter.">
+
+<title>Free Audio Cutter Online | Trim Audio - KK Studio</title>
 <link rel="stylesheet" href="/assets/app.css">
 
 <script type="application/ld+json">
 {
-  "@context":"https://schema.org",
-  "@type":"WebApplication",
-  "name":"KK Studio Audio Cutter",
-  "url":"https://kk-studioai.toolsandupgrade.workers.dev/audio-cutter.html",
-  "applicationCategory":"MultimediaApplication",
-  "operatingSystem":"Any",
-  "description":"A free browser-based audio cutter for selecting, trimming and downloading audio as WAV.",
-  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "KK Studio Audio Cutter",
+  "url": "https://kk-studioai.toolsandupgrade.workers.dev/audio-cutter.html",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Any",
+  "description": "A free browser-based audio cutter that lets users select, trim and download audio as a WAV file.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
 }
 </script>
 
@@ -42,6 +49,7 @@ body{background:#090911;color:#f5f3ff}
 .upload-area input{display:none}
 .upload-btn{display:inline-block;background:#8b5cf6;color:white;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer}
 .file-name{font-size:13px;color:#c4b5fd;margin-top:12px;word-break:break-all}
+.upload-status{font-size:13px;color:#e6dcff;margin-top:10px;line-height:1.6;word-break:break-word;min-height:20px}
 .wave-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .wave-heading strong{font-size:15px}
 .wave-heading span{font-size:12px;color:#aaa}
@@ -74,12 +82,14 @@ body{background:#090911;color:#f5f3ff}
 </head>
 
 <body>
+
 <header class="topbar">
   <a class="brand" href="/">KK <b>Studio</b></a>
   <a href="/tools.html" class="text-link">All Tools</a>
 </header>
 
 <main class="cutter-wrap">
+
   <h1 class="cutter-title">Audio Cutter</h1>
   <p class="cutter-sub">Cut any part of your audio with precise timeline controls.</p>
 
@@ -91,14 +101,16 @@ body{background:#090911;color:#f5f3ff}
       <label class="upload-btn" for="audioFile">+ Choose Audio</label>
       <input type="file" id="audioFile" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.webm,.flac,.3gp,.amr">
       <div class="file-name" id="fileName">No audio selected</div>
+      <div class="upload-status" id="uploadStatus" aria-live="polite"></div>
     </div>
   </section>
 
-  <section class="cutter-card">
+  <section class="cutter-card" id="timelineCard">
     <div class="wave-heading">
       <strong>Audio Timeline</strong>
       <span id="totalTime">00:00.000</span>
     </div>
+
     <div class="wave-box">
       <canvas id="waveform"></canvas>
       <div class="time-row">
@@ -107,7 +119,11 @@ body{background:#090911;color:#f5f3ff}
         <span id="endTime">00:00</span>
       </div>
     </div>
-    <p class="note">Purple selection is the part that will be saved. Drag the left and right handles to choose your audio section.</p>
+
+    <p class="note">
+      Purple selection is the part that will be saved.
+      Drag the left and right handles to choose your audio section.
+    </p>
 
     <div class="selection-info">
       <div class="time-box">
@@ -134,53 +150,62 @@ body{background:#090911;color:#f5f3ff}
   <section class="cutter-card">
     <h3 style="margin:0 0 8px">Export Audio</h3>
     <p class="note">Your selected portion will be converted and downloaded as a WAV audio file.</p>
-    <button class="c-btn primary" id="downloadBtn" disabled style="width:100%;margin-top:15px">✂ Trim & Download WAV</button>
+    <button class="c-btn primary" id="downloadBtn" disabled style="width:100%;margin-top:15px">
+      ✂ Trim & Download WAV
+    </button>
     <div class="status" id="status">Upload an audio file to begin.</div>
   </section>
-    <section class="cutter-card">
+
+  <section class="cutter-card">
     <h2>How to Use the Audio Cutter</h2>
-    <p class="note">Use this free online tool to select and save a specific part of an audio recording.</p>
+    <p class="note">Use this free online audio cutter to select and save a specific part of an audio recording.</p>
     <ol>
       <li>Choose an audio file from your device.</li>
-      <li>Wait for the waveform to load.</li>
-      <li>Drag the timeline handles to select your audio section.</li>
-      <li>Tap Play Selection to preview it.</li>
-      <li>Tap Trim & Download WAV to save it.</li>
+      <li>Wait for the audio waveform to load.</li>
+      <li>Drag the timeline handles to select the part you need.</li>
+      <li>Use Play Selection to preview your selected section.</li>
+      <li>Tap Trim & Download WAV to save the trimmed audio.</li>
     </ol>
   </section>
 
   <section class="cutter-card">
     <h2>About This Audio Cutter</h2>
-    <p class="note">KK Studio Audio Cutter lets you trim audio recordings directly in your browser. Use the visual waveform and time displays to select the section you want to keep.</p>
-    <p class="note">It can be used for voice recordings, music clips and other supported audio files. The selected portion is exported as a WAV file.</p>
+    <p class="note">KK Studio Audio Cutter is a browser-based tool for trimming audio recordings. The waveform helps you identify the section you want to keep, while the start time, end time and selected duration display provide a clear view of your selection.</p>
+    <p class="note">You can use it to shorten recordings, extract a useful section from a long audio file, or prepare a shorter clip for a project. The selected portion is exported as a WAV file.</p>
   </section>
 
   <section class="cutter-card">
     <h2>Frequently Asked Questions</h2>
+
     <h3>Is this audio cutter free?</h3>
-    <p class="note">Yes. This tool is free to use.</p>
-    <h3>Which audio formats are supported?</h3>
-    <p class="note">MP3, WAV, M4A and other formats supported by your browser. Actual support depends on your device and browser.</p>
-    <h3>Can I preview the selected audio?</h3>
-    <p class="note">Yes. Use Play Selection before downloading your trimmed audio.</p>
-    <h3>Which format is downloaded?</h3>
-    <p class="note">The selected audio is exported as a WAV file.</p>
+    <p class="note">Yes. You can use the audio cutter without paying a fee.</p>
+
+    <h3>Which audio files can I select?</h3>
+    <p class="note">You can select audio formats supported by your browser, such as MP3, WAV, M4A, AAC and OGG. Actual support depends on your browser and device.</p>
+
+    <h3>Which format is used for downloading?</h3>
+    <p class="note">The trimmed audio is downloaded as a WAV file.</p>
+
+    <h3>Can I listen to the selected part before downloading?</h3>
+    <p class="note">Yes. Use the Play Selection button to preview the selected audio section before exporting it.</p>
+
     <h3>Are my audio files uploaded to a server?</h3>
-    <p class="note">Audio processing takes place in your browser. This tool does not require uploading your recording to an external conversion server.</p>
+    <p class="note">Audio decoding and trimming are handled in your browser by this tool. The page does not provide an audio upload feature.</p>
   </section>
 
   <section class="cutter-card">
     <h2>Explore More Free Tools</h2>
-    <p class="note">Explore more free online tools for images, audio, video and documents at KK Studio.</p>
+    <p class="note">Visit KK Studio to explore more free online tools for working with images, audio, video and documents.</p>
     <a href="/tools.html" class="text-link">Explore All Tools</a>
   </section>
-</main>
 
+</main>
 <script>
 (() => {
 "use strict";
 
 const $ = id => document.getElementById(id);
+
 const fileInput = $("audioFile");
 const canvas = $("waveform");
 const ctx = canvas.getContext("2d");
@@ -192,6 +217,8 @@ let startTime = 0;
 let endTime = 0;
 let dragging = null;
 let objectName = "kk-studio-audio";
+let playing = false;
+let loadToken = 0;
 
 const MIN_GAP = 0.05;
 
@@ -210,15 +237,11 @@ function formatTime(seconds) {
     String(ms).padStart(3,"0");
 }
 
+/* Shows the message at the bottom AND right under the upload button,
+   so errors are always visible without scrolling. */
 function setStatus(message) {
   $("status").textContent = message;
-}
-
-function setButtons(enabled) {
-  $("playBtn").disabled = !enabled;
-  $("stopBtn").disabled = !enabled;
-  $("resetBtn").disabled = !enabled;
-  $("downloadBtn").disabled = !enabled;
+  $("uploadStatus").textContent = message;
 }
 
 function updateDisplays() {
@@ -231,7 +254,7 @@ function updateDisplays() {
 
 function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1,2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   canvas.width = Math.max(1,Math.round(rect.width*dpr));
   canvas.height = Math.max(1,Math.round(rect.height*dpr));
@@ -249,7 +272,9 @@ function drawWaveform() {
   ctx.fillStyle = "#0d0c15";
   ctx.fillRect(0,0,w,h);
 
-  if (!audioBuffer || !w || !h) {
+  if (!w || !h) return;
+
+  if (!audioBuffer) {
     ctx.fillStyle = "#8d829f";
     ctx.font = "13px sans-serif";
     ctx.textAlign = "center";
@@ -261,8 +286,8 @@ function drawWaveform() {
   const sx = startTime/duration*w;
   const ex = endTime/duration*w;
   const data = audioBuffer.getChannelData(0);
+  const step = Math.max(1,Math.floor(data.length/w));
   const center = h/2;
-  const samplesPerPixel = Math.max(1,Math.floor(data.length/w));
 
   function drawBars(color,clipStart,clipEnd) {
     ctx.save();
@@ -270,22 +295,25 @@ function drawWaveform() {
     ctx.rect(clipStart,0,clipEnd-clipStart,h);
     ctx.clip();
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.6;
 
     for(let x=0;x<w;x++) {
       const index = Math.floor(x/w*data.length);
       let min = 1;
       let max = -1;
 
-      for(let j=0;j<samplesPerPixel && index+j<data.length;j++) {
+      for(let j=0;j<step && index+j<data.length;j++) {
         const value = data[index+j];
         if(value<min) min=value;
         if(value>max) max=value;
       }
 
+      const top = center-max*center*0.88;
+      const bottom = center-min*center*0.88;
+
       ctx.beginPath();
-      ctx.moveTo(x,center-max*center*0.88);
-      ctx.lineTo(x,center-min*center*0.88);
+      ctx.moveTo(x,top);
+      ctx.lineTo(x,Math.max(top+2,bottom));
       ctx.stroke();
     }
 
@@ -296,6 +324,7 @@ function drawWaveform() {
 
   ctx.fillStyle = "rgba(139,92,246,0.13)";
   ctx.fillRect(sx,0,ex-sx,h);
+
   drawBars("#b99aff",sx,ex);
 
   ctx.strokeStyle = "#a78bfa";
@@ -314,12 +343,246 @@ function drawWaveform() {
   ctx.fillStyle = "#d8c6ff";
   ctx.font = "11px sans-serif";
   ctx.textAlign = "center";
+
   ctx.fillText("START",Math.max(24,Math.min(w-24,sx)),30);
   ctx.fillText("END",Math.max(24,Math.min(w-24,ex)),45);
 }
 
+function setButtons(enabled) {
+  $("playBtn").disabled = !enabled;
+  $("stopBtn").disabled = !enabled;
+  $("resetBtn").disabled = !enabled;
+  $("downloadBtn").disabled = !enabled;
+}
+
+/* ---------- Normal decoding (works for most MP3, WAV, M4A, OGG) ---------- */
+async function decodeAudioFile(data) {
+  const firstCopy = data.slice(0);
+
+  try {
+    return await audioContext.decodeAudioData(firstCopy);
+  } catch(firstError) {
+    return await new Promise((resolve,reject) => {
+      try {
+        audioContext.decodeAudioData(
+          data.slice(0),
+          resolve,
+          err => reject(err || firstError)
+        );
+      } catch(secondError) {
+        reject(secondError || firstError);
+      }
+    });
+  }
+}
+
+/* ---------- Backup decoder: converts any audio to WAV with FFmpeg ---------- */
+let ffmpeg = null;
+let ffmpegPromise = null;
+
+function loadScriptOnce(src) {
+  return new Promise((resolve,reject) => {
+    if (window.FFmpegWASM && window.FFmpegWASM.FFmpeg) return resolve();
+    const tag = document.createElement("script");
+    tag.src = src;
+    tag.onload = () => resolve();
+    tag.onerror = () => reject(new Error("Could not load " + src));
+    document.head.appendChild(tag);
+  });
+}
+
+async function toBlobURL(url,mimeType) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Could not download the converter file.");
+  const blob = await response.blob();
+  return URL.createObjectURL(new Blob([blob],{type:mimeType}));
+}
+
+function getFFmpeg() {
+  if (ffmpeg) return Promise.resolve(ffmpeg);
+  if (ffmpegPromise) return ffmpegPromise;
+
+  ffmpegPromise = (async () => {
+    setStatus("Preparing the audio converter (first time only)...");
+    await loadScriptOnce("/assets/ffmpeg.js");
+
+    if (!window.FFmpegWASM || !window.FFmpegWASM.FFmpeg) {
+      throw new Error("Converter library not found.");
+    }
+
+    const engine = new window.FFmpegWASM.FFmpeg();
+    const base = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm";
+
+    const coreURL = await toBlobURL(base + "/ffmpeg-core.js","text/javascript");
+    const wasmURL = await toBlobURL(base + "/ffmpeg-core.wasm","application/wasm");
+
+    await engine.load({
+      coreURL,
+      wasmURL,
+      classWorkerURL: location.origin + "/assets/814.ffmpeg.js"
+    });
+
+    ffmpeg = engine;
+    return engine;
+  })().catch(error => {
+    ffmpeg = null;
+    ffmpegPromise = null;
+    throw error;
+  });
+
+  return ffmpegPromise;
+}
+
+async function convertToWav(file) {
+  const engine = await getFFmpeg();
+
+  setStatus("Converting this audio format. Please wait...");
+
+  await engine.writeFile("input.bin",new Uint8Array(await file.arrayBuffer()));
+
+  try {
+    const code = await engine.exec([
+      "-i","input.bin","-vn","-ac","2","-ar","44100",
+      "-c:a","pcm_s16le","-y","out.wav"
+    ]);
+
+    if (code !== 0) {
+      throw new Error("No readable audio was found in this file.");
+    }
+
+    const out = await engine.readFile("out.wav");
+
+    if (!out || !out.length) {
+      throw new Error("The converter produced no audio.");
+    }
+
+    return out.buffer.slice(out.byteOffset,out.byteOffset + out.byteLength);
+
+  } finally {
+    await engine.deleteFile("input.bin").catch(() => {});
+    await engine.deleteFile("out.wav").catch(() => {});
+  }
+}
+
+/* ---------- Load a file ---------- */
+async function loadAudio(file) {
+  const token = ++loadToken;
+
+  stopAudio();
+
+  audioBuffer = null;
+  startTime = 0;
+  endTime = 0;
+
+  setButtons(false);
+  $("totalTime").textContent = "00:00.000";
+  $("middleTime").textContent = "00:00";
+  $("endTime").textContent = "00:00";
+  updateDisplays();
+
+  if (!file) {
+    $("fileName").textContent = "No audio selected";
+    setStatus("Select an audio file to begin.");
+    return;
+  }
+
+  $("fileName").textContent = file.name || "Selected audio";
+  objectName = (file.name || "").replace(/\.[^.]+$/,"")
+    .replace(/[^\w-]+/g,"-") || "kk-studio-audio";
+
+  if (!file.size) {
+    setStatus("This audio file is empty. Please choose another file.");
+    return;
+  }
+
+  setStatus("Loading and analysing audio...");
+
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioCtx) {
+      throw new Error("Your browser does not support audio processing.");
+    }
+
+    if (!audioContext || audioContext.state === "closed") {
+      audioContext = new AudioCtx();
+    }
+
+    if (audioContext.state === "suspended") {
+      /* never wait forever for resume() */
+      await Promise.race([
+        audioContext.resume().catch(() => {}),
+        new Promise(resolve => setTimeout(resolve,1200))
+      ]);
+    }
+
+    const data = await file.arrayBuffer();
+
+    if (!data || data.byteLength < 100) {
+      throw new Error("The selected file does not contain enough audio data.");
+    }
+
+    let decoded = null;
+
+    try {
+      decoded = await decodeAudioFile(data);
+    } catch(decodeError) {
+      /* browser could not read it: use the converter instead */
+      const wav = await convertToWav(file);
+      decoded = await decodeAudioFile(wav);
+    }
+
+    if (token !== loadToken) return;
+
+    if (!decoded || !decoded.duration || !decoded.numberOfChannels) {
+      throw new Error("No playable audio data was found in this file.");
+    }
+
+    audioBuffer = decoded;
+    startTime = 0;
+    endTime = decoded.duration;
+
+    $("totalTime").textContent = formatTime(decoded.duration);
+    $("endTime").textContent = formatTime(decoded.duration);
+    $("middleTime").textContent = formatTime(decoded.duration/2);
+
+    updateDisplays();
+    setButtons(true);
+
+    setStatus("Audio loaded. Drag the timeline handles to select the part you want, then tap Trim & Download WAV.");
+
+    const card = $("timelineCard");
+    if (card && card.scrollIntoView) {
+      card.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+
+  } catch(error) {
+    if (token !== loadToken) return;
+
+    audioBuffer = null;
+    startTime = 0;
+    endTime = 0;
+
+    $("totalTime").textContent = "00:00.000";
+    $("middleTime").textContent = "00:00";
+    $("endTime").textContent = "00:00";
+
+    updateDisplays();
+    setButtons(false);
+
+    setStatus(
+      "Could not open this audio. Try an MP3 or WAV file. Details: " +
+      ((error && error.message) || "Unsupported audio format")
+    );
+  }
+}
+
+fileInput.addEventListener("change",e => {
+  loadAudio(e.target.files && e.target.files[0]);
+});
+
 function stopAudio() {
-  if(source) {
+  if (source) {
     try {
       source.onended = null;
       source.stop();
@@ -331,140 +594,22 @@ function stopAudio() {
 
     source = null;
   }
+
+  playing = false;
 }
-
-async function getFileBytes(file) {
-  // Do not reject based on file.size.
-  // Some Android document providers report size as zero
-  // even when the selected file contains actual data.
-
-  if(typeof file.arrayBuffer === "function") {
-    return await file.arrayBuffer();
-  }
-
-  return await new Promise((resolve,reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error("Could not read the selected file."));
-    reader.readAsArrayBuffer(file);
-  });
-}
-
-async function decodeAudio(data) {
-  try {
-    return await audioContext.decodeAudioData(data.slice(0));
-  } catch(firstError) {
-    return await new Promise((resolve,reject) => {
-      try {
-        audioContext.decodeAudioData(
-          data.slice(0),
-          resolve,
-          reject
-        );
-      } catch(secondError) {
-        reject(secondError || firstError);
-      }
-    });
-  }
-}
-
-async function loadAudio(file) {
-  stopAudio();
-
-  audioBuffer = null;
-  startTime = 0;
-  endTime = 0;
-
-  setButtons(false);
-  updateDisplays();
-
-  $("totalTime").textContent = "00:00.000";
-  $("middleTime").textContent = "00:00";
-  $("endTime").textContent = "00:00";
-
-  if(!file) {
-    $("fileName").textContent = "No audio selected";
-    setStatus("Select an audio file to begin.");
-    return;
-  }
-
-  $("fileName").textContent = file.name || "Selected audio";
-  objectName = (file.name || "kk-studio-audio")
-    .replace(/\.[^.]+$/,"")
-    .replace(/[^\w-]+/g,"-") || "kk-studio-audio";
-
-  setStatus("Reading selected audio file...");
-
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-
-    if(!AudioCtx) {
-      throw new Error("Audio processing is not supported in this browser.");
-    }
-
-    if(!audioContext || audioContext.state === "closed") {
-      audioContext = new AudioCtx();
-    }
-
-    const data = await getFileBytes(file);
-
-    if(!data || data.byteLength === 0) {
-      throw new Error("The browser returned no readable audio data. Try selecting the file again from Downloads.");
-    }
-
-    setStatus("Audio data received. Loading waveform...");
-
-    if(audioContext.state === "suspended") {
-      await audioContext.resume();
-    }
-
-    const decoded = await decodeAudio(data);
-
-    if(!decoded || !decoded.duration || !decoded.numberOfChannels) {
-      throw new Error("The selected file could not be decoded.");
-    }
-
-    audioBuffer = decoded;
-    startTime = 0;
-    endTime = decoded.duration;
-
-    $("totalTime").textContent = formatTime(decoded.duration);
-    $("middleTime").textContent = formatTime(decoded.duration/2);
-    $("endTime").textContent = formatTime(decoded.duration);
-
-    updateDisplays();
-    setButtons(true);
-
-    setStatus("Audio loaded successfully. Drag the timeline handles to select the part you want.");
-
-  } catch(error) {
-    audioBuffer = null;
-    startTime = 0;
-    endTime = 0;
-
-    updateDisplays();
-    setButtons(false);
-
-    setStatus("Audio loading failed: " + (error.message || "Unknown error"));
-  }
-}
-
-fileInput.addEventListener("change",event => {
-  loadAudio(event.target.files && event.target.files[0]);
-});
 
 async function playSelection() {
-  if(!audioBuffer) return;
+  if (!audioBuffer) return;
 
   stopAudio();
 
-  if(endTime-startTime < MIN_GAP) {
+  if (endTime-startTime < MIN_GAP) {
     setStatus("Please select a longer audio section.");
     return;
   }
 
   try {
-    if(audioContext.state === "suspended") {
+    if (audioContext.state === "suspended") {
       await audioContext.resume();
     }
 
@@ -472,7 +617,10 @@ async function playSelection() {
     source.buffer = audioBuffer;
     source.connect(audioContext.destination);
 
+    playing = true;
+
     source.onended = () => {
+      playing = false;
       source = null;
     };
 
@@ -492,7 +640,7 @@ $("stopBtn").addEventListener("click",() => {
 });
 
 $("resetBtn").addEventListener("click",() => {
-  if(!audioBuffer) return;
+  if (!audioBuffer) return;
 
   stopAudio();
   startTime = 0;
@@ -504,17 +652,23 @@ $("resetBtn").addEventListener("click",() => {
 
 function pointerTime(event) {
   const rect = canvas.getBoundingClientRect();
-  if(!rect.width || !audioBuffer) return 0;
 
-  const x = Math.max(0,Math.min(rect.width,event.clientX-rect.left));
+  if (!rect.width || !audioBuffer) return 0;
+
+  const x = Math.max(
+    0,
+    Math.min(rect.width,event.clientX-rect.left)
+  );
+
   return x/rect.width*audioBuffer.duration;
 }
 
 canvas.addEventListener("pointerdown",event => {
-  if(!audioBuffer) return;
+  if (!audioBuffer) return;
 
   const rect = canvas.getBoundingClientRect();
   const x = event.clientX-rect.left;
+
   const sx = startTime/audioBuffer.duration*rect.width;
   const ex = endTime/audioBuffer.duration*rect.width;
 
@@ -526,7 +680,7 @@ canvas.addEventListener("pointerdown",event => {
 
   const t = pointerTime(event);
 
-  if(dragging === "start") {
+  if (dragging === "start") {
     startTime = Math.max(0,Math.min(t,endTime-MIN_GAP));
   } else {
     endTime = Math.min(audioBuffer.duration,Math.max(t,startTime+MIN_GAP));
@@ -537,11 +691,11 @@ canvas.addEventListener("pointerdown",event => {
 });
 
 canvas.addEventListener("pointermove",event => {
-  if(!dragging || !audioBuffer) return;
+  if (!dragging || !audioBuffer) return;
 
   const t = pointerTime(event);
 
-  if(dragging === "start") {
+  if (dragging === "start") {
     startTime = Math.max(0,Math.min(t,endTime-MIN_GAP));
   } else {
     endTime = Math.min(audioBuffer.duration,Math.max(t,startTime+MIN_GAP));
@@ -565,7 +719,7 @@ function createWav(buffer,start,end) {
   const last = Math.floor(end*sampleRate);
   const frames = last-first;
 
-  if(frames <= 0) {
+  if (frames <= 0) {
     throw new Error("Selected audio is too short.");
   }
 
@@ -606,6 +760,7 @@ function createWav(buffer,start,end) {
   for(let i=0;i<frames;i++) {
     for(let c=0;c<channels;c++) {
       let sample = channelData[c][first+i];
+
       sample = Math.max(-1,Math.min(1,sample));
 
       const value = sample < 0 ? sample*32768 : sample*32767;
@@ -619,10 +774,11 @@ function createWav(buffer,start,end) {
 }
 
 $("downloadBtn").addEventListener("click",() => {
-  if(!audioBuffer) return;
+  if (!audioBuffer) return;
 
   try {
     stopAudio();
+
     $("downloadBtn").disabled = true;
     setStatus("Creating your WAV file...");
 
@@ -648,13 +804,18 @@ $("downloadBtn").addEventListener("click",() => {
   }
 });
 
-if(window.ResizeObserver) {
+if (window.ResizeObserver) {
   new ResizeObserver(resizeCanvas).observe(canvas);
 } else {
   window.addEventListener("resize",resizeCanvas);
 }
 
 resizeCanvas();
+
+/* if a file was already picked before this script started */
+if (fileInput.files && fileInput.files[0]) {
+  loadAudio(fileInput.files[0]);
+}
 
 })();
 </script>
