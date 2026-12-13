@@ -98,7 +98,7 @@ body{background:#090911;color:#f5f3ff}
       <strong>Select Your Audio</strong>
       <p class="note">Choose an MP3, WAV, M4A or another browser-supported audio file.</p>
       <label class="upload-btn" for="audioFile">+ Choose Audio</label>
-      <input type="file" id="audioFile" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.webm,.flac">
+      <input type="file" id="audioFile" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.webm,.flac,.3gp,.amr">
       <div class="file-name" id="fileName">No audio selected</div>
     </div>
   </section>
@@ -221,6 +221,7 @@ const MIN_GAP = 0.05;
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds)) seconds = 0;
+
   const ms = Math.floor((seconds % 1) * 1000);
   const total = Math.floor(seconds);
   const hours = Math.floor(total / 3600);
@@ -248,8 +249,10 @@ function updateDisplays() {
 function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
   canvas.width = Math.max(1,Math.round(rect.width*dpr));
   canvas.height = Math.max(1,Math.round(rect.height*dpr));
+
   ctx.setTransform(dpr,0,0,dpr,0,0);
   drawWaveform();
 }
@@ -262,6 +265,8 @@ function drawWaveform() {
   ctx.clearRect(0,0,w,h);
   ctx.fillStyle = "#0d0c15";
   ctx.fillRect(0,0,w,h);
+
+  if (!w || !h) return;
 
   if (!audioBuffer) {
     ctx.fillStyle = "#8d829f";
@@ -278,7 +283,7 @@ function drawWaveform() {
   const step = Math.max(1,Math.floor(data.length/w));
   const center = h/2;
 
-  function drawBars(color, clipStart, clipEnd) {
+  function drawBars(color,clipStart,clipEnd) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(clipStart,0,clipEnd-clipStart,h);
@@ -286,15 +291,15 @@ function drawWaveform() {
     ctx.strokeStyle = color;
     ctx.lineWidth = 1.6;
 
-    for (let x=0;x<w;x++) {
+    for(let x=0;x<w;x++) {
       const index = Math.floor(x/w*data.length);
       let min = 1;
       let max = -1;
 
-      for(let j=0;j<step && index+j<data.length;j++){
+      for(let j=0;j<step && index+j<data.length;j++) {
         const value = data[index+j];
-        if(value<min)min=value;
-        if(value>max)max=value;
+        if(value<min) min=value;
+        if(value>max) max=value;
       }
 
       const top = center-max*center*0.88;
@@ -305,6 +310,7 @@ function drawWaveform() {
       ctx.lineTo(x,Math.max(top+2,bottom));
       ctx.stroke();
     }
+
     ctx.restore();
   }
 
@@ -312,26 +318,26 @@ function drawWaveform() {
 
   ctx.fillStyle = "rgba(139,92,246,0.13)";
   ctx.fillRect(sx,0,ex-sx,h);
+
   drawBars("#b99aff",sx,ex);
 
   ctx.strokeStyle = "#a78bfa";
   ctx.lineWidth = 2;
 
-  [sx,ex].forEach(x=>{
+  [sx,ex].forEach(x => {
     ctx.beginPath();
     ctx.moveTo(x,0);
     ctx.lineTo(x,h);
     ctx.stroke();
 
     ctx.fillStyle = "#a78bfa";
-    ctx.beginPath();
-    ctx.roundRect(x-5,0,10,17,3);
-    ctx.fill();
+    ctx.fillRect(x-5,0,10,17);
   });
 
-  ctx.fillStyle="#d8c6ff";
-  ctx.font="11px sans-serif";
-  ctx.textAlign="center";
+  ctx.fillStyle = "#d8c6ff";
+  ctx.font = "11px sans-serif";
+  ctx.textAlign = "center";
+
   ctx.fillText("START",Math.max(24,Math.min(w-24,sx)),30);
   ctx.fillText("END",Math.max(24,Math.min(w-24,ex)),45);
 }
@@ -343,26 +349,83 @@ function setButtons(enabled) {
   $("downloadBtn").disabled = !enabled;
 }
 
+/* Compatible audio decoding */
+async function decodeAudioFile(data) {
+  const firstCopy = data.slice(0);
+
+  try {
+    return await audioContext.decodeAudioData(firstCopy);
+  } catch(firstError) {
+    return await new Promise((resolve,reject) => {
+      try {
+        audioContext.decodeAudioData(
+          data.slice(0),
+          resolve,
+          reject
+        );
+      } catch(secondError) {
+        reject(secondError || firstError);
+      }
+    });
+  }
+}
+
 async function loadAudio(file) {
   stopAudio();
-  audioBuffer = null;
-  setButtons(false);
-  drawWaveform();
 
-  if (!file) return;
+  audioBuffer = null;
+  startTime = 0;
+  endTime = 0;
+
+  setButtons(false);
+  $("totalTime").textContent = "00:00.000";
+  $("middleTime").textContent = "00:00";
+  $("endTime").textContent = "00:00";
+  updateDisplays();
+
+  if (!file) {
+    $("fileName").textContent = "No audio selected";
+    setStatus("Select an audio file to begin.");
+    return;
+  }
 
   $("fileName").textContent = file.name;
-  objectName = file.name.replace(/\.[^.]+$/,"").replace(/[^\w-]+/g,"-") || "kk-studio-audio";
+  objectName = file.name.replace(/\.[^.]+$/,"")
+    .replace(/[^\w-]+/g,"-") || "kk-studio-audio";
+
+  if (!file.size) {
+    setStatus("This audio file is empty. Please choose another file.");
+    return;
+  }
+
   setStatus("Loading and analysing audio...");
 
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) throw new Error("This browser does not support audio processing.");
 
-    if (!audioContext) audioContext = new AudioCtx();
+    if (!AudioCtx) {
+      throw new Error("Your browser does not support audio processing.");
+    }
+
+    if (!audioContext || audioContext.state === "closed") {
+      audioContext = new AudioCtx();
+    }
+
+    if (audioContext.state === "suspended") {
+      await audioContext.resume();
+    }
 
     const data = await file.arrayBuffer();
-    const decoded = await audioContext.decodeAudioData(data.slice(0));
+
+    if (!data || data.byteLength < 100) {
+      throw new Error("The selected file does not contain enough audio data.");
+    }
+
+    const decoded = await decodeAudioFile(data);
+
+    if (!decoded || !decoded.duration || !decoded.numberOfChannels) {
+      throw new Error("No playable audio data was found in this file.");
+    }
 
     audioBuffer = decoded;
     startTime = 0;
@@ -372,46 +435,72 @@ async function loadAudio(file) {
     $("endTime").textContent = formatTime(decoded.duration);
     $("middleTime").textContent = formatTime(decoded.duration/2);
 
-    setButtons(true);
     updateDisplays();
+    setButtons(true);
+
     setStatus("Audio loaded successfully. Drag the timeline handles to select the part you want.");
+
   } catch(error) {
     audioBuffer = null;
-    drawWaveform();
+    startTime = 0;
+    endTime = 0;
+
+    $("totalTime").textContent = "00:00.000";
+    $("middleTime").textContent = "00:00";
+    $("endTime").textContent = "00:00";
+
+    updateDisplays();
     setButtons(false);
-    setStatus("Could not read this audio file. Try another browser-supported audio format. " + error.message);
+
+    setStatus(
+      "This audio format could not be decoded by your browser. Try an MP3 or WAV file. Details: " +
+      (error.message || "Unsupported audio format")
+    );
   }
 }
 
-fileInput.addEventListener("change", e => {
+fileInput.addEventListener("change",e => {
   loadAudio(e.target.files && e.target.files[0]);
 });
 
 function stopAudio() {
   if (source) {
-    try { source.onended = null; source.stop(); } catch(e) {}
-    try { source.disconnect(); } catch(e) {}
+    try {
+      source.onended = null;
+      source.stop();
+    } catch(e) {}
+
+    try {
+      source.disconnect();
+    } catch(e) {}
+
     source = null;
   }
+
   playing = false;
 }
 
-function playSelection() {
+async function playSelection() {
   if (!audioBuffer) return;
 
   stopAudio();
 
-  if (endTime-startTime < 0.05) {
+  if (endTime-startTime < MIN_GAP) {
     setStatus("Please select a longer audio section.");
     return;
   }
 
-  audioContext.resume().then(() => {
+  try {
+    if (audioContext.state === "suspended") {
+      await audioContext.resume();
+    }
+
     source = audioContext.createBufferSource();
     source.buffer = audioBuffer;
     source.connect(audioContext.destination);
 
     playing = true;
+
     source.onended = () => {
       playing = false;
       source = null;
@@ -419,10 +508,14 @@ function playSelection() {
 
     source.start(0,startTime,endTime-startTime);
     setStatus("Playing selected audio...");
-  }).catch(error => setStatus("Playback error: " + error.message));
+
+  } catch(error) {
+    setStatus("Playback error: " + error.message);
+  }
 }
 
 $("playBtn").addEventListener("click",playSelection);
+
 $("stopBtn").addEventListener("click",() => {
   stopAudio();
   setStatus("Playback stopped.");
@@ -430,16 +523,25 @@ $("stopBtn").addEventListener("click",() => {
 
 $("resetBtn").addEventListener("click",() => {
   if (!audioBuffer) return;
+
   stopAudio();
   startTime = 0;
   endTime = audioBuffer.duration;
+
   updateDisplays();
   setStatus("Selection reset to the full audio.");
 });
 
 function pointerTime(event) {
   const rect = canvas.getBoundingClientRect();
-  const x = Math.max(0,Math.min(rect.width,event.clientX-rect.left));
+
+  if (!rect.width || !audioBuffer) return 0;
+
+  const x = Math.max(
+    0,
+    Math.min(rect.width,event.clientX-rect.left)
+  );
+
   return x/rect.width*audioBuffer.duration;
 }
 
@@ -448,14 +550,18 @@ canvas.addEventListener("pointerdown",event => {
 
   const rect = canvas.getBoundingClientRect();
   const x = event.clientX-rect.left;
+
   const sx = startTime/audioBuffer.duration*rect.width;
   const ex = endTime/audioBuffer.duration*rect.width;
 
   dragging = Math.abs(x-sx) <= Math.abs(x-ex) ? "start" : "end";
 
-  canvas.setPointerCapture(event.pointerId);
+  try {
+    canvas.setPointerCapture(event.pointerId);
+  } catch(e) {}
 
   const t = pointerTime(event);
+
   if (dragging === "start") {
     startTime = Math.max(0,Math.min(t,endTime-MIN_GAP));
   } else {
@@ -483,8 +589,10 @@ canvas.addEventListener("pointermove",event => {
 function stopDragging() {
   dragging = null;
 }
+
 canvas.addEventListener("pointerup",stopDragging);
 canvas.addEventListener("pointercancel",stopDragging);
+canvas.addEventListener("lostpointercapture",stopDragging);
 
 function createWav(buffer,start,end) {
   const sampleRate = buffer.sampleRate;
@@ -493,7 +601,9 @@ function createWav(buffer,start,end) {
   const last = Math.floor(end*sampleRate);
   const frames = last-first;
 
-  if (frames <= 0) throw new Error("Selected audio is too short.");
+  if (frames <= 0) {
+    throw new Error("Selected audio is too short.");
+  }
 
   const bytesPerSample = 2;
   const blockAlign = channels*bytesPerSample;
@@ -522,6 +632,7 @@ function createWav(buffer,start,end) {
   view.setUint32(40,dataSize,true);
 
   const channelData = [];
+
   for(let c=0;c<channels;c++) {
     channelData.push(buffer.getChannelData(c));
   }
@@ -531,8 +642,11 @@ function createWav(buffer,start,end) {
   for(let i=0;i<frames;i++) {
     for(let c=0;c<channels;c++) {
       let sample = channelData[c][first+i];
+
       sample = Math.max(-1,Math.min(1,sample));
+
       const value = sample < 0 ? sample*32768 : sample*32767;
+
       view.setInt16(offset,Math.round(value),true);
       offset += 2;
     }
@@ -546,6 +660,7 @@ $("downloadBtn").addEventListener("click",() => {
 
   try {
     stopAudio();
+
     $("downloadBtn").disabled = true;
     setStatus("Creating your WAV file...");
 
@@ -555,6 +670,7 @@ $("downloadBtn").addEventListener("click",() => {
 
     link.href = url;
     link.download = objectName + "-cut.wav";
+
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -562,6 +678,7 @@ $("downloadBtn").addEventListener("click",() => {
     setTimeout(() => URL.revokeObjectURL(url),60000);
 
     setStatus("Your selected audio has been downloaded in WAV format.");
+
   } catch(error) {
     setStatus("Export error: " + error.message);
   } finally {
@@ -576,6 +693,7 @@ if (window.ResizeObserver) {
 }
 
 resizeCanvas();
+
 })();
 </script>
 
