@@ -123,7 +123,6 @@ async function refreshAccount(){
       if(out) out.hidden=true;
     }
 
-    /* Update account details on Settings page */
     document.dispatchEvent(new CustomEvent("kk-account-loaded",{
       detail:{user:d.user || null}
     }));
@@ -183,8 +182,8 @@ function searchTools(){
 
   if(searchCount){
     searchCount.textContent=query
-      ? `${visible} tool${visible===1?"":"s"} found`
-      : `${toolCards.length} tools available`;
+      ? `${visible} AI tool${visible===1?"":"s"} found`
+      : `${toolCards.length} AI tools available`;
   }
 
   if(noToolsFound){
@@ -205,4 +204,3 @@ clearSearch?.addEventListener("click",()=>{
 });
 
 searchTools();
-
