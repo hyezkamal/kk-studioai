@@ -92,7 +92,7 @@ async function refreshAccount(){
 
         const title=document.createElement("div");
         title.className="kk-menu-account-title";
-        title.textContent="KK Studio Member";
+        title.textContent="KK Studio AI Member";
 
         const emailText=document.createElement("div");
         emailText.className="kk-menu-account-email";
@@ -182,8 +182,8 @@ function searchTools(){
 
   if(searchCount){
     searchCount.textContent=query
-      ? `${visible} AI tool${visible===1?"":"s"} found`
-      : `${toolCards.length} AI tools available`;
+      ? `${visible} tool${visible===1?"":"s"} found`
+      : `${toolCards.length} tools available`;
   }
 
   if(noToolsFound){
