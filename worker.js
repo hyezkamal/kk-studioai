@@ -1,6 +1,9 @@
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const PASSWORD_ITERATIONS = 100000;
 
+const OLD_WORKER_HOST = "kk-studioai.toolsandupgrade.workers.dev";
+const NEW_DOMAIN = "https://kkstudioai.com";
+
 const TOOL_IDS = [
   "photo-enhancer", "video-enhancer", "audio-enhancer",
   "video-to-audio", "image-size-converter", "image-resizer",
@@ -230,7 +233,6 @@ async function trackPageView(request, env, response, path) {
     return response;
   }
 }
-
 async function adminRoute(request, env, path, method) {
   if (!path.startsWith("/api/admin/")) return null;
 
@@ -505,8 +507,8 @@ async function adminRoute(request, env, path, method) {
 
     await logAdmin(env, "Announcement deleted", result.title);
     return json({ ok: true });
-      }
-  
+  }
+
   if (path === "/api/admin/logs" && method === "GET") {
     const result = await env.DB.prepare(`
       SELECT id, action, details, created_at
@@ -769,6 +771,16 @@ export default {
   async fetch(request, env) {
     try {
       const url = new URL(request.url);
+
+      // Redirect only the old workers.dev hostname.
+      if (url.hostname === OLD_WORKER_HOST) {
+        const destination = new URL(NEW_DOMAIN);
+        destination.pathname = url.pathname;
+        destination.search = url.search;
+
+        return Response.redirect(destination.toString(), 301);
+      }
+
       const path = url.pathname;
 
       const response = await route(request, env);
@@ -794,4 +806,3 @@ export default {
     }
   }
 };
-        
