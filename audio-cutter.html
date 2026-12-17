@@ -4,28 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090911">
-<meta name="description" content="Cut and trim audio online for free with KK Studio Audio Cutter. Select any part of your audio using the waveform timeline and download the trimmed audio as a WAV file.">
+<meta name="description" content="Cut and trim audio online for free with KK Studio AI Audio Cutter. Select any part of your audio using the waveform timeline and download the trimmed audio as a WAV file.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://kkstudioai.com/audio-cutter.html">
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="Free Audio Cutter Online | KK Studio">
+<meta property="og:title" content="Free Audio Cutter Online | KK Studio AI">
 <meta property="og:description" content="Trim audio online with a visual waveform, precise selection controls and WAV download.">
 <meta property="og:url" content="https://kkstudioai.com/audio-cutter.html">
-<meta property="og:site_name" content="KK Studio">
+<meta property="og:site_name" content="KK Studio AI">
 
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Audio Cutter Online | KK Studio">
+<meta name="twitter:title" content="Audio Cutter Online | KK Studio AI">
 <meta name="twitter:description" content="Cut and download selected parts of your audio with this free online audio cutter.">
 
-<title>Free Audio Cutter Online | Trim Audio - KK Studio</title>
+<title>Free Audio Cutter Online | Trim Audio - KK Studio AI</title>
 <link rel="stylesheet" href="/assets/app.css">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "KK Studio Audio Cutter",
+  "name": "KK Studio AI Audio Cutter",
   "url": "https://kkstudioai.com/audio-cutter.html",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Any",
@@ -84,8 +84,8 @@ body{background:#090911;color:#f5f3ff}
 <body>
 
 <header class="topbar">
-  <a class="brand" href="/">KK <b>Studio</b></a>
-  <a href="/tools.html" class="text-link">All AI Tools</a>
+  <a class="brand" href="/">KK <b>Studio AI</b></a>
+  <a href="/tools.html" class="text-link">All Tools</a>
 </header>
 
 <main class="cutter-wrap">
@@ -170,7 +170,7 @@ body{background:#090911;color:#f5f3ff}
 
   <section class="cutter-card">
     <h2>About This Audio Cutter</h2>
-    <p class="note">KK Studio Audio Cutter is a browser-based tool for trimming audio recordings. The waveform helps you identify the section you want to keep, while the start time, end time and selected duration display provide a clear view of your selection.</p>
+    <p class="note">KK Studio AI Audio Cutter is a browser-based tool for trimming audio recordings. The waveform helps you identify the section you want to keep, while the start time, end time and selected duration display provide a clear view of your selection.</p>
     <p class="note">You can use it to shorten recordings, extract a useful section from a long audio file, or prepare a shorter clip for a project. The selected portion is exported as a WAV file.</p>
   </section>
 
@@ -194,12 +194,12 @@ body{background:#090911;color:#f5f3ff}
   </section>
 
   <section class="cutter-card">
-    <h2>Explore More Free AI Tools</h2>
-    <p class="note">Visit KK Studio to explore more free online AI tools for working with images, audio, video and documents.</p>
-    <a href="/tools.html" class="text-link">Explore All AI Tools</a>
+    <h2>Explore More Free Tools</h2>
+    <p class="note">Visit KK Studio AI to explore more free online tools for working with images, audio, video and documents.</p>
+    <a href="/tools.html" class="text-link">Explore All Tools</a>
   </section>
-
 </main>
+
 <script>
 (() => {
 "use strict";
@@ -216,7 +216,7 @@ let source = null;
 let startTime = 0;
 let endTime = 0;
 let dragging = null;
-let objectName = "kk-studio-audio";
+let objectName = "kk-studio-ai-audio";
 let playing = false;
 let loadToken = 0;
 
@@ -224,7 +224,6 @@ const MIN_GAP = 0.05;
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds)) seconds = 0;
-
   const ms = Math.floor((seconds % 1) * 1000);
   const total = Math.floor(seconds);
   const hours = Math.floor(total / 3600);
@@ -341,7 +340,6 @@ function drawWaveform() {
   ctx.fillStyle = "#d8c6ff";
   ctx.font = "11px sans-serif";
   ctx.textAlign = "center";
-
   ctx.fillText("START",Math.max(24,Math.min(w-24,sx)),30);
   ctx.fillText("END",Math.max(24,Math.min(w-24,ex)),45);
 }
@@ -431,9 +429,7 @@ function getFFmpeg() {
 
 async function convertToWav(file) {
   const engine = await getFFmpeg();
-
   setStatus("Converting this audio format. Please wait...");
-
   await engine.writeFile("input.bin",new Uint8Array(await file.arrayBuffer()));
 
   try {
@@ -453,7 +449,6 @@ async function convertToWav(file) {
     }
 
     return out.buffer.slice(out.byteOffset,out.byteOffset + out.byteLength);
-
   } finally {
     await engine.deleteFile("input.bin").catch(() => {});
     await engine.deleteFile("out.wav").catch(() => {});
@@ -464,7 +459,6 @@ async function loadAudio(file) {
   const token = ++loadToken;
 
   stopAudio();
-
   audioBuffer = null;
   startTime = 0;
   endTime = 0;
@@ -483,7 +477,7 @@ async function loadAudio(file) {
 
   $("fileName").textContent = file.name || "Selected audio";
   objectName = (file.name || "").replace(/\.[^.]+$/,"")
-    .replace(/[^\w-]+/g,"-") || "kk-studio-audio";
+    .replace(/[^\w-]+/g,"-") || "kk-studio-ai-audio";
 
   if (!file.size) {
     setStatus("This audio file is empty. Please choose another file.");
@@ -619,7 +613,6 @@ async function playSelection() {
 
     source.start(0,startTime,endTime-startTime);
     setStatus("Playing selected audio...");
-
   } catch(error) {
     setStatus("Playback error: " + error.message);
   }
@@ -753,11 +746,8 @@ function createWav(buffer,start,end) {
   for(let i=0;i<frames;i++) {
     for(let c=0;c<channels;c++) {
       let sample = channelData[c][first+i];
-
       sample = Math.max(-1,Math.min(1,sample));
-
       const value = sample < 0 ? sample*32768 : sample*32767;
-
       view.setInt16(offset,Math.round(value),true);
       offset += 2;
     }
@@ -771,7 +761,6 @@ $("downloadBtn").addEventListener("click",() => {
 
   try {
     stopAudio();
-
     $("downloadBtn").disabled = true;
     setStatus("Creating your WAV file...");
 
@@ -787,7 +776,6 @@ $("downloadBtn").addEventListener("click",() => {
     link.remove();
 
     setTimeout(() => URL.revokeObjectURL(url),60000);
-
     setStatus("Your selected audio has been downloaded in WAV format.");
 
   } catch(error) {
@@ -811,6 +799,5 @@ if (fileInput.files && fileInput.files[0]) {
 
 })();
 </script>
-
 </body>
 </html>
