@@ -1,20 +1,29 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Login | KK Studio</title>
+<meta name="theme-color" content="#0b0818">
+<meta name="description" content="Create an account or log in to KK Studio AI.">
+<title>Login | KK Studio AI</title>
 <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="/">KK <b>Studio</b></a><a href="/" class="text-link">Home</a></header>
+<header class="topbar">
+  <a class="brand" href="/">KK <b>Studio AI</b></a>
+  <a href="/" class="text-link">Home</a>
+</header>
 <main class="page">
 <h1>Account <span class="gradient">Access</span></h1>
 <div class="panel">
 <h2 id="formTitle">Create account</h2>
 <form id="authForm">
-<label class="label">Email<input class="field" type="email" id="email" required autocomplete="email"></label>
-<label class="label">Password<input class="field" type="password" id="password" minlength="10" required autocomplete="new-password"></label>
+<label class="label">Email
+<input class="field" type="email" id="email" required autocomplete="email">
+</label>
+<label class="label">Password
+<input class="field" type="password" id="password" minlength="10" required autocomplete="new-password">
+</label>
 <button class="btn" id="submit">Sign up</button>
 </form>
 <p class="status" id="msg"></p>
@@ -23,6 +32,7 @@
 <p class="muted">Public tools work without an account. Use a unique password and do not share it.</p>
 </div>
 </main>
+  
 <script src="/assets/app.js"></script>
 <script>
 let mode="register";
@@ -76,3 +86,4 @@ document.querySelector("#forgot").onclick=async()=>{
 </script>
 </body>
 </html>
+
