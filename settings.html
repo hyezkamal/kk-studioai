@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0818">
 
-<title>Account Settings | KK Studio</title>
-<meta name="description" content="Manage your KK Studio account information, security, privacy and account preferences.">
+<title>Account Settings | KK Studio AI</title>
+<meta name="description" content="Manage your KK Studio AI account information, security, privacy and account preferences.">
 <meta name="robots" content="noindex, follow">
 
 <link rel="stylesheet" href="/assets/app.css">
@@ -168,7 +168,7 @@
 <body>
 
 <header class="topbar">
-  <a class="brand" href="/">KK <b>Studio</b></a>
+  <a class="brand" href="/">KK <b>Studio AI</b></a>
   <a href="/profile.html" class="text-link">Profile</a>
 </header>
 
@@ -182,19 +182,19 @@
   <section class="settings-account">
     <div class="settings-avatar" id="settingsAvatar">K</div>
     <div>
-      <h2 id="settingsName">KK Studio Member</h2>
+      <h2 id="settingsName">KK Studio AI Member</h2>
       <p id="settingsEmail">Loading account...</p>
       <span class="settings-status" id="settingsStatus">Checking account</span>
     </div>
   </section>
 
   <div class="settings-note" id="guestNotice" hidden>
-    You are not currently signed in. Public KK Studio tools may still be available, but account management requires an active login.
+    You are not currently signed in. Public KK Studio AI tools may still be available, but account management requires an active login.
   </div>
 
   <section class="settings-card">
     <h2>Account Information</h2>
-    <p>Basic information connected to your KK Studio account.</p>
+    <p>Basic information connected to your KK Studio AI account.</p>
 
     <div class="settings-row">
       <span>Account name</span>
@@ -213,7 +213,7 @@
 
     <div class="settings-row">
       <span>Platform</span>
-      <strong>KK Studio</strong>
+      <strong>KK Studio AI</strong>
     </div>
 
     <p class="settings-muted">
@@ -238,7 +238,7 @@
       <div class="settings-icon">🚪</div>
       <div>
         <strong>Sign out from your account</strong>
-        <p>Use the button below to end your current KK Studio session on this browser.</p>
+        <p>Use the button below to end your current KK Studio AI session on this browser.</p>
       </div>
     </div>
 
@@ -258,7 +258,7 @@
       <div class="settings-icon">🛡️</div>
       <div>
         <strong>Your privacy matters</strong>
-        <p>Check the KK Studio Privacy Policy to understand what account information and data may be collected and how it is handled.</p>
+        <p>Check the KK Studio AI Privacy Policy to understand what account information and data may be collected and how it is handled.</p>
       </div>
     </div>
 
@@ -280,7 +280,7 @@
       <div class="settings-icon">🎨</div>
       <div>
         <strong>Website experience</strong>
-        <p>KK Studio provides a dark creative workspace designed for convenient use across mobile and desktop screens.</p>
+        <p>KK Studio AI provides a dark creative workspace designed for convenient use across mobile and desktop screens.</p>
       </div>
     </div>
 
@@ -292,7 +292,7 @@
       </div>
     </div>
 
-    <a class="settings-button" href="/">Explore KK Studio</a>
+    <a class="settings-button" href="/">Explore KK Studio AI</a>
   </section>
 
   <!-- ACCOUNT DELETION: KEEP THIS SECTION AT THE BOTTOM -->
@@ -301,7 +301,7 @@
     <h2>Delete Account</h2>
 
     <p>
-      This permanently deletes your KK Studio account and account data stored in this database. This action cannot be undone. Some records may need to be retained where legally required.
+      This permanently deletes your KK Studio AI account and account data stored in this database. This action cannot be undone. Some records may need to be retained where legally required.
     </p>
 
     <label class="label" for="confirmText">
@@ -328,7 +328,7 @@
   </section>
 
   <div class="settings-footer">
-    KK Studio · Account Management<br>
+    KK Studio AI · Account Management<br>
     Manage your account carefully and keep your login details private.
   </div>
 
@@ -349,16 +349,16 @@ document.addEventListener("kk-account-loaded",event=>{
     const initial=email.charAt(0).toUpperCase();
 
     document.querySelector("#settingsAvatar").textContent=initial;
-    document.querySelector("#settingsName").textContent="KK Studio Member";
+    document.querySelector("#settingsName").textContent="KK Studio AI Member";
     document.querySelector("#settingsEmail").textContent=email;
     document.querySelector("#settingsStatus").textContent="● ACTIVE ACCOUNT";
 
-    document.querySelector("#detailName").textContent="KK Studio Member";
+    document.querySelector("#detailName").textContent="KK Studio AI Member";
     document.querySelector("#detailEmail").textContent=email;
     document.querySelector("#detailStatus").textContent="Logged in";
 
     document.querySelector("#securityMessage").textContent=
-      "You are currently signed in to KK Studio.";
+      "You are currently signed in to KK Studio AI.";
 
     document.querySelector("#deleteSection").hidden=false;
     document.querySelector("#guestNotice").hidden=true;
