@@ -3,6 +3,7 @@ const PASSWORD_ITERATIONS = 100000;
 
 const OLD_WORKER_HOST = "kk-studioai.toolsandupgrade.workers.dev";
 const NEW_DOMAIN = "https://kkstudioai.com";
+const TRACKED_DOMAIN = "kkstudioai.com";
 
 const TOOL_IDS = [
   "photo-enhancer", "video-enhancer", "audio-enhancer",
@@ -155,19 +156,40 @@ async function logAdmin(env, action, details = "") {
   }
 }
 
-/* ANALYTICS TABLE INITIALIZATION */
+/* =========================================
+   KK STUDIO AI - .COM ANALYTICS
+   ========================================= */
+
 let analyticsTableReady = null;
 
 async function ensureAnalyticsTable(env) {
   if (!analyticsTableReady) {
-    analyticsTableReady = env.DB.prepare(`
-      CREATE TABLE IF NOT EXISTS analytics_events (
-        id TEXT PRIMARY KEY,
-        visitor_id TEXT NOT NULL,
-        path TEXT NOT NULL,
-        created_at INTEGER NOT NULL
-      )
-    `).run().catch(error => {
+    analyticsTableReady = (async () => {
+      await env.DB.prepare(`
+        CREATE TABLE IF NOT EXISTS analytics_events_v2 (
+          id TEXT PRIMARY KEY,
+          visitor_id TEXT NOT NULL,
+          hostname TEXT NOT NULL,
+          path TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        )
+      `).run();
+
+      await env.DB.prepare(`
+        CREATE INDEX IF NOT EXISTS idx_analytics_v2_time
+        ON analytics_events_v2(created_at)
+      `).run();
+
+      await env.DB.prepare(`
+        CREATE INDEX IF NOT EXISTS idx_analytics_v2_visitor_time
+        ON analytics_events_v2(visitor_id, created_at)
+      `).run();
+
+      await env.DB.prepare(`
+        CREATE INDEX IF NOT EXISTS idx_analytics_v2_path_time
+        ON analytics_events_v2(path, created_at)
+      `).run();
+    })().catch(error => {
       analyticsTableReady = null;
       throw error;
     });
@@ -176,20 +198,22 @@ async function ensureAnalyticsTable(env) {
   await analyticsTableReady;
 }
 
-/* PUBLIC PAGE VIEW TRACKING */
+function cleanAnalyticsPath(path) {
+  const safe = String(path || "/").split("?")[0].split("#")[0];
+  return safe.slice(0, 250) || "/";
+}
+
 async function trackPageView(request, env, response, path) {
+  const url = new URL(request.url);
   const contentType = response.headers.get("Content-Type") || "";
 
-  const excludedPaths = [
-    "/admin.html",
-    "/auth.html"
-  ];
-
   if (
+    url.hostname.toLowerCase() !== TRACKED_DOMAIN ||
     request.method !== "GET" ||
     !env.DB ||
     !(path === "/" || path.toLowerCase().endsWith(".html")) ||
-    excludedPaths.includes(path.toLowerCase()) ||
+    path.toLowerCase() === "/admin.html" ||
+    path.toLowerCase() === "/auth.html" ||
     path.startsWith("/api/") ||
     !response.ok ||
     !contentType.toLowerCase().includes("text/html")
@@ -200,18 +224,19 @@ async function trackPageView(request, env, response, path) {
   try {
     await ensureAnalyticsTable(env);
 
-    const existingVisitor = getCookie(request, "kk_visitor");
+    const existingVisitor = getCookie(request, "kk_com_visitor");
     const visitorId = existingVisitor || random(16);
     const now = Math.floor(Date.now() / 1000);
 
     await env.DB.prepare(`
-      INSERT INTO analytics_events
-      (id, visitor_id, path, created_at)
-      VALUES (?, ?, ?, ?)
+      INSERT INTO analytics_events_v2
+      (id, visitor_id, hostname, path, created_at)
+      VALUES (?, ?, ?, ?, ?)
     `).bind(
       random(16),
       visitorId,
-      path,
+      TRACKED_DOMAIN,
+      cleanAnalyticsPath(path),
       now
     ).run();
 
@@ -220,7 +245,7 @@ async function trackPageView(request, env, response, path) {
     const headers = new Headers(response.headers);
     headers.append(
       "Set-Cookie",
-      cookie("kk_visitor", visitorId, 31536000)
+      cookie("kk_com_visitor", visitorId, 31536000)
     );
 
     return new Response(response.body, {
@@ -233,6 +258,11 @@ async function trackPageView(request, env, response, path) {
     return response;
   }
 }
+
+/* =========================================
+   ADMIN API - PART 2 CONTINUES BELOW
+   ========================================= */
+1
 async function adminRoute(request, env, path, method) {
   if (!path.startsWith("/api/admin/")) return null;
 
@@ -251,10 +281,6 @@ async function adminRoute(request, env, path, method) {
 
   if (path === "/api/admin/stats" && method === "GET") {
     const now = Math.floor(Date.now() / 1000);
-    const day = now - 86400;
-    const week = now - 604800;
-
-    await ensureAnalyticsTable(env);
 
     const users = await env.DB.prepare(
       "SELECT COUNT(*) AS total FROM users"
@@ -280,47 +306,90 @@ async function adminRoute(request, env, path, method) {
       "SELECT COUNT(*) AS total FROM admin_logs"
     ).first();
 
-    const visitors24h = await env.DB.prepare(`
-      SELECT COUNT(DISTINCT visitor_id) AS total
-      FROM analytics_events WHERE created_at >= ?
-    `).bind(day).first();
-
-    const pageViews24h = await env.DB.prepare(`
-      SELECT COUNT(*) AS total
-      FROM analytics_events WHERE created_at >= ?
-    `).bind(day).first();
-
-    const visitors7d = await env.DB.prepare(`
-      SELECT COUNT(DISTINCT visitor_id) AS total
-      FROM analytics_events WHERE created_at >= ?
-    `).bind(week).first();
-
-    const pageViews7d = await env.DB.prepare(`
-      SELECT COUNT(*) AS total
-      FROM analytics_events WHERE created_at >= ?
-    `).bind(week).first();
-
-    const topPages = await env.DB.prepare(`
-      SELECT path, COUNT(*) AS views
-      FROM analytics_events
-      WHERE created_at >= ?
-      GROUP BY path
-      ORDER BY views DESC
-      LIMIT 10
-    `).bind(week).all();
-
     return json({
       users: users?.total || 0,
       feedback: feedback?.total || 0,
       activeSessions: sessions?.total || 0,
       tools: tools?.total || 0,
       announcements: announcements?.total || 0,
-      activities: logs?.total || 0,
-      visitors24h: visitors24h?.total || 0,
-      pageViews24h: pageViews24h?.total || 0,
-      visitors7d: visitors7d?.total || 0,
-      pageViews7d: pageViews7d?.total || 0,
-      topPages: topPages?.results || []
+      activities: logs?.total || 0
+    });
+  }
+
+  /* .COM TRAFFIC ANALYTICS */
+  if (path === "/api/admin/traffic" && method === "GET") {
+    await ensureAnalyticsTable(env);
+
+    const now = Math.floor(Date.now() / 1000);
+    const todayStart = Math.floor((now + 19800) / 86400) * 86400 - 19800;
+    const day7 = now - 7 * 86400;
+    const day30 = now - 30 * 86400;
+    const liveStart = now - 300;
+
+    const query = async (sql, ...values) =>
+      env.DB.prepare(sql).bind(...values).first();
+
+    const [todayVisitors, todayViews, weekVisitors, weekViews,
+      monthVisitors, monthViews, allVisitors, allViews,
+      liveVisitors, liveViews] = await Promise.all([
+      query(`SELECT COUNT(DISTINCT visitor_id) AS total FROM analytics_events_v2 WHERE hostname = ? AND created_at >= ?`, TRACKED_DOMAIN, todayStart),
+      query(`SELECT COUNT(*) AS total FROM analytics_events_v2 WHERE hostname = ? AND created_at >= ?`, TRACKED_DOMAIN, todayStart),
+      query(`SELECT COUNT(DISTINCT visitor_id) AS total FROM analytics_events_v2 WHERE hostname = ? AND created_at >= ?`, TRACKED_DOMAIN, day7),
+      query(`SELECT COUNT(*) AS total FROM analytics_events_v2 WHERE hostname = ? AND created_at >= ?`, TRACKED_DOMAIN, day7),
+      query(`SELECT COUNT(DISTINCT visitor_id) AS total FROM analytics_events_v2 WHERE hostname = ? AND created_at >= ?`, TRACKED_DOMAIN, day30),
+      query(`SELECT COUNT(*) AS total FROM analytics_events_v2 WHERE hostname = ? AND created_at >= ?`, TRACKED_DOMAIN, day30),
+      query(`SELECT COUNT(DISTINCT visitor_id) AS total FROM analytics_events_v2 WHERE hostname = ?`, TRACKED_DOMAIN),
+      query(`SELECT COUNT(*) AS total FROM analytics_events_v2 WHERE hostname = ?`, TRACKED_DOMAIN),
+      query(`SELECT COUNT(DISTINCT visitor_id) AS total FROM analytics_events_v2 WHERE hostname = ? AND created_at >= ?`, TRACKED_DOMAIN, liveStart),
+      query(`SELECT COUNT(*) AS total FROM analytics_events_v2 WHERE hostname = ? AND created_at >= ?`, TRACKED_DOMAIN, liveStart)
+    ]);
+
+    const topPages = await env.DB.prepare(`
+      SELECT path, COUNT(*) AS views
+      FROM analytics_events_v2
+      WHERE hostname = ? AND created_at >= ?
+      GROUP BY path
+      ORDER BY views DESC
+      LIMIT 15
+    `).bind(TRACKED_DOMAIN, day30).all();
+
+    const daily = await env.DB.prepare(`
+      SELECT
+        date(created_at + 19800, 'unixepoch') AS day,
+        COUNT(*) AS views,
+        COUNT(DISTINCT visitor_id) AS visitors
+      FROM analytics_events_v2
+      WHERE hostname = ? AND created_at >= ?
+      GROUP BY day
+      ORDER BY day ASC
+    `).bind(TRACKED_DOMAIN, day30).all();
+
+    return json({
+      domain: TRACKED_DOMAIN,
+      updatedAt: now,
+      liveWindowMinutes: 5,
+      today: {
+        visitors: todayVisitors?.total || 0,
+        pageViews: todayViews?.total || 0
+      },
+      last7Days: {
+        visitors: weekVisitors?.total || 0,
+        pageViews: weekViews?.total || 0
+      },
+      last30Days: {
+        visitors: monthVisitors?.total || 0,
+        pageViews: monthViews?.total || 0
+      },
+      allTime: {
+        visitors: allVisitors?.total || 0,
+        pageViews: allViews?.total || 0
+      },
+      live: {
+        visitors: liveVisitors?.total || 0,
+        pageViews: liveViews?.total || 0
+      },
+      topPages: topPages.results || [],
+      daily: daily.results || []
     });
   }
 
@@ -772,8 +841,9 @@ export default {
     try {
       const url = new URL(request.url);
 
-      // Redirect only the old workers.dev hostname.
-      if (url.hostname === OLD_WORKER_HOST) {
+      // Old workers.dev URL redirects to the .com domain.
+      // Redirect requests are not counted as .com page views.
+      if (url.hostname.toLowerCase() === OLD_WORKER_HOST) {
         const destination = new URL(NEW_DOMAIN);
         destination.pathname = url.pathname;
         destination.search = url.search;
@@ -806,3 +876,4 @@ export default {
     }
   }
 };
+    
