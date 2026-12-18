@@ -3,26 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KK Studio | Admin Panel</title>
+<meta name="theme-color" content="#090914">
+<title>KK Studio AI – Advanced Admin Dashboard</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090914;color:#f4f0ff;font-family:Arial,sans-serif}
 header{padding:18px;background:#111125;border-bottom:1px solid #30234d;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 h1{font-size:22px;margin:0;color:#c6a3ff}
-h2{font-size:19px}
+h2{font-size:19px;margin-top:8px}
+h3{font-size:16px;color:#d9c8ff}
 button{border:0;border-radius:9px;padding:10px 14px;background:#8b45ed;color:white;font-weight:bold;cursor:pointer;margin:4px 3px 4px 0}
 button:hover{background:#a46aff}
 button:disabled{opacity:.5;cursor:not-allowed}
 button.danger{background:#a83252}
 button.secondary{background:#39304f}
-input,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #493568;background:#0d0c19;color:white;margin:8px 0 14px;font:inherit}
+input,textarea,select{width:100%;padding:12px;border-radius:9px;border:1px solid #493568;background:#0d0c19;color:white;margin:8px 0 14px;font:inherit}
 textarea{min-height:100px;resize:vertical}
-main{max-width:1150px;margin:auto;padding:18px}
+main{max-width:1250px;margin:auto;padding:18px}
 .muted{color:#aaa4bc;font-size:13px}
 .status{padding:12px;background:#201b34;border-radius:9px;margin:12px 0;color:#d9c8ff;overflow-wrap:anywhere}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0}
+.cards,.analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0}
 .card,.panel{background:#151426;border:1px solid #30234d;border-radius:14px;padding:17px;margin-bottom:16px}
-.card span{color:#aaa4bc;font-size:13px}
+.card span,.analytics-card span{color:#aaa4bc;font-size:13px}
 .card strong{display:block;font-size:27px;margin-top:9px;color:#c6a3ff}
 .tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}
 .tabs button{background:#28213d}
@@ -36,19 +38,27 @@ main{max-width:1150px;margin:auto;padding:18px}
 .tool-controls label{font-size:13px;color:#d5c9ec}
 .tool-controls input{width:auto;margin:0 5px 0 0}
 .pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#29213e;color:#d8c5ff;font-size:12px}
-small{color:#aaa4bc}
-.analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:15px 0}
 .analytics-card{background:#100f20;border:1px solid #493568;border-radius:12px;padding:15px}
-.analytics-card span{display:block;color:#aaa4bc;font-size:13px}
 .analytics-card strong{display:block;color:#c6a3ff;font-size:25px;margin-top:9px}
-@media(max-width:500px){main{padding:12px}header{padding:15px}.card,.panel{padding:13px}}
+.report-table{width:100%;border-collapse:collapse;font-size:13px}
+.report-table th,.report-table td{text-align:left;padding:11px;border-bottom:1px solid #30234d;overflow-wrap:anywhere}
+.report-table th{color:#c6a3ff}
+.table-wrap{overflow-x:auto}
+.filter-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#48d597;margin-right:7px}
+@media(max-width:500px){
+ main{padding:12px}
+ header{padding:15px}
+ .card,.panel{padding:13px}
+ .report-table{min-width:550px}
+}
 </style>
 </head>
 <body>
 
 <header>
   <div>
-    <h1>KK | Studio Admin</h1>
+    <h1>KK Studio AI – Admin</h1>
     <div class="muted" id="adminEmail">Checking admin...</div>
   </div>
   <button id="logout">Logout</button>
@@ -68,6 +78,7 @@ small{color:#aaa4bc}
 
   <div class="tabs">
     <button class="active" data-tab="dashboard">Dashboard</button>
+    <button data-tab="traffic">Website Traffic</button>
     <button data-tab="users">Users</button>
     <button data-tab="feedback">Feedback</button>
     <button data-tab="tools">Tools</button>
@@ -77,37 +88,71 @@ small{color:#aaa4bc}
   </div>
 
   <section id="dashboard" class="panel">
-    <h2>Dashboard</h2>
-    <p>Welcome to KK Studio Admin Panel.</p>
-    <p class="muted">Manage users, feedback, tools, announcements and website notice.</p>
+    <h2>Dashboard Overview</h2>
+    <p>Welcome to KK Studio AI Advanced Admin Dashboard.</p>
+    <p class="muted">Manage your website, registered users, feedback, tools, announcements and traffic.</p>
     <button id="refresh">Refresh All Data</button>
 
-    <h2>Website Analytics</h2>
-    <p class="muted">Anonymous page visit statistics. Admin page visits are excluded.</p>
-
+    <h2>Website Traffic Summary</h2>
     <div class="analytics-grid">
-      <div class="analytics-card">
-        <span>Visitors — 24 Hours</span>
-        <strong id="visitors24h">—</strong>
+      <div class="analytics-card"><span>Unique Visitors — 24 Hours</span><strong id="visitors24h">—</strong></div>
+      <div class="analytics-card"><span>Page Views — 24 Hours</span><strong id="pageViews24h">—</strong></div>
+      <div class="analytics-card"><span>Unique Visitors — 7 Days</span><strong id="visitors7d">—</strong></div>
+      <div class="analytics-card"><span>Page Views — 7 Days</span><strong id="pageViews7d">—</strong></div>
+      <div class="analytics-card"><span>Unique Visitors — 30 Days</span><strong id="visitors30d">—</strong></div>
+      <div class="analytics-card"><span>All-time Page Views</span><strong id="allViews">—</strong></div>
+    </div>
+
+    <h3>Most Visited Pages</h3>
+    <div id="topPages">Loading...</div>
+    <button class="secondary" id="openTraffic">View Detailed Traffic</button>
+  </section>
+
+  <section id="traffic" class="panel hidden">
+    <h2>Website Traffic Analytics</h2>
+    <p class="muted"><span class="live-dot"></span>Traffic data from the connected Worker. Statistics begin after tracking is deployed.</p>
+
+    <div class="filter-row">
+      <div>
+        <label for="trafficPeriod">Date range</label>
+        <select id="trafficPeriod">
+          <option value="1">Today / 24 Hours</option>
+          <option value="7" selected>Last 7 Days</option>
+          <option value="30">Last 30 Days</option>
+          <option value="all">All Time</option>
+        </select>
       </div>
-      <div class="analytics-card">
-        <span>Page Views — 24 Hours</span>
-        <strong id="pageViews24h">—</strong>
-      </div>
-      <div class="analytics-card">
-        <span>Visitors — 7 Days</span>
-        <strong id="visitors7d">—</strong>
-      </div>
-      <div class="analytics-card">
-        <span>Page Views — 7 Days</span>
-        <strong id="pageViews7d">—</strong>
+      <div>
+        <label for="trafficDomain">Website domain</label>
+        <select id="trafficDomain">
+          <option value="all">All tracked domains</option>
+          <option value="kkstudioai.com">kkstudioai.com</option>
+          <option value="kk-studioai.toolsandupgrade.workers.dev">Worker URL</option>
+          <option value="hyezkamal.github.io">Old website</option>
+        </select>
       </div>
     </div>
 
-    <h2>Most Visited Pages — Last 7 Days</h2>
-    <div id="topPages">Loading analytics...</div>
+    <button id="loadTraffic">Apply Filters</button>
+    <button class="secondary" id="refreshTraffic">Refresh Traffic</button>
+    <button class="secondary" id="exportTraffic">Export Traffic CSV</button>
 
-    <p class="muted">CSV exports are available in the Users and Feedback tabs.</p>
+    <div class="analytics-grid">
+      <div class="analytics-card"><span>Unique Visitors</span><strong id="trafficVisitors">—</strong></div>
+      <div class="analytics-card"><span>Page Views</span><strong id="trafficViews">—</strong></div>
+      <div class="analytics-card"><span>Redirect Requests</span><strong id="trafficRedirects">—</strong></div>
+      <div class="analytics-card"><span>Last Recorded Visit</span><strong id="trafficLatest" style="font-size:14px">—</strong></div>
+    </div>
+
+    <h3>Domain-wise Traffic</h3>
+    <div id="domainTraffic" class="table-wrap">Loading domain statistics...</div>
+
+    <h3>Most Visited Pages</h3>
+    <div id="trafficPages" class="table-wrap">Loading page reports...</div>
+
+    <h3>Recent Visitor Records</h3>
+    <p class="muted">Anonymous visitor IDs and visit times. No raw IP addresses are displayed.</p>
+    <div id="visitorRecords" class="table-wrap">Loading visitor records...</div>
   </section>
 
   <section id="users" class="panel hidden">
@@ -162,6 +207,7 @@ let feedbackData = [];
 let toolsData = [];
 let announcementsData = [];
 let logsData = [];
+let trafficData = [];
 
 async function api(path, options = {}) {
   const response = await fetch(path, {
@@ -208,16 +254,10 @@ function element(tag, className, text) {
 
 function csvDownload(filename, rows) {
   const csv = rows.map(row =>
-    row.map(value => {
-      const text = safeText(value).replace(/"/g, '""');
-      return `"${text}"`;
-    }).join(",")
+    row.map(value => `"${safeText(value).replace(/"/g, '""')}"`).join(",")
   ).join("\r\n");
 
-  const blob = new Blob(["\uFEFF" + csv], {
-    type: "text/csv;charset=utf-8"
-  });
-
+  const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8"});
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -241,33 +281,28 @@ async function loadDashboard() {
 
   $("adminEmail").textContent = "Admin: " + me.admin.email;
 
-  $("usersCount").textContent = stats.users;
-  $("feedbackCount").textContent = stats.feedback;
-  $("sessionsCount").textContent = stats.activeSessions;
-  $("toolsCount").textContent = stats.tools;
-  $("announcementsCount").textContent = stats.announcements;
-  $("activitiesCount").textContent = stats.activities;
+  $("usersCount").textContent = stats.users ?? 0;
+  $("feedbackCount").textContent = stats.feedback ?? 0;
+  $("sessionsCount").textContent = stats.activeSessions ?? 0;
+  $("toolsCount").textContent = stats.tools ?? 0;
+  $("announcementsCount").textContent = stats.announcements ?? 0;
+  $("activitiesCount").textContent = stats.activities ?? 0;
 
   $("visitors24h").textContent = stats.visitors24h ?? 0;
   $("pageViews24h").textContent = stats.pageViews24h ?? 0;
   $("visitors7d").textContent = stats.visitors7d ?? 0;
   $("pageViews7d").textContent = stats.pageViews7d ?? 0;
+  $("visitors30d").textContent = stats.visitors30d ?? 0;
+  $("allViews").textContent = stats.allViews ?? 0;
 
-  const topPages = $("topPages");
-  topPages.replaceChildren();
+  const top = $("topPages");
+  top.replaceChildren();
 
   (stats.topPages || []).forEach(page => {
-    const item = element(
-      "div",
-      "item",
-      page.path + " — " + page.views + " views"
-    );
-    topPages.append(item);
+    top.append(element("div","item",page.path + " — " + page.views + " views"));
   });
 
-  if (!stats.topPages?.length) {
-    topPages.textContent = "No page visits recorded yet.";
-  }
+  if (!stats.topPages?.length) top.textContent = "No page visits recorded yet.";
 
   usersData = users.users || [];
   feedbackData = feedback.feedback || [];
@@ -286,199 +321,300 @@ async function loadDashboard() {
   showStatus("Admin panel connected successfully.");
 }
 
-function renderUsers() {
-  const query = $("userSearch").value.toLowerCase();
+async function loadTraffic() {
+  const period = $("trafficPeriod").value;
+  const domain = $("trafficDomain").value;
+  const params = new URLSearchParams({period, domain});
+
+  const data = await api("/api/admin/traffic?" + params.toString());
+
+  trafficData = data.records || [];
+
+  $("trafficVisitors").textContent = data.uniqueVisitors ?? 0;
+  $("trafficViews").textContent = data.pageViews ?? 0;
+  $("trafficRedirects").textContent = data.redirects ?? 0;
+  $("trafficLatest").textContent = data.latestVisit ? dateText(data.latestVisit) : "No visits";
+
+  const domains = $("domainTraffic");
+  domains.replaceChildren();
+
+  const domainRows = data.domains || [];
+  if (!domainRows.length) {
+    domains.textContent = "No domain traffic recorded.";
+  } else {
+    const table = document.createElement("table");
+    table.className = "report-table";
+    table.innerHTML = "<thead><tr><th>Domain</th><th>Unique Visitors</th><th>Page Views</th><th>Redirects</th></tr></thead>";
+    const tbody = document.createElement("tbody");
+
+    domainRows.forEach(row => {
+      const tr = document.createElement("tr");
+      [row.domain,row.visitors,row.views,row.redirects].forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = safeText(value);
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+
+    table.append(tbody);
+    domains.append(table);
+  }
+
+  const pages = $("trafficPages");
+  pages.replaceChildren();
+
+  const pageRows = data.topPages || [];
+  if (!pageRows.length) {
+    pages.textContent = "No page views found.";
+  } else {
+    const table = document.createElement("table");
+    table.className = "report-table";
+    table.innerHTML = "<thead><tr><th>Domain</th><th>Page</th><th>Views</th></tr></thead>";
+    const tbody = document.createElement("tbody");
+
+    pageRows.forEach(row => {
+      const tr = document.createElement("tr");
+      [row.domain,row.path,row.views].forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = safeText(value);
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+
+    table.append(tbody);
+    pages.append(table);
+  }
+
+  const records = $("visitorRecords");
+  records.replaceChildren();
+
+  if (!trafficData.length) {
+    records.textContent = "No visitor records found.";
+  } else {
+    const table = document.createElement("table");
+    table.className = "report-table";
+    table.innerHTML = "<thead><tr><th>Domain</th><th>Page</th><th>Visitor ID</th><th>Visit Time</th></tr></thead>";
+    const tbody = document.createElement("tbody");
+
+    trafficData.forEach(record => {
+      const tr = document.createElement("tr");
+      [record.domain,record.path,record.visitor_id, dateText(record.created_at)].forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = safeText(value);
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+
+    table.append(tbody);
+    records.append(table);
+  }
+}
+  function renderUsers() {
+  const container = $("usersList");
+  container.replaceChildren();
+
+  const search = $("userSearch").value.toLowerCase();
   const filtered = usersData.filter(user =>
-    safeText(user.email).toLowerCase().includes(query)
+    safeText(user.email).toLowerCase().includes(search)
   );
 
-  const list = $("usersList");
-  list.replaceChildren();
-
   if (!filtered.length) {
-    list.textContent = "No users found.";
+    container.textContent = "No users found.";
     return;
   }
 
   filtered.forEach(user => {
     const item = element("div", "item");
-    item.append(
-      element("strong", "", user.email),
-      element("div", "muted", "Joined: " + dateText(user.created_at))
+    const email = element("strong", "", user.email || "Unknown email");
+    const details = element(
+      "p",
+      "muted",
+      "ID: " + safeText(user.id) +
+      " | Joined: " + dateText(user.created_at)
     );
 
-    const button = element("button", "danger", "Delete User");
-
-    button.addEventListener("click", async () => {
-      if (!confirm("Permanently delete this user account and its sessions?")) return;
+    const remove = element("button", "danger", "Delete User");
+    remove.addEventListener("click", async () => {
+      if (!confirm("Delete this user permanently?")) return;
 
       try {
-        await api("/api/admin/users/delete", {
-          method: "POST",
-          body: JSON.stringify({ id: user.id })
+        await api("/api/admin/users/" + encodeURIComponent(user.id), {
+          method: "DELETE"
         });
-        showStatus("User account deleted.");
         await loadDashboard();
+        showStatus("User deleted successfully.");
       } catch (error) {
         showStatus(error.message);
       }
     });
 
-    item.append(button);
-    list.append(item);
+    item.append(email, details, remove);
+    container.append(item);
   });
 }
 
 function renderFeedback() {
-  const query = $("feedbackSearch").value.toLowerCase();
+  const container = $("feedbackList");
+  container.replaceChildren();
+
+  const search = $("feedbackSearch").value.toLowerCase();
 
   const filtered = feedbackData.filter(item =>
-    (safeText(item.email) + " " + safeText(item.message))
-      .toLowerCase().includes(query)
+    (
+      safeText(item.email) + " " +
+      safeText(item.message) + " " +
+      safeText(item.subject)
+    ).toLowerCase().includes(search)
   );
 
-  const list = $("feedbackList");
-  list.replaceChildren();
-
   if (!filtered.length) {
-    list.textContent = "No feedback found.";
+    container.textContent = "No feedback messages found.";
     return;
   }
 
-  filtered.forEach(entry => {
+  filtered.forEach(feedback => {
     const item = element("div", "item");
-    item.append(
-      element("strong", "", "From: " + (entry.email || "Email not available")),
-      element("div", "muted", dateText(entry.created_at)),
-      element("p", "", entry.message)
+    const title = element(
+      "strong",
+      "",
+      feedback.subject || "Feedback message"
     );
-
-    if (entry.email) {
-      const reply = element("button", "", "Reply by Email");
-      reply.addEventListener("click", () => {
-        const subject = encodeURIComponent("KK Studio Feedback");
-        const body = encodeURIComponent(
-          "Hello,\n\nThank you for contacting KK Studio.\n\n"
-        );
-        location.href = `mailto:${encodeURIComponent(entry.email)}?subject=${subject}&body=${body}`;
-      });
-      item.append(reply);
-    }
+    const sender = element(
+      "div",
+      "muted",
+      "From: " + safeText(feedback.email || "Anonymous") +
+      " | " + dateText(feedback.created_at)
+    );
+    const message = element("p", "", feedback.message || "");
 
     const remove = element("button", "danger", "Delete Feedback");
     remove.addEventListener("click", async () => {
-      if (!confirm("Permanently delete this feedback?")) return;
+      if (!confirm("Delete this feedback message?")) return;
 
       try {
-        await api("/api/admin/feedback/delete", {
-          method: "POST",
-          body: JSON.stringify({ id: entry.id })
+        await api("/api/admin/feedback/" + encodeURIComponent(feedback.id), {
+          method: "DELETE"
         });
-        showStatus("Feedback deleted.");
         await loadDashboard();
+        showStatus("Feedback deleted successfully.");
       } catch (error) {
         showStatus(error.message);
       }
     });
 
-    item.append(remove);
-    list.append(item);
+    item.append(title, sender, message, remove);
+    container.append(item);
   });
 }
 
 function renderTools() {
-  const list = $("toolsList");
-  list.replaceChildren();
+  const container = $("toolsList");
+  container.replaceChildren();
 
   if (!toolsData.length) {
-    list.textContent = "No tools found.";
+    container.textContent = "No tools found.";
     return;
   }
 
   toolsData.forEach(tool => {
     const row = element("div", "tool-row");
     const info = element("div");
-    info.append(
-      element("strong", "", tool.name),
-      element("div", "muted", tool.id)
+    const name = element(
+      "strong",
+      "",
+      tool.name || tool.title || tool.id
     );
+    const id = element("div", "muted", safeText(tool.id));
 
     const controls = element("div", "tool-controls");
 
     const enabledLabel = element("label");
     const enabled = document.createElement("input");
     enabled.type = "checkbox";
-    enabled.checked = Number(tool.enabled) === 1;
+    enabled.checked = Boolean(tool.enabled);
     enabledLabel.append(enabled, document.createTextNode(" Enabled"));
 
     const maintenanceLabel = element("label");
     const maintenance = document.createElement("input");
     maintenance.type = "checkbox";
-    maintenance.checked = Number(tool.maintenance) === 1;
-    maintenanceLabel.append(maintenance, document.createTextNode(" Maintenance"));
+    maintenance.checked = Boolean(tool.maintenance);
+    maintenanceLabel.append(
+      maintenance,
+      document.createTextNode(" Maintenance")
+    );
 
     const save = element("button", "", "Save");
     save.addEventListener("click", async () => {
       try {
-        save.disabled = true;
-        await api("/api/admin/tools/update", {
-          method: "POST",
+        await api("/api/admin/tools/" + encodeURIComponent(tool.id), {
+          method: "PATCH",
           body: JSON.stringify({
-            id: tool.id,
             enabled: enabled.checked,
             maintenance: maintenance.checked
           })
         });
-        showStatus(tool.name + " settings saved.");
+
         await loadDashboard();
+        showStatus("Tool settings updated.");
       } catch (error) {
         showStatus(error.message);
-      } finally {
-        save.disabled = false;
       }
     });
 
+    info.append(name, id);
     controls.append(enabledLabel, maintenanceLabel, save);
     row.append(info, controls);
-    list.append(row);
+    container.append(row);
   });
 }
 
 function renderAnnouncements() {
-  const list = $("announcementsList");
-  list.replaceChildren();
+  const container = $("announcementsList");
+  container.replaceChildren();
 
   if (!announcementsData.length) {
-    list.textContent = "No announcements yet.";
+    container.textContent = "No announcements published.";
     return;
   }
 
-  announcementsData.forEach(entry => {
+  announcementsData.forEach(announcement => {
     const item = element("div", "item");
-    item.append(
-      element("strong", "", entry.title),
-      element("div", "muted", dateText(entry.created_at)),
-      element("p", "", entry.message),
-      element("span", "pill", Number(entry.active) ? "Active" : "Inactive")
+    const title = element(
+      "strong",
+      "",
+      announcement.title || "Announcement"
+    );
+    const message = element("p", "", announcement.message || "");
+    const status = element(
+      "span",
+      "pill",
+      announcement.active ? "Active" : "Inactive"
     );
 
     const toggle = element(
       "button",
       "secondary",
-      Number(entry.active) ? "Deactivate" : "Activate"
+      announcement.active ? "Deactivate" : "Activate"
     );
 
     toggle.addEventListener("click", async () => {
       try {
-        await api("/api/admin/announcements/toggle", {
-          method: "POST",
-          body: JSON.stringify({
-            id: entry.id,
-            active: !Number(entry.active)
-          })
-        });
-        showStatus("Announcement status updated.");
+        await api(
+          "/api/admin/announcements/" +
+          encodeURIComponent(announcement.id),
+          {
+            method: "PATCH",
+            body: JSON.stringify({
+              active: !announcement.active
+            })
+          }
+        );
+
         await loadDashboard();
+        showStatus("Announcement status updated.");
       } catch (error) {
         showStatus(error.message);
       }
@@ -489,74 +625,64 @@ function renderAnnouncements() {
       if (!confirm("Delete this announcement permanently?")) return;
 
       try {
-        await api("/api/admin/announcements/delete", {
-          method: "POST",
-          body: JSON.stringify({ id: entry.id })
-        });
-        showStatus("Announcement deleted.");
+        await api(
+          "/api/admin/announcements/" +
+          encodeURIComponent(announcement.id),
+          { method: "DELETE" }
+        );
+
         await loadDashboard();
+        showStatus("Announcement deleted.");
       } catch (error) {
         showStatus(error.message);
       }
     });
 
-    item.append(toggle, remove);
-    list.append(item);
+    item.append(title, message, status, toggle, remove);
+    container.append(item);
   });
 }
 
 function renderLogs() {
-  const list = $("logsList");
-  list.replaceChildren();
+  const container = $("logsList");
+  container.replaceChildren();
 
   if (!logsData.length) {
-    list.textContent = "No admin activities recorded yet.";
+    container.textContent = "No admin activity recorded.";
     return;
   }
 
   logsData.forEach(log => {
     const item = element("div", "item");
-    item.append(
-      element("strong", "", log.action),
-      element("div", "muted", dateText(log.created_at)),
-      element("p", "", log.details || "")
+    const action = element(
+      "strong",
+      "",
+      log.action || log.event || "Admin activity"
     );
-    list.append(item);
+
+    const details = element(
+      "p",
+      "muted",
+      safeText(log.details || log.description || "") +
+      " | " + dateText(log.created_at)
+    );
+
+    item.append(action, details);
+    container.append(item);
   });
 }
 
-document.querySelectorAll("[data-tab]").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll("[data-tab]").forEach(tab =>
-      tab.classList.remove("active")
-    );
-
-    button.classList.add("active");
-
-    ["dashboard","users","feedback","tools","announcements","activity","settings"]
-      .forEach(id => {
-        $(id).classList.toggle("hidden", id !== button.dataset.tab);
-      });
-  });
-});
-
-$("userSearch").addEventListener("input", renderUsers);
-$("feedbackSearch").addEventListener("input", renderFeedback);
-
-$("refresh").addEventListener("click", async () => {
-  try {
-    await loadDashboard();
-  } catch (error) {
-    showStatus(error.message);
-  }
-});
-
-$("createAnnouncement").addEventListener("click", async () => {
+async function createAnnouncement() {
   const title = $("announcementTitle").value.trim();
   const message = $("announcementMessage").value.trim();
 
+  if (!title || !message) {
+    showStatus("Enter both announcement title and message.");
+    return;
+  }
+
   try {
-    await api("/api/admin/announcements/create", {
+    await api("/api/admin/announcements", {
       method: "POST",
       body: JSON.stringify({ title, message })
     });
@@ -564,69 +690,149 @@ $("createAnnouncement").addEventListener("click", async () => {
     $("announcementTitle").value = "";
     $("announcementMessage").value = "";
 
-    showStatus("Announcement published.");
     await loadDashboard();
+    showStatus("Announcement published successfully.");
   } catch (error) {
     showStatus(error.message);
   }
-});
+}
 
-$("saveSettings").addEventListener("click", async () => {
+async function saveSettings() {
+  const site_notice = $("siteNotice").value.trim();
+
   try {
-    await api("/api/admin/settings/update", {
+    await api("/api/admin/settings", {
       method: "POST",
-      body: JSON.stringify({
-        site_notice: $("siteNotice").value
-      })
+      body: JSON.stringify({ site_notice })
     });
 
-    showStatus("Site notice saved successfully.");
-    await loadDashboard();
+    showStatus("Website settings saved successfully.");
   } catch (error) {
     showStatus(error.message);
   }
-});
+}
 
-$("exportUsers").addEventListener("click", () => {
+async function exportTraffic() {
+  try {
+    if (!trafficData.length) {
+      showStatus("No traffic records available to export.");
+      return;
+    }
+
+    csvDownload("kk-studio-traffic.csv", [
+      ["Domain", "Page", "Visitor ID", "Visit Time"],
+      ...trafficData.map(record => [
+        record.domain,
+        record.path,
+        record.visitor_id,
+        dateText(record.created_at)
+      ])
+    ]);
+
+    showStatus("Traffic CSV exported.");
+  } catch (error) {
+    showStatus(error.message);
+  }
+}
+
+function exportUsers() {
   csvDownload("kk-studio-users.csv", [
-    ["Email", "Created At"],
+    ["ID", "Email", "Created At"],
     ...usersData.map(user => [
+      user.id,
       user.email,
       dateText(user.created_at)
     ])
   ]);
-});
+}
 
-$("exportFeedback").addEventListener("click", () => {
+function exportFeedback() {
   csvDownload("kk-studio-feedback.csv", [
-    ["Email", "Message", "Created At"],
+    ["ID", "Email", "Subject", "Message", "Created At"],
     ...feedbackData.map(item => [
+      item.id,
       item.email,
+      item.subject,
       item.message,
       dateText(item.created_at)
     ])
   ]);
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll("main section[id]").forEach(section => {
+    section.classList.toggle("hidden", section.id !== tabName);
+  });
+
+  document.querySelectorAll(".tabs button").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.tab === tabName
+    );
+  });
+
+  if (tabName === "traffic") {
+    loadTraffic().catch(error => showStatus(error.message));
+  }
+}
+
+document.querySelectorAll(".tabs button").forEach(button => {
+  button.addEventListener("click", () => {
+    switchTab(button.dataset.tab);
+  });
 });
 
-$("logout").addEventListener("click", async () => {
+$("openTraffic").addEventListener("click", () => {
+  switchTab("traffic");
+});
+
+$("refresh").addEventListener("click", async () => {
   try {
-    await api("/api/logout", {
-      method: "POST",
-      body: "{}"
-    });
-    location.href = "auth.html";
+    showStatus("Refreshing dashboard...");
+    await loadDashboard();
   } catch (error) {
     showStatus(error.message);
   }
 });
 
-loadDashboard().catch(error => {
-  showStatus(error.message);
-
-  if (error.message.includes("log in") || error.message.includes("denied")) {
-    setTimeout(() => location.href = "auth.html", 1800);
-  }
+$("loadTraffic").addEventListener("click", () => {
+  loadTraffic().catch(error => showStatus(error.message));
 });
+
+$("refreshTraffic").addEventListener("click", () => {
+  loadTraffic().catch(error => showStatus(error.message));
+});
+
+$("exportTraffic").addEventListener("click", exportTraffic);
+$("exportUsers").addEventListener("click", exportUsers);
+$("exportFeedback").addEventListener("click", exportFeedback);
+
+$("userSearch").addEventListener("input", renderUsers);
+$("feedbackSearch").addEventListener("input", renderFeedback);
+
+$("createAnnouncement").addEventListener("click", createAnnouncement);
+$("saveSettings").addEventListener("click", saveSettings);
+
+$("logout").addEventListener("click", async () => {
+  try {
+    await api("/api/logout", { method: "POST" });
+  } catch (error) {
+    // Continue to the login page if the session has already expired.
+  }
+
+  location.href = "/auth.html";
+});
+
+async function startAdmin() {
+  try {
+    await loadDashboard();
+  } catch (error) {
+    showStatus(error.message);
+    $("adminEmail").textContent = "Admin authentication required";
+  }
+}
+
+startAdmin();
 </script>
 </body>
 </html>
