@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0818">
-<title>My Profile | KK Studio</title>
-<meta name="description" content="View your KK Studio account profile, account information and account management guidance.">
+<title>My Profile | KK Studio AI</title>
+<meta name="description" content="View your KK Studio AI account profile, account information and account management guidance.">
 <link rel="stylesheet" href="/assets/app.css">
 
 <style>
@@ -192,7 +192,7 @@ body{
 <body>
 
 <header class="topbar">
-  <a class="brand" href="/">KK <b>Studio</b></a>
+  <a class="brand" href="/">KK <b>Studio AI</b></a>
   <a href="/settings.html" class="text-link">Settings</a>
 </header>
 
@@ -200,13 +200,13 @@ body{
 
   <section class="profile-heading">
     <h1>Your <span class="gradient">Profile</span></h1>
-    <p>Welcome to your KK Studio account. Manage your account information and learn about your profile.</p>
+    <p>Welcome to your KK Studio AI account. Manage your account information and learn about your profile.</p>
   </section>
 
   <section class="profile-hero">
     <div class="profile-avatar" id="avatar">K</div>
     <div>
-      <h2 id="profileName">KK Studio Member</h2>
+      <h2 id="profileName">KK Studio AI Member</h2>
       <p id="profileEmail">Loading account information...</p>
       <span class="profile-tag" id="accountStatus">Checking account</span>
     </div>
@@ -214,11 +214,11 @@ body{
 
   <section class="profile-card">
     <h3>Account Overview</h3>
-    <p class="intro">Here is the basic information connected to your KK Studio account.</p>
+    <p class="intro">Here is the basic information connected to your KK Studio AI account.</p>
 
     <div class="info-row">
       <span>Account name</span>
-      <strong id="accountName">KK Studio Member</strong>
+      <strong id="accountName">KK Studio AI Member</strong>
     </div>
 
     <div class="info-row">
@@ -233,14 +233,14 @@ body{
 
     <div class="info-row">
       <span>Website</span>
-      <strong>KK Studio</strong>
+      <strong>KK Studio AI</strong>
     </div>
   </section>
 
   <section class="profile-card">
     <h3>About Your Profile</h3>
     <p class="intro">
-      Your profile is connected to your KK Studio account. It helps identify your account when you sign in.
+      Your profile is connected to your KK Studio AI account. It helps identify your account when you sign in.
     </p>
 
     <div class="feature-list">
@@ -265,15 +265,15 @@ body{
         <div class="feature-icon">⚙️</div>
         <div>
           <strong>Account Management</strong>
-          <p>Visit Settings to access the account options available on KK Studio.</p>
+          <p>Visit Settings to access the account options available on KK Studio AI.</p>
         </div>
       </div>
 
       <div class="feature-item">
         <div class="feature-icon">🛠️</div>
         <div>
-          <strong>Creative AI Tools</strong>
-          <p>Explore the available KK Studio tools for your creative and everyday tasks.</p>
+          <strong>Creative Tools</strong>
+          <p>Explore the available KK Studio AI tools for your creative and everyday tasks.</p>
         </div>
       </div>
 
@@ -291,7 +291,7 @@ body{
   <section class="profile-card delete-card">
     <h3>Delete Your Account</h3>
     <p class="intro">
-      If you no longer want to use your KK Studio account, you can find the account deletion option in Settings.
+      If you no longer want to use your KK Studio AI account, you can find the account deletion option in Settings.
     </p>
 
     <ol class="delete-steps">
@@ -310,8 +310,8 @@ body{
   </section>
 
   <div class="profile-footer">
-    KK Studio · Your creative space<br>
-    Thank you for being a part of KK Studio.
+    KK Studio AI · Your creative space<br>
+    Thank you for being a part of KK Studio AI.
   </div>
 
 </main>
@@ -331,9 +331,9 @@ fetch("/api/me",{credentials:"include"})
     const initial=email.charAt(0).toUpperCase();
 
     document.querySelector("#avatar").textContent=initial;
-    document.querySelector("#profileName").textContent="KK Studio Member";
+    document.querySelector("#profileName").textContent="KK Studio AI Member";
     document.querySelector("#profileEmail").textContent=email;
-    document.querySelector("#accountName").textContent="KK Studio Member";
+    document.querySelector("#accountName").textContent="KK Studio AI Member";
     document.querySelector("#accountEmail").textContent=email;
     document.querySelector("#accountStatus").textContent="Active Account";
     document.querySelector("#accountStatusText").textContent="Logged in";
