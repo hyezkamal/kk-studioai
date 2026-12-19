@@ -108,7 +108,7 @@ main{max-width:1250px;margin:auto;padding:18px}
 
   <section id="traffic" class="panel hidden">
     <h2>Website Traffic Analytics</h2>
-    <p class="muted"><span class="live-dot"></span>Worker URL counts redirect requests. .com counts actual website page visits.</p>
+    <p class="muted"><span class="live-dot"></span>.com counts actual page visits. Old Links count redirects from the old Worker URL and Pages.dev URL.</p>
 
     <div class="filter-row">
       <div>
@@ -123,8 +123,8 @@ main{max-width:1250px;margin:auto;padding:18px}
       <div>
         <label for="trafficDomain">Website</label>
         <select id="trafficDomain">
-          <option value="kk-studioai.toolsandupgrade.workers.dev">Worker URL</option>
           <option value="kkstudioai.com" selected>KK Studio AI (.com)</option>
+          <option value="old-links">Old Links (Worker URL + Pages.dev)</option>
         </select>
       </div>
     </div>
@@ -145,7 +145,7 @@ main{max-width:1250px;margin:auto;padding:18px}
     <h3>Most Visited Pages / Redirect Paths</h3>
     <div id="trafficPages" class="table-wrap">Loading...</div>
     <h3>Recent Visitor Records</h3>
-    <p class="muted">Anonymous visitor IDs and visit times. No raw IP addresses are displayed.</p>
+    <p class="muted">Anonymous visitor IDs and visit times. No raw IP addresses are stored or displayed.</p>
     <div id="visitorRecords" class="table-wrap">Loading...</div>
   </section>
 
@@ -202,6 +202,20 @@ let toolsData=[];
 let announcementsData=[];
 let logsData=[];
 let trafficData=[];
+
+const SITE_LABELS={
+  "kkstudioai.com":"KK Studio AI (.com)",
+  "kk-studioai.toolsandupgrade.workers.dev":"Old Worker URL",
+  "kk-studioai.pages.dev":"Old Pages.dev URL"
+};
+
+function siteLabel(host){
+  return SITE_LABELS[host]||safeText(host);
+}
+
+function typeLabel(type){
+  return type==="redirect"?"Redirect":"Page view";
+}
 
 async function api(path,options={}){
   const response=await fetch(path,{
@@ -311,7 +325,7 @@ async function loadDashboard(){
   showStatus("Admin panel connected successfully.");
 }
 
-async function loadTraffic(){
+ async function loadTraffic(){
   const period=$("trafficPeriod").value;
   const domain=$("trafficDomain").value;
   const params=new URLSearchParams({period,domain});
@@ -329,7 +343,7 @@ async function loadTraffic(){
   report.replaceChildren();
 
   const selectedName=domain==="kkstudioai.com"?
-    "KK Studio AI (.com)":"Worker URL";
+    "KK Studio AI (.com)":"Old Links (Worker URL + Pages.dev)";
 
   const summary=document.createElement("table");
   summary.className="report-table";
@@ -362,13 +376,14 @@ async function loadTraffic(){
   }else{
     const table=document.createElement("table");
     table.className="report-table";
-    table.innerHTML="<thead><tr><th>Website</th><th>Page / Path</th><th>Count</th></tr></thead>";
+    table.innerHTML="<thead><tr><th>Website</th><th>Type</th><th>Page / Path</th><th>Count</th></tr></thead>";
     const tbody=document.createElement("tbody");
 
     pageRows.forEach(row=>{
       const tr=document.createElement("tr");
       [
-        row.domain=== "kkstudioai.com"?"KK Studio AI (.com)":"Worker URL",
+        siteLabel(row.domain),
+        typeLabel(row.event_type),
         row.path,
         row.views
       ].forEach(value=>{
@@ -391,15 +406,16 @@ async function loadTraffic(){
   }else{
     const table=document.createElement("table");
     table.className="report-table";
-    table.innerHTML="<thead><tr><th>Website</th><th>Page / Path</th><th>Visitor ID</th><th>Visit Time</th></tr></thead>";
+    table.innerHTML="<thead><tr><th>Website</th><th>Type</th><th>Page / Path</th><th>Visitor ID</th><th>Visit Time</th></tr></thead>";
     const tbody=document.createElement("tbody");
 
     trafficData.forEach(record=>{
       const tr=document.createElement("tr");
       [
-        record.domain==="kkstudioai.com"?"KK Studio AI (.com)":"Worker URL",
+        siteLabel(record.domain),
+        typeLabel(record.event_type),
         record.path,
-        record.visitor_id,
+        safeText(record.visitor_id).slice(0,10),
         dateText(record.created_at)
       ].forEach(value=>{
         const td=document.createElement("td");
@@ -413,7 +429,8 @@ async function loadTraffic(){
     records.append(table);
   }
 }
- function renderUsers(){
+
+function renderUsers(){
   const container=$("usersList");
   container.replaceChildren();
 
@@ -684,9 +701,10 @@ function exportTraffic(){
   }
 
   csvDownload("kk-studio-traffic.csv",[
-    ["Website","Page / Path","Visitor ID","Visit Time"],
+    ["Website","Type","Page / Path","Visitor ID","Visit Time"],
     ...trafficData.map(record=>[
-      record.domain,
+      siteLabel(record.domain),
+      typeLabel(record.event_type),
       record.path,
       record.visitor_id,
       dateText(record.created_at)
