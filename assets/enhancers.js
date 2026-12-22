@@ -258,7 +258,8 @@ $("photoSave").addEventListener("click",()=>{
 });
 
 }
-  /* ===== VIDEO ENHANCER ===== */
+
+/* ===== VIDEO ENHANCER ===== */
 const videoFile = $("videoFile");
 
 if (videoFile) {
@@ -358,7 +359,8 @@ if (painter){
 function loop(){
   if (!busy && painter && video.readyState >= 2 && video.videoWidth){
     try {
-      painter(video, video.videoWidth, video.videoHeight);
+      const k = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight));
+      painter(video, Math.round(video.videoWidth * k), Math.round(video.videoHeight * k));
       canvas.hidden = false;
     } catch (err) {
       console.error(err);
@@ -424,6 +426,18 @@ exportButton.onclick = async () => {
   video.pause();
   status.textContent = "Starting...";
 
+  const srcW = video.videoWidth, srcH = video.videoHeight;
+  video.removeAttribute("src");
+  video.onerror = video.onloadeddata = null;
+  video.load();
+
+  // If the page crashed last time, use a lighter size
+  let crashed = false;
+  try {
+    crashed = localStorage.getItem("kkExport") === "1";
+    localStorage.setItem("kkExport", "1");
+  } catch (e) {}
+
   try {
     let MB;
     try {
@@ -433,12 +447,12 @@ exportButton.onclick = async () => {
     }
 
     // Try best quality first, then safer options
-    const tries = [
-      { side: 0,    codec: "avc", Format: MB.Mp4OutputFormat,  type: "mp4" },
+    const all = [
       { side: 1920, codec: "avc", Format: MB.Mp4OutputFormat,  type: "mp4" },
       { side: 1280, codec: "avc", Format: MB.Mp4OutputFormat,  type: "mp4" },
-      { side: 1280, codec: "vp8", Format: MB.WebMOutputFormat, type: "webm" }
+      { side: 960,  codec: "vp8", Format: MB.WebMOutputFormat, type: "webm" }
     ];
+    const tries = crashed ? all.slice(1) : all;
 
     let blob = null, ext = "", problem = "Unknown error";
 
@@ -453,10 +467,10 @@ exportButton.onclick = async () => {
         const frame = document.createElement("canvas");
         const fctx = frame.getContext("2d");
 
-        const big = Math.max(video.videoWidth, video.videoHeight);
-        const k = t.side && big > t.side ? t.side / big : 1;
+        const big = Math.max(srcW, srcH);
+        const k = big > t.side ? t.side / big : 1;
         const even = n => Math.round(n * k / 2) * 2;
-        const pixels = even(video.videoWidth) * even(video.videoHeight);
+        const pixels = even(srcW) * even(srcH);
 
         const options = {
           codec: t.codec,
@@ -465,6 +479,10 @@ exportButton.onclick = async () => {
           allowTransformationMetadata: false,
           process: sample => {
             const w = sample.displayWidth, h = sample.displayHeight;
+            if (!sample.rotation){
+              painter(sample.toCanvasImageSource(), w, h); // no extra copy
+              return canvas;
+            }
             if (frame.width !== w || frame.height !== h){
               frame.width = w;
               frame.height = h;
@@ -474,7 +492,7 @@ exportButton.onclick = async () => {
             return canvas;
           }
         };
-        if (k < 1) options.width = even(video.videoWidth);
+        if (k < 1) options.width = even(srcW);
 
         const conversion = await MB.Conversion.init({ input, output, video: options });
         const dropped = conversion.discardedTracks
@@ -511,6 +529,9 @@ exportButton.onclick = async () => {
     console.error(err);
     status.textContent = "Export failed: " + err.message;
   }
+  try { localStorage.removeItem("kkExport"); } catch (e) {}
+  video.onloadeddata = null;
+  video.src = videoURL;
   busy = false;
   exportButton.disabled = videoFile.disabled = false;
 };
