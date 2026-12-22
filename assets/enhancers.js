@@ -301,9 +301,15 @@ void main(){
 precision mediump float;
 varying vec2 uv;
 uniform sampler2D tex;
-uniform float b, c, s, w, h, d;
+uniform float b, c, s, w, h, d, k;
+uniform vec2 px;
 void main(){
-  vec3 col = texture2D(tex, uv).rgb * b;
+  vec3 src = texture2D(tex, uv).rgb;
+  vec3 near = (texture2D(tex, uv + vec2(px.x, 0.0)).rgb +
+               texture2D(tex, uv - vec2(px.x, 0.0)).rgb +
+               texture2D(tex, uv + vec2(0.0, px.y)).rgb +
+               texture2D(tex, uv - vec2(0.0, px.y)).rgb) * 0.25;
+  vec3 col = clamp(src + (src - near) * k, 0.0, 1.0) * b;
   col = (col - 0.5) * c + 0.5;
   float g = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(g), col, s);
@@ -331,7 +337,12 @@ void main(){
   const uniforms = ["b","c","s","w","h","d"]
     .map(n => gl.getUniformLocation(program, n));
 
+  const sharp = gl.getUniformLocation(program, "k");
+  const pixel = gl.getUniformLocation(program, "px");
+
   return (source, w, h) => {
+    gl.uniform1f(sharp, before && !busy ? 0 : 0.45);
+    gl.uniform2f(pixel, 1 / w, 1 / h);
     if (canvas.width !== w || canvas.height !== h){
       canvas.width = w;
       canvas.height = h;
@@ -456,7 +467,19 @@ exportButton.onclick = async () => {
 
     let blob = null, ext = "", problem = "Unknown error";
 
-    for (const t of tries){
+    let fps = 0;
+    try {
+      const probe = new MB.Input({
+        source: new MB.BlobSource(file), formats: MB.ALL_FORMATS
+      });
+      const track = await probe.getPrimaryVideoTrack();
+      fps = (await track.computePacketStats(60)).averagePacketRate;
+    } catch (e) { console.warn(e); }
+
+    // First try the phone's fast hardware encoder, then normal mode
+    const plan = [{ ...tries[0], hw: true }, ...tries];
+
+    for (const t of plan){
       try {
         const input = new MB.Input({
           source: new MB.BlobSource(file), formats: MB.ALL_FORMATS
@@ -474,8 +497,9 @@ exportButton.onclick = async () => {
 
         const options = {
           codec: t.codec,
-          bitrate: Math.round(Math.min(20000000, Math.max(2500000, pixels * 6))),
+          bitrate: Math.round(Math.min(24000000, Math.max(5000000, pixels * 8))),
           forceTranscode: true,
+          hardwareAcceleration: t.hw ? "prefer-hardware" : "no-preference",
           allowTransformationMetadata: false,
           process: sample => {
             const w = sample.displayWidth, h = sample.displayHeight;
@@ -492,6 +516,7 @@ exportButton.onclick = async () => {
             return canvas;
           }
         };
+        if (fps > 31) options.frameRate = 30;
         if (k < 1) options.width = even(srcW);
 
         const conversion = await MB.Conversion.init({ input, output, video: options });
