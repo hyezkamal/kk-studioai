@@ -258,8 +258,7 @@ $("photoSave").addEventListener("click",()=>{
 });
 
 }
-
-/* ===== VIDEO ENHANCER ===== */
+  /* ===== VIDEO ENHANCER ===== */
 const videoFile = $("videoFile");
 
 if (videoFile) {
@@ -426,53 +425,85 @@ exportButton.onclick = async () => {
   status.textContent = "Starting...";
 
   try {
-    const MB = await import("https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/+esm");
-    const input = new MB.Input({
-      source: new MB.BlobSource(file), formats: MB.ALL_FORMATS
-    });
-    const duration = await input.computeDuration();
-    const output = new MB.Output({
-      format: new MB.Mp4OutputFormat(), target: new MB.BufferTarget()
-    });
-    const frame = document.createElement("canvas");
-    const fctx = frame.getContext("2d");
-
-    const conversion = await MB.Conversion.init({
-      input,
-      output,
-      video: {
-        codec: "avc",
-        bitrate: Math.round(Math.max(8000000, file.size * 8 / duration * 1.2)),
-        forceTranscode: true,
-        allowTransformationMetadata: false,
-        process: sample => {
-          const w = sample.displayWidth, h = sample.displayHeight;
-          if (frame.width !== w || frame.height !== h){
-            frame.width = w;
-            frame.height = h;
-          }
-          sample.draw(fctx, 0, 0, w, h);
-          painter(frame, w, h);
-          return canvas;
-        }
-      }
-    });
-
-    const lost = conversion.discardedTracks.some(d => d.track.type === "audio");
-    if (!conversion.isValid || lost){
-      throw new Error("This browser cannot export this video.");
+    let MB;
+    try {
+      MB = await import("https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/+esm");
+    } catch (e) {
+      throw new Error("Could not load the export library. Check your internet. " + e.message);
     }
-    conversion.onProgress = x => {
-      status.textContent = "Processing: " + Math.round(x * 100) +
-        "%. Please keep this page open.";
-    };
-    await conversion.execute();
 
-    const blob = new Blob([output.target.buffer], { type:"video/mp4" });
+    // Try best quality first, then safer options
+    const tries = [
+      { side: 0,    codec: "avc", Format: MB.Mp4OutputFormat,  type: "mp4" },
+      { side: 1920, codec: "avc", Format: MB.Mp4OutputFormat,  type: "mp4" },
+      { side: 1280, codec: "avc", Format: MB.Mp4OutputFormat,  type: "mp4" },
+      { side: 1280, codec: "vp8", Format: MB.WebMOutputFormat, type: "webm" }
+    ];
+
+    let blob = null, ext = "", problem = "Unknown error";
+
+    for (const t of tries){
+      try {
+        const input = new MB.Input({
+          source: new MB.BlobSource(file), formats: MB.ALL_FORMATS
+        });
+        const output = new MB.Output({
+          format: new t.Format(), target: new MB.BufferTarget()
+        });
+        const frame = document.createElement("canvas");
+        const fctx = frame.getContext("2d");
+
+        const big = Math.max(video.videoWidth, video.videoHeight);
+        const k = t.side && big > t.side ? t.side / big : 1;
+        const even = n => Math.round(n * k / 2) * 2;
+        const pixels = even(video.videoWidth) * even(video.videoHeight);
+
+        const options = {
+          codec: t.codec,
+          bitrate: Math.round(Math.min(20000000, Math.max(2500000, pixels * 6))),
+          forceTranscode: true,
+          allowTransformationMetadata: false,
+          process: sample => {
+            const w = sample.displayWidth, h = sample.displayHeight;
+            if (frame.width !== w || frame.height !== h){
+              frame.width = w;
+              frame.height = h;
+            }
+            sample.draw(fctx, 0, 0, w, h);
+            painter(frame, w, h);
+            return canvas;
+          }
+        };
+        if (k < 1) options.width = even(video.videoWidth);
+
+        const conversion = await MB.Conversion.init({ input, output, video: options });
+        const dropped = conversion.discardedTracks
+          .filter(d => d.track.type === "video" || d.track.type === "audio");
+        if (!conversion.isValid || dropped.length){
+          throw new Error(dropped.map(d => d.track.type + ": " + d.reason).join(", ")
+            || "conversion not possible");
+        }
+        conversion.onProgress = x => {
+          status.textContent = "Processing: " + Math.round(x * 100) +
+            "%. Please keep this page open.";
+        };
+        await conversion.execute();
+
+        blob = new Blob([output.target.buffer], { type: "video/" + t.type });
+        ext = t.type;
+        break;
+      } catch (e) {
+        console.error(e);
+        problem = e.message;
+      }
+    }
+
+    if (!blob) throw new Error(problem);
+
     if (downloadURL) URL.revokeObjectURL(downloadURL);
     downloadURL = URL.createObjectURL(blob);
     download.href = downloadURL;
-    download.download = "kk-studio-enhanced.mp4";
+    download.download = "kk-studio-enhanced." + ext;
     download.hidden = false;
     status.textContent = "Done! Your video is ready to download (" +
       (blob.size / 1048576).toFixed(1) + " MB).";
@@ -487,4 +518,3 @@ exportButton.onclick = async () => {
 }
 
 })();
-   
