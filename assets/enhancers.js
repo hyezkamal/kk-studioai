@@ -592,11 +592,207 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     recorder.pause();
     video.pause();
-  } else {
-    recorder.resume();
-    video.play();
+
+     /* ===== VIDEO ENHANCER ===== */
+const videoFile = $("videoFile");
+
+if (videoFile) {
+
+const video = $("videoPreview");
+const canvas = $("videoCanvas");
+const status = $("videoStatus");
+const exportButton = $("videoExport");
+const download = $("videoDownload");
+const names = ["Brightness","Contrast","Saturation","Warmth","Highlights","Shadows"];
+const defaults = [100,100,100,0,0,0];
+const auto = [108,112,112,5,12,20];
+const slider = n => $("video" + n);
+let file, videoURL, downloadURL;
+let before = false, busy = false;
+
+video.after(canvas);
+canvas.className = "video-preview";
+canvas.hidden = false;
+canvas.style.marginTop = "8px";
+
+const gl = canvas.getContext("webgl", { preserveDrawingBuffer: true });
+if (!gl) {
+  status.textContent = "Your browser does not support this video tool.";
+  return;
+}
+
+function shader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  return s;
+}
+
+const program = gl.createProgram();
+gl.attachShader(program, shader(gl.VERTEX_SHADER, `
+attribute vec2 p;
+varying vec2 uv;
+void main(){
+  uv = p * 0.5 + 0.5;
+  gl_Position = vec4(p, 0.0, 1.0);
+}`));
+gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
+precision mediump float;
+varying vec2 uv;
+uniform sampler2D tex;
+uniform float b, c, s, w, h, d;
+void main(){
+  vec3 col = texture2D(tex, uv).rgb * b;
+  col = (col - 0.5) * c + 0.5;
+  float g = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(g), col, s);
+  col.r += w * 0.0015;
+  col.b -= w * 0.0015;
+  float l = clamp((col.r + col.g + col.b) / 3.0, 0.0, 1.0);
+  col += d * 0.255 * (1.0 - l) * (1.0 - l) - h * 0.255 * l * l;
+  gl_FragColor = vec4(col, 1.0);
+}`));
+gl.linkProgram(program);
+gl.useProgram(program);
+
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,
+  new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+const p = gl.getAttribLocation(program, "p");
+gl.enableVertexAttribArray(p);
+gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+[gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(x =>
+  gl.texParameteri(gl.TEXTURE_2D, x, gl.CLAMP_TO_EDGE));
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+const uniforms = ["b","c","s","w","h","d"]
+  .map(n => gl.getUniformLocation(program, n));
+   function resize(w, h) {
+  if (canvas.width === w && canvas.height === h) return;
+  canvas.width = w;
+  canvas.height = h;
+  gl.viewport(0, 0, w, h);
+}
+
+function paint(source) {
+  names.forEach((n, i) => {
+    let v = before && !busy ? defaults[i] : Number(slider(n).value);
+    if (i !== 3) v /= 100;
+    gl.uniform1f(uniforms[i], v);
+  });
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+(function loop() {
+  if (!busy && video.readyState >= 2) {
+    resize(video.videoWidth, video.videoHeight);
+    paint(video);
   }
+  requestAnimationFrame(loop);
+})();
+
+function setValues(values) {
+  before = false;
+  names.forEach((n, i) => {
+    if (values) slider(n).value = values[i];
+    const v = Number(slider(n).value);
+    $("video" + n + "Value").textContent =
+      i < 3 ? v + "%" : (v > 0 ? "+" : "") + v;
+  });
+  $("videoBefore").textContent = "Show Original";
+}
+
+names.forEach(n => slider(n).addEventListener("input", () => setValues()));
+$("videoAuto").onclick = () => setValues(auto);
+$("videoReset").onclick = () => setValues(defaults);
+$("videoBefore").onclick = () => {
+  before = !before;
+  $("videoBefore").textContent = before ? "Show Enhanced" : "Show Original";
+};
+
+videoFile.addEventListener("change", () => {
+  if (!videoFile.files[0]) return;
+  file = videoFile.files[0];
+  if (videoURL) URL.revokeObjectURL(videoURL);
+  download.hidden = true;
+  videoURL = URL.createObjectURL(file);
+  video.onloadedmetadata = () => {
+    $("videoEditor").hidden = false;
+    setValues(defaults);
+    status.textContent = "Your video is ready. Adjust the settings.";
+  };
+  video.onerror = () => status.textContent = "This video format is not supported.";
+  video.src = videoURL;
 });
+
+exportButton.onclick = async () => {
+  if (busy || !file) return;
+  busy = true;
+  exportButton.disabled = videoFile.disabled = true;
+  download.hidden = true;
+  video.pause();
+  status.textContent = "Starting...";
+
+  try {
+    const MB = await import("https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/+esm");
+    const input = new MB.Input({
+      source: new MB.BlobSource(file), formats: MB.ALL_FORMATS
+    });
+    const duration = await input.computeDuration();
+    const output = new MB.Output({
+      format: new MB.Mp4OutputFormat(), target: new MB.BufferTarget()
+    });
+    const frame = document.createElement("canvas");
+    const fctx = frame.getContext("2d");
+
+    const conversion = await MB.Conversion.init({
+      input,
+      output,
+      video: {
+        codec: "avc",
+        bitrate: Math.round(Math.max(8000000, file.size * 8 / duration * 1.2)),
+        forceTranscode: true,
+        allowTransformationMetadata: false,
+        process: sample => {
+          const w = sample.displayWidth, h = sample.displayHeight;
+          if (frame.width !== w || frame.height !== h) {
+            frame.width = w;
+            frame.height = h;
+          }
+          sample.draw(fctx, 0, 0, w, h);
+          resize(w, h);
+          paint(frame);
+          return canvas;
+        }
+      }
+    });
+
+    const lost = conversion.discardedTracks.some(d => d.track.type === "audio");
+    if (!conversion.isValid || lost) {
+      throw new Error("This browser cannot export this video.");
+    }
+    conversion.onProgress = x =>
+      status.textContent = "Processing: " + Math.round(x * 100) +
+        "%. Please keep this page open.";
+    await conversion.execute();
+
+    const blob = new Blob([output.target.buffer], { type: "video/mp4" });
+    if (downloadURL) URL.revokeObjectURL(downloadURL);
+    downloadURL = URL.createObjectURL(blob);
+    download.href = downloadURL;
+    download.download = "kk-studio-enhanced.mp4";
+    download.hidden = false;
+    status.textContent = "Done! Your video is ready to download (" +
+      (blob.size / 1048576).toFixed(1) + " MB).";
+  } catch (err) {
+    console.error(err);
+    status.textContent = "Export failed: " + err.message;
+  }
+  busy = false;
+  exportButton.disabled = videoFile.disabled = false;
+};
 
 }
 
