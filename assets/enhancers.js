@@ -6,113 +6,53 @@ const $ = id => document.getElementById(id);
 /* =====================================
    PHOTO ENHANCER
 ===================================== */
-
 const photoFile = $("photoFile");
 
 if (photoFile) {
 
 const canvas = $("photoPreview");
-const ctx = canvas.getContext("2d", {
-  willReadFrequently:true
-});
-
+const ctx = canvas.getContext("2d", { willReadFrequently:true });
 const editor = $("photoEditor");
 const status = $("photoStatus");
 const download = $("photoDownload");
 const placeholder = $("photoPlaceholder");
 
 const photoIds = [
-  "photoBrightness",
-  "photoContrast",
-  "photoSaturation",
-  "photoWarmth",
-  "photoSharpness",
-  "photoVibrance",
-  "photoHighlights",
-  "photoShadows"
+  "photoBrightness","photoContrast","photoSaturation","photoWarmth",
+  "photoSharpness","photoVibrance","photoHighlights","photoShadows"
 ];
 
 const photoDefaults = {
-  photoBrightness:100,
-  photoContrast:100,
-  photoSaturation:100,
-  photoWarmth:0,
-  photoSharpness:0,
-  photoVibrance:0,
-  photoHighlights:0,
-  photoShadows:0
+  photoBrightness:100, photoContrast:100, photoSaturation:100, photoWarmth:0,
+  photoSharpness:0, photoVibrance:0, photoHighlights:0, photoShadows:0
 };
 
 const presets = {
-
 custom:photoDefaults,
-
 auto:{
-  photoBrightness:106,
-  photoContrast:110,
-  photoSaturation:108,
-  photoWarmth:3,
-  photoSharpness:22,
-  photoVibrance:15,
-  photoHighlights:12,
-  photoShadows:18
+  photoBrightness:106, photoContrast:110, photoSaturation:108, photoWarmth:3,
+  photoSharpness:22, photoVibrance:15, photoHighlights:12, photoShadows:18
 },
-
 natural:{
-  photoBrightness:103,
-  photoContrast:105,
-  photoSaturation:104,
-  photoWarmth:2,
-  photoSharpness:15,
-  photoVibrance:8,
-  photoHighlights:5,
-  photoShadows:10
+  photoBrightness:103, photoContrast:105, photoSaturation:104, photoWarmth:2,
+  photoSharpness:15, photoVibrance:8, photoHighlights:5, photoShadows:10
 },
-
 vivid:{
-  photoBrightness:105,
-  photoContrast:115,
-  photoSaturation:128,
-  photoWarmth:0,
-  photoSharpness:25,
-  photoVibrance:35,
-  photoHighlights:8,
-  photoShadows:12
+  photoBrightness:105, photoContrast:115, photoSaturation:128, photoWarmth:0,
+  photoSharpness:25, photoVibrance:35, photoHighlights:8, photoShadows:12
 },
-
 portrait:{
-  photoBrightness:106,
-  photoContrast:104,
-  photoSaturation:105,
-  photoWarmth:5,
-  photoSharpness:12,
-  photoVibrance:12,
-  photoHighlights:8,
-  photoShadows:15
+  photoBrightness:106, photoContrast:104, photoSaturation:105, photoWarmth:5,
+  photoSharpness:12, photoVibrance:12, photoHighlights:8, photoShadows:15
 },
-
 bright:{
-  photoBrightness:115,
-  photoContrast:105,
-  photoSaturation:108,
-  photoWarmth:0,
-  photoSharpness:15,
-  photoVibrance:12,
-  photoHighlights:-12,
-  photoShadows:25
+  photoBrightness:115, photoContrast:105, photoSaturation:108, photoWarmth:0,
+  photoSharpness:15, photoVibrance:12, photoHighlights:-12, photoShadows:25
 },
-
 warm:{
-  photoBrightness:104,
-  photoContrast:106,
-  photoSaturation:108,
-  photoWarmth:22,
-  photoSharpness:12,
-  photoVibrance:10,
-  photoHighlights:5,
-  photoShadows:10
+  photoBrightness:104, photoContrast:106, photoSaturation:108, photoWarmth:22,
+  photoSharpness:12, photoVibrance:10, photoHighlights:5, photoShadows:10
 }
-
 };
 
 let photoImage = null;
@@ -121,7 +61,6 @@ let photoDownloadURL = null;
 let photoBeforeMode = false;
 let photoFrame = null;
 let photoProcessing = false;
-
 let originalWidth = 0;
 let originalHeight = 0;
 
@@ -129,107 +68,64 @@ const MAX_PREVIEW_SIDE = 1500;
 const MAX_EXPORT_SIDE = 3000;
 
 function photoValues(){
-
 const values = {};
-
 photoIds.forEach(id => {
   values[id] = Number($(id).value);
 });
-
 return values;
-
 }
 
 function photoUpdateLabels(){
-
 photoIds.forEach(id => {
-
   const output = $(id + "Value");
   if (!output) return;
-
   const value = Number($(id).value);
-
   output.textContent =
     ["photoBrightness","photoContrast","photoSaturation"].includes(id)
     ? value + "%"
     : (value > 0 ? "+" : "") + value;
-
 });
-
 }
 
 function photoSet(values){
-
 photoIds.forEach(id => {
-
   if (values[id] !== undefined) {
     $(id).value = values[id];
   }
-
 });
-
 photoBeforeMode = false;
-
 $("photoBefore").textContent = "Show Original";
-
 photoScheduleRender();
-
 }
 
 function photoDrawOriginal(){
-
 if (!photoImage) return;
-
 ctx.clearRect(0,0,canvas.width,canvas.height);
-
-ctx.drawImage(
-  photoImage,
-  0,
-  0,
-  canvas.width,
-  canvas.height
-);
-
+ctx.drawImage(photoImage,0,0,canvas.width,canvas.height);
 }
 
 function clamp(value){
-
 return Math.max(0,Math.min(255,value));
-
 }
 
 function photoRender(){
-
 if (!photoImage || photoProcessing) return;
-
 photoProcessing = true;
-
 photoUpdateLabels();
-
 photoDrawOriginal();
 
 if (photoBeforeMode){
-
   photoProcessing = false;
   return;
-
 }
 
 const values = photoValues();
-
-const imageData = ctx.getImageData(
-  0,
-  0,
-  canvas.width,
-  canvas.height
-);
-
+const imageData = ctx.getImageData(0,0,canvas.width,canvas.height);
 const data = imageData.data;
 
 const brightness = values.photoBrightness / 100;
 const contrast = values.photoContrast / 100;
 const saturation = values.photoSaturation / 100;
-
 const warmth = values.photoWarmth;
 const sharpness = values.photoSharpness / 100;
 const vibrance = values.photoVibrance / 100;
@@ -242,49 +138,25 @@ const contrastOffset = 128 * (1 - contrastFactor / 255);
 let blurred = null;
 
 if (sharpness > 0){
-
   const temp = document.createElement("canvas");
-
   temp.width = canvas.width;
   temp.height = canvas.height;
-
-  const tctx = temp.getContext("2d",{
-    willReadFrequently:true
-  });
-
+  const tctx = temp.getContext("2d",{ willReadFrequently:true });
   tctx.filter = "blur(1px)";
-
-  tctx.drawImage(
-    photoImage,
-    0,
-    0,
-    canvas.width,
-    canvas.height
-  );
-
+  tctx.drawImage(photoImage,0,0,canvas.width,canvas.height);
   tctx.filter = "none";
-
-  blurred = tctx.getImageData(
-    0,
-    0,
-    canvas.width,
-    canvas.height
-  ).data;
-
+  blurred = tctx.getImageData(0,0,canvas.width,canvas.height).data;
 }
 
 for(let i=0;i<data.length;i+=4){
-
   let r = data[i];
   let g = data[i+1];
   let b = data[i+2];
 
   if(blurred && sharpness > 0){
-
     r += (r - blurred[i]) * sharpness * 1.8;
     g += (g - blurred[i+1]) * sharpness * 1.8;
     b += (b - blurred[i+2]) * sharpness * 1.8;
-
   }
 
   r *= brightness;
@@ -295,20 +167,11 @@ for(let i=0;i<data.length;i+=4){
   g = g * contrastFactor / 255 + contrastOffset;
   b = b * contrastFactor / 255 + contrastOffset;
 
-  const gray =
-    0.299*r +
-    0.587*g +
-    0.114*b;
-
+  const gray = 0.299*r + 0.587*g + 0.114*b;
   const max = Math.max(r,g,b);
   const min = Math.min(r,g,b);
-
-  const currentSaturation =
-    max === 0 ? 0 : (max-min)/max;
-
-  const vibranceBoost =
-    1 + vibrance*(1-currentSaturation);
-
+  const currentSaturation = max === 0 ? 0 : (max-min)/max;
+  const vibranceBoost = 1 + vibrance*(1-currentSaturation);
   const sat = saturation*vibranceBoost;
 
   r = gray+(r-gray)*sat;
@@ -319,10 +182,8 @@ for(let i=0;i<data.length;i+=4){
   b -= warmth*0.65;
 
   const luminance = (r+g+b)/3;
-
   const shadowAmount = 1-luminance/255;
   const highlightAmount = luminance/255;
-
   const change =
     shadows*85*shadowAmount*shadowAmount -
     highlights*85*highlightAmount*highlightAmount;
@@ -330,244 +191,142 @@ for(let i=0;i<data.length;i+=4){
   data[i] = clamp(r+change);
   data[i+1] = clamp(g+change);
   data[i+2] = clamp(b+change);
-
 }
 
 ctx.putImageData(imageData,0,0);
-
 photoProcessing = false;
-
 }
 
 function photoScheduleRender(){
-
 if(photoFrame !== null){
-
   cancelAnimationFrame(photoFrame);
-
 }
-
 photoFrame = requestAnimationFrame(() => {
-
   photoFrame = null;
-
   photoRender();
-
 });
-
 }
 
 /* IMAGE UPLOAD */
-
 photoFile.addEventListener("change",()=>{
-
 const file = photoFile.files[0];
-
 if(!file) return;
 
 if(!file.type.startsWith("image/")){
-
   status.textContent = "Please choose a valid image.";
-
   return;
-
 }
 
 if(file.size > 30*1024*1024){
-
   status.textContent = "Please choose an image smaller than 30 MB.";
-
   photoFile.value = "";
-
   return;
-
 }
 
 if(photoURL){
-
   URL.revokeObjectURL(photoURL);
-
 }
-
 if(photoDownloadURL){
-
   URL.revokeObjectURL(photoDownloadURL);
-
 }
 
 download.hidden = true;
-
 photoURL = URL.createObjectURL(file);
-
 photoImage = new Image();
-
 status.textContent = "Loading your photo...";
 
 photoImage.onload = ()=>{
-
   originalWidth = photoImage.naturalWidth;
   originalHeight = photoImage.naturalHeight;
-
-  const scale = Math.min(
-    1,
-    MAX_PREVIEW_SIDE /
-    Math.max(originalWidth,originalHeight)
-  );
-
+  const scale = Math.min(1, MAX_PREVIEW_SIDE / Math.max(originalWidth,originalHeight));
   canvas.width = Math.max(1,Math.round(originalWidth*scale));
   canvas.height = Math.max(1,Math.round(originalHeight*scale));
-
   editor.hidden = false;
   canvas.hidden = false;
-
   if(placeholder){
     placeholder.hidden = true;
   }
-
   $("photoPreset").value = "custom";
-
   photoSet(photoDefaults);
-
-  status.textContent =
-    "Photo ready. Adjust the settings or choose a preset.";
-
+  status.textContent = "Photo ready. Adjust the settings or choose a preset.";
 };
 
 photoImage.onerror = ()=>{
-
-  status.textContent =
-    "Could not load this image. Try another photo.";
-
+  status.textContent = "Could not load this image. Try another photo.";
 };
 
 photoImage.src = photoURL;
-
 });
 
 /* SLIDER CONTROLS */
-
 photoIds.forEach(id=>{
-
 $(id).addEventListener("input",()=>{
-
   $("photoPreset").value = "custom";
-
   photoBeforeMode = false;
-
   $("photoBefore").textContent = "Show Original";
-
   photoUpdateLabels();
-
   photoScheduleRender();
-
 },{passive:true});
-
 });
 
 /* AUTO IMPROVE */
-
 $("photoAuto").addEventListener("click",()=>{
-
 photoSet(presets.auto);
-
 $("photoPreset").value = "auto";
-
 status.textContent = "Auto Improve applied.";
-
 });
 
 /* PRESETS */
-
 $("photoPreset").addEventListener("change",()=>{
-
 const selected = $("photoPreset").value;
-
 photoSet(presets[selected] || photoDefaults);
-
 status.textContent =
   selected === "custom"
   ? "Custom editing selected."
   : "Preset applied successfully.";
-
 });
 
 /* ORIGINAL / ENHANCED */
-
 $("photoBefore").addEventListener("click",()=>{
-
 photoBeforeMode = !photoBeforeMode;
-
-$("photoBefore").textContent =
-  photoBeforeMode
-  ? "Show Enhanced"
-  : "Show Original";
-
+$("photoBefore").textContent = photoBeforeMode ? "Show Enhanced" : "Show Original";
 photoScheduleRender();
-
 });
 
 /* RESET */
-
 $("photoReset").addEventListener("click",()=>{
-
 $("photoPreset").value = "custom";
-
 photoSet(photoDefaults);
-
 status.textContent = "Settings reset.";
-
 });
 
 /* DOWNLOAD */
-
 $("photoSave").addEventListener("click",()=>{
-
 if(!photoImage){
-
   status.textContent = "Please choose a photo first.";
-
   return;
-
 }
-
 if(photoProcessing){
-
   status.textContent = "Please wait for the preview to finish.";
-
   return;
-
 }
-
 if(photoFrame !== null){
-
   cancelAnimationFrame(photoFrame);
   photoFrame = null;
-
 }
 
 const wasBefore = photoBeforeMode;
-
 photoBeforeMode = false;
-
 const oldWidth = canvas.width;
 const oldHeight = canvas.height;
-
-const scale = Math.min(
-  1,
-  MAX_EXPORT_SIDE /
-  Math.max(originalWidth,originalHeight)
-);
-
+const scale = Math.min(1, MAX_EXPORT_SIDE / Math.max(originalWidth,originalHeight));
 const exportWidth = Math.max(1,Math.round(originalWidth*scale));
 const exportHeight = Math.max(1,Math.round(originalHeight*scale));
-
 canvas.width = exportWidth;
 canvas.height = exportHeight;
-
 photoRender();
 
 const format = $("photoFormat").value;
-
 const extension =
   format === "image/png" ? "png" :
   format === "image/webp" ? "webp" : "jpg";
@@ -575,680 +334,268 @@ const extension =
 status.textContent = "Preparing enhanced photo...";
 
 canvas.toBlob(blob=>{
-
   if(!blob){
-
     status.textContent = "Export failed. Please try another format.";
-
     canvas.width = oldWidth;
     canvas.height = oldHeight;
-
     photoBeforeMode = wasBefore;
-
     photoScheduleRender();
-
     return;
-
   }
-
   if(photoDownloadURL){
-
     URL.revokeObjectURL(photoDownloadURL);
-
   }
-
   photoDownloadURL = URL.createObjectURL(blob);
-
   download.href = photoDownloadURL;
-
-  download.download =
-    "kk-studio-enhanced." + extension;
-
+  download.download = "kk-studio-enhanced." + extension;
   download.hidden = false;
-
-  status.textContent =
-    "Enhanced photo is ready to download.";
-
+  status.textContent = "Enhanced photo is ready to download.";
   canvas.width = oldWidth;
   canvas.height = oldHeight;
-
   photoBeforeMode = false;
-
   photoScheduleRender();
-
 },format,0.94);
-
 });
 
 /* CLEANUP */
-
 window.addEventListener("beforeunload",()=>{
-
 if(photoURL){
   URL.revokeObjectURL(photoURL);
 }
-
 if(photoDownloadURL){
   URL.revokeObjectURL(photoDownloadURL);
 }
-
 if(photoFrame !== null){
   cancelAnimationFrame(photoFrame);
 }
-
 });
 
 }
-  /* =====================================
+   /* =====================================
    VIDEO ENHANCER
 ===================================== */
-
 const videoFile = $("videoFile");
 
-if(videoFile){
+if (videoFile) {
 
 const video = $("videoPreview");
 const canvas = $("videoCanvas");
-
-const ctx = canvas.getContext("2d",{
-  willReadFrequently:true
-});
-
-const editor = $("videoEditor");
 const status = $("videoStatus");
 const exportButton = $("videoExport");
 const download = $("videoDownload");
 
-const videoIds = [
-  "videoBrightness",
-  "videoContrast",
-  "videoSaturation",
-  "videoWarmth",
-  "videoHighlights",
-  "videoShadows"
-];
+const names = ["Brightness","Contrast","Saturation","Warmth","Highlights","Shadows"];
+const defaults = [100,100,100,0,0,0];
+const auto = [108,112,112,5,12,20];
+const slider = n => $("video" + n);
 
-const videoDefaults = {
-  videoBrightness:100,
-  videoContrast:100,
-  videoSaturation:100,
-  videoWarmth:0,
-  videoHighlights:0,
-  videoShadows:0
-};
+let videoURL, downloadURL, recorder, audioCtx, audioOut;
+let before = false, busy = false;
 
-const videoAutoSettings = {
-  videoBrightness:108,
-  videoContrast:112,
-  videoSaturation:112,
-  videoWarmth:5,
-  videoHighlights:12,
-  videoShadows:20
-};
+video.after(canvas);
+canvas.className = "video-preview";
+canvas.hidden = false;
+canvas.style.marginTop = "8px";
 
-let videoURL = null;
-let videoDownloadURL = null;
+const gl = canvas.getContext("webgl");
 
-let recording = false;
-let recorder = null;
-let chunks = [];
-let animationId = null;
-let videoBeforeMode = false;
-let outputStream = null;
-
-function videoUpdateLabels(){
-
-videoIds.forEach(id=>{
-
-  const output = $(id+"Value");
-
-  if(!output) return;
-
-  const value = Number($(id).value);
-
-  output.textContent =
-    ["videoBrightness","videoContrast","videoSaturation"].includes(id)
-    ? value+"%"
-    : (value>0?"+":"")+value;
-
-});
-
-}
-
-function videoFilter(original=false){
-
-if(original) return "none";
-
-const brightness = Number($("videoBrightness").value);
-const contrast = Number($("videoContrast").value);
-const saturation = Number($("videoSaturation").value);
-const warmth = Number($("videoWarmth").value);
-
-return `
-brightness(${brightness}%)
-contrast(${contrast}%)
-saturate(${saturation}%)
-sepia(${Math.abs(warmth)*0.35}%)
-`;
-
-}
-
-function videoUpdatePreview(){
-
-videoUpdateLabels();
-
-video.style.filter = videoFilter(videoBeforeMode);
-
-$("videoBefore").textContent =
-  videoBeforeMode
-  ? "Show Enhanced"
-  : "Show Original";
-
-}
-
-function videoDrawFrame(){
-
-if(!video.videoWidth || !video.videoHeight) return;
-
-const original = videoBeforeMode && !recording;
-
-const brightness = original
-  ? 100
-  : Number($("videoBrightness").value);
-
-const contrast = original
-  ? 100
-  : Number($("videoContrast").value);
-
-const saturation = original
-  ? 100
-  : Number($("videoSaturation").value);
-
-const warmth = original
-  ? 0
-  : Number($("videoWarmth").value);
-
-const highlights = original
-  ? 0
-  : Number($("videoHighlights").value)/100;
-
-const shadows = original
-  ? 0
-  : Number($("videoShadows").value)/100;
-
-ctx.filter =
-  `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%) sepia(${Math.abs(warmth)*0.35}%)`;
-
-ctx.drawImage(video,0,0,canvas.width,canvas.height);
-
-ctx.filter = "none";
-
-if(warmth<0 || highlights!==0 || shadows!==0){
-
-  const frame = ctx.getImageData(
-    0,0,canvas.width,canvas.height
-  );
-
-  const data = frame.data;
-
-  for(let i=0;i<data.length;i+=4){
-
-    let r = data[i];
-    let g = data[i+1];
-    let b = data[i+2];
-
-    if(warmth<0){
-
-      r += warmth*0.35;
-      b -= warmth*0.35;
-
-    }
-
-    const lum = (r+g+b)/3;
-
-    const shadow = 1-lum/255;
-    const highlight = lum/255;
-
-    const change =
-      shadows*65*shadow*shadow -
-      highlights*65*highlight*highlight;
-
-    data[i] = Math.max(0,Math.min(255,r+change));
-    data[i+1] = Math.max(0,Math.min(255,g+change));
-    data[i+2] = Math.max(0,Math.min(255,b+change));
-
-  }
-
-  ctx.putImageData(frame,0,0);
-
-}
-
-}
-
-function videoLoop(){
-
-if(!recording) return;
-
-videoDrawFrame();
-
-if(video.ended){
-
-  stopRecording();
-
+if (!gl) {
+  status.textContent = "Is browser mein WebGL support nahi hai.";
   return;
-
 }
 
-animationId = requestAnimationFrame(videoLoop);
-
+function shader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  return s;
 }
 
-function stopRecording(){
-
-if(!recording) return;
-
-recording = false;
-
-if(animationId !== null){
-
-  cancelAnimationFrame(animationId);
-  animationId = null;
-
-}
-
-if(recorder && recorder.state!=="inactive"){
-
-  recorder.stop();
-
-}
-
-}
-
-/* VIDEO UPLOAD */
-
-videoFile.addEventListener("change",()=>{
-
-const file = videoFile.files[0];
-
-if(!file) return;
-
-if(!file.type.startsWith("video/")){
-
-  status.textContent = "Please choose a valid video.";
-
-  return;
-
-}
-
-if(videoURL){
-
-  URL.revokeObjectURL(videoURL);
-
-}
-
-if(videoDownloadURL){
-
-  URL.revokeObjectURL(videoDownloadURL);
-
-}
-
-download.hidden = true;
-
-videoURL = URL.createObjectURL(file);
-
-video.src = videoURL;
-
-video.hidden = false;
-
-video.onloadedmetadata = ()=>{
-
-  editor.hidden = false;
-
-  videoIds.forEach(id=>{
-
-    $(id).value = videoDefaults[id];
-
-  });
-
-  videoBeforeMode = false;
-
-  videoUpdatePreview();
-
-  status.textContent =
-    "Video ready. Adjust settings or use Auto Improve.";
-
-};
-
-video.onerror = ()=>{
-
-  status.textContent =
-    "This video format could not be opened by your browser.";
-
-};
-
-});
-
-/* VIDEO SLIDERS */
-
-videoIds.forEach(id=>{
-
-$(id).addEventListener("input",()=>{
-
-  videoBeforeMode = false;
-
-  videoUpdatePreview();
-
-},{passive:true});
-
-});
-
-/* AUTO IMPROVE */
-
-$("videoAuto").addEventListener("click",()=>{
-
-videoIds.forEach(id=>{
-
-  $(id).value = videoAutoSettings[id];
-
-});
-
-videoBeforeMode = false;
-
-videoUpdatePreview();
-
-status.textContent =
-  "Auto Improve applied. You can adjust the settings manually.";
-
-});
-
-/* ORIGINAL */
-
-$("videoBefore").addEventListener("click",()=>{
-
-videoBeforeMode = !videoBeforeMode;
-
-videoUpdatePreview();
-
-});
-
-/* RESET */
-
-$("videoReset").addEventListener("click",()=>{
-
-videoIds.forEach(id=>{
-
-  $(id).value = videoDefaults[id];
-
-});
-
-videoBeforeMode = false;
-
-videoUpdatePreview();
-
-status.textContent = "Video settings reset.";
-
-});
-
-/* VIDEO EXPORT */
-
-exportButton.addEventListener("click",async()=>{
-
-if(!video.videoWidth || !video.videoHeight){
-
-  status.textContent = "Please load a video first.";
-
-  return;
-
-}
-
-if(!window.MediaRecorder || !canvas.captureStream){
-
-  status.textContent =
-    "Video export is not supported by this browser.";
-
-  return;
-
-}
-
-if(recording) return;
-
-const maxWidth = 1280;
-
-const scale = Math.min(
-  1,
-  maxWidth/video.videoWidth
-);
-
-canvas.width = Math.round(video.videoWidth*scale);
-canvas.height = Math.round(video.videoHeight*scale);
-
-videoBeforeMode = false;
-
-videoUpdatePreview();
-
-try{
-
-  video.pause();
-
-  video.currentTime = 0;
-
-  await new Promise((resolve,reject)=>{
-
-    if(video.readyState>=2 && video.currentTime===0){
-
-      resolve();
-
-      return;
-
-    }
-
-    video.addEventListener("seeked",resolve,{once:true});
-
-    video.addEventListener("error",reject,{once:true});
-
-  });
-
-  videoDrawFrame();
-
-  const videoStream = canvas.captureStream(30);
-
-  const tracks = [
-    ...videoStream.getVideoTracks()
-  ];
-
-  if(typeof video.captureStream==="function"){
-
-    try{
-
-      const sourceStream = video.captureStream();
-
-      sourceStream.getAudioTracks().forEach(track=>{
-
-        tracks.push(track);
-
-      });
-
-    }catch(error){
-
-      console.warn("Original audio unavailable:",error);
-
-    }
-
-  }
-
-  outputStream = new MediaStream(tracks);
-
-  const mimeTypes = [
-    "video/webm;codecs=vp9,opus",
-    "video/webm;codecs=vp8,opus",
-    "video/webm"
-  ];
-
-  const mimeType = mimeTypes.find(type=>
-    MediaRecorder.isTypeSupported(type)
-  );
-
-  if(!mimeType){
-
-    outputStream.getTracks().forEach(track=>track.stop());
-
-    outputStream = null;
-
-    status.textContent =
-      "This browser does not support WebM video export.";
-
-    return;
-
-  }
-
-  chunks = [];
-
-  recorder = new MediaRecorder(
-    outputStream,
-    {mimeType}
-  );
-
-  recorder.ondataavailable = event=>{
-
-    if(event.data && event.data.size){
-
-      chunks.push(event.data);
-
-    }
-
-  };
-
-  recorder.onerror = ()=>{
-
-    status.textContent =
-      "Video export failed. Try a shorter video.";
-
-  };
-
-  recorder.onstop = ()=>{
-
-    if(outputStream){
-
-      outputStream.getTracks().forEach(track=>track.stop());
-
-      outputStream = null;
-
-    }
-
-    video.pause();
-
-    exportButton.disabled = false;
-
-    exportButton.textContent = "Process & Export Video";
-
-    if(!chunks.length){
-
-      status.textContent =
-        "No video data was created. Please try again.";
-
-      return;
-
-    }
-
-    const blob = new Blob(chunks,{
-      type:mimeType
+const program = gl.createProgram();
+gl.attachShader(program, shader(gl.VERTEX_SHADER, `
+attribute vec2 p;
+varying vec2 uv;
+void main(){
+  uv = p * 0.5 + 0.5;
+  gl_Position = vec4(p, 0.0, 1.0);
+}`));
+gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
+precision mediump float;
+varying vec2 uv;
+uniform sampler2D tex;
+uniform float b, c, s, w, h, d;
+void main(){
+  vec3 col = texture2D(tex, uv).rgb * b;
+  col = (col - 0.5) * c + 0.5;
+  float g = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(g), col, s);
+  col.r += w * 0.0015;
+  col.b -= w * 0.0015;
+  float l = clamp((col.r + col.g + col.b) / 3.0, 0.0, 1.0);
+  col += d * 0.255 * (1.0 - l) * (1.0 - l) - h * 0.255 * l * l;
+  gl_FragColor = vec4(col, 1.0);
+}`));
+gl.linkProgram(program);
+gl.useProgram(program);
+
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,
+  new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+const p = gl.getAttribLocation(program, "p");
+gl.enableVertexAttribArray(p);
+gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+
+gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+[gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(x =>
+  gl.texParameteri(gl.TEXTURE_2D, x, gl.CLAMP_TO_EDGE));
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+
+const uniforms = ["b","c","s","w","h","d"]
+  .map(n => gl.getUniformLocation(program, n));
+
+function render() {
+  if (video.readyState >= 2) {
+    names.forEach((n, i) => {
+      let v = before && !busy ? defaults[i] : Number(slider(n).value);
+      if (i !== 3) v /= 100;
+      gl.uniform1f(uniforms[i], v);
     });
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  requestAnimationFrame(render);
+}
+render();
 
-    if(videoDownloadURL){
+function setValues(values) {
+  before = false;
+  names.forEach((n, i) => {
+    if (values) slider(n).value = values[i];
+    const v = Number(slider(n).value);
+    $("video" + n + "Value").textContent =
+      i < 3 ? v + "%" : (v > 0 ? "+" : "") + v;
+  });
+  $("videoBefore").textContent = "Show Original";
+}
 
-      URL.revokeObjectURL(videoDownloadURL);
+names.forEach(n => slider(n).addEventListener("input", () => setValues()));
+$("videoAuto").onclick = () => setValues(auto);
+$("videoReset").onclick = () => setValues(defaults);
+$("videoBefore").onclick = () => {
+  before = !before;
+  $("videoBefore").textContent = before ? "Show Enhanced" : "Show Original";
+};
 
+videoFile.addEventListener("change", () => {
+  const file = videoFile.files[0];
+  if (!file) return;
+  if (videoURL) URL.revokeObjectURL(videoURL);
+  download.hidden = true;
+  videoURL = URL.createObjectURL(file);
+  video.onloadedmetadata = () => {
+    $("videoEditor").hidden = false;
+    const k = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+    canvas.width = Math.round(video.videoWidth * k / 2) * 2;
+    canvas.height = Math.round(video.videoHeight * k / 2) * 2;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    setValues(defaults);
+    status.textContent = "Video ready.";
+  };
+  video.onerror = () => status.textContent = "Ye video format open nahi hua.";
+  video.src = videoURL;
+});
+
+function lock(on) {
+  busy = on;
+  exportButton.disabled = on;
+  videoFile.disabled = on;
+  video.controls = !on;
+  exportButton.textContent = on ? "Processing Video..." : "Process & Export Video";
+}
+
+exportButton.onclick = async () => {
+  if (busy || !video.videoWidth) return;
+  if (!window.MediaRecorder || !canvas.captureStream) {
+    status.textContent = "Is browser mein export support nahi hai.";
+    return;
+  }
+  lock(true);
+  download.hidden = true;
+
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      audioOut = audioCtx.createMediaStreamDestination();
+      const source = audioCtx.createMediaElementSource(video);
+      source.connect(audioCtx.destination);
+      source.connect(audioOut);
+    }
+    audioCtx.resume();
+    video.pause();
+    video.loop = false;
+    if (video.currentTime > 0) {
+      await new Promise(ok => {
+        video.addEventListener("seeked", ok, { once: true });
+        video.currentTime = 0;
+      });
     }
 
-    videoDownloadURL = URL.createObjectURL(blob);
+    const stream = canvas.captureStream(30);
+    audioOut.stream.getAudioTracks().forEach(t => stream.addTrack(t.clone()));
 
-    download.href = videoDownloadURL;
+    const type = [
+      "video/mp4;codecs=avc1,mp4a",
+      "video/mp4",
+      "video/webm;codecs=vp8,opus",
+      "video/webm"
+    ].find(t => MediaRecorder.isTypeSupported(t));
 
-    download.download = "kk-studio-enhanced.webm";
+    const chunks = [];
+    recorder = new MediaRecorder(stream,
+      { mimeType: type, videoBitsPerSecond: 6000000 });
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      lock(false);
+      if (!chunks.length) {
+        status.textContent = "Export fail hua, dobara try karo.";
+        return;
+      }
+      const blob = new Blob(chunks, { type: recorder.mimeType || type });
+      if (downloadURL) URL.revokeObjectURL(downloadURL);
+      downloadURL = URL.createObjectURL(blob);
+      download.href = downloadURL;
+      download.download = "kk-studio-enhanced." +
+        (blob.type.includes("mp4") ? "mp4" : "webm");
+      download.hidden = false;
+      status.textContent = "Video ready (" +
+        (blob.size / 1048576).toFixed(1) + " MB).";
+    };
 
-    download.hidden = false;
-
-    status.textContent =
-      "Enhanced video is ready. Download the WebM file.";
-
-  };
-
-  recorder.start(1000);
-
-  recording = true;
-
-  exportButton.disabled = true;
-
-  exportButton.textContent = "Processing Video...";
-
-  status.textContent =
-    "Processing video. Keep this page open until export finishes.";
-
-  await video.play();
-
-  videoLoop();
-
-}catch(error){
-
-  console.error("Video export error:",error);
-
-  if(recording){
-
-    stopRecording();
-
+    await video.play();
+    recorder.start(1000);
+    status.textContent = "Processing... screen on aur tab khula rakho.";
+  } catch (err) {
+    console.error(err);
+    lock(false);
+    status.textContent = "Processing start nahi hui: " + err.message;
   }
+};
 
-  exportButton.disabled = false;
-
-  exportButton.textContent = "Process & Export Video";
-
-  status.textContent =
-    "Could not start video processing. Try again.";
-
-}
-
+video.addEventListener("ended", () => {
+  if (busy && recorder && recorder.state !== "inactive") recorder.stop();
 });
 
-/* VIDEO END */
-
-video.addEventListener("ended",()=>{
-
-if(recording){
-
-  stopRecording();
-
-}
-
-});
-
-/* CLEANUP */
-
-window.addEventListener("beforeunload",()=>{
-
-if(videoURL){
-
-  URL.revokeObjectURL(videoURL);
-
-}
-
-if(videoDownloadURL){
-
-  URL.revokeObjectURL(videoDownloadURL);
-
-}
-
-if(recording){
-
-  stopRecording();
-
-}
-
-if(outputStream){
-
-  outputStream.getTracks().forEach(track=>track.stop());
-
-}
-
+document.addEventListener("visibilitychange", () => {
+  if (!busy || !recorder || recorder.state === "inactive") return;
+  if (document.hidden) {
+    recorder.pause();
+    video.pause();
+  } else {
+    recorder.resume();
+    video.play();
+  }
 });
 
 }
